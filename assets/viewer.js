@@ -53,11 +53,23 @@ const stop = new DOMException("The active sequence changed.", "AbortError");
 let pointSize = Number(pointSizeSlider.value) || 1.35;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const autoRotateSpeed = 0.05;
+const autoRotateRampUp = 2.2;
+const autoRotateRampDown = .35;
 let autoRotateFrame = 0;
 let autoRotateLast = 0;
 let autoRotateTimer = 0;
 let autoRotateIdle = true;
 let autoRotateVisible = false;
+let autoRotateAmount = 0;
+const momentumFriction = 4;
+const maxMomentumYaw = 3;
+const maxMomentumPitch = 1.5;
+let momentumYaw = 0;
+let momentumPitch = 0;
+let dragYawVelocity = 0;
+let dragPitchVelocity = 0;
+let lastOrbitSample = 0;
+let lastOrbitMove = 0;
 
 function readPly(buffer) {
   const headerText = new TextDecoder().decode(new Uint8Array(buffer, 0, Math.min(1024, buffer.byteLength)));
@@ -598,20 +610,60 @@ function resumeAutoRotateLater() {
   }, 2000);
 }
 
+function trackOrbitVelocity(dx, dy, time) {
+  if (!lastOrbitSample) lastOrbitSample = time;
+  const dt = Math.max(.008, (time - lastOrbitSample) / 1000);
+  lastOrbitSample = time;
+  const yawVelocity = -dx * .006 / dt;
+  const pitchVelocity = dy * .006 / dt;
+  dragYawVelocity += (yawVelocity - dragYawVelocity) * .35;
+  dragPitchVelocity += (pitchVelocity - dragPitchVelocity) * .35;
+  lastOrbitMove = time;
+}
+
 function autoRotateStep(now) {
   autoRotateFrame = requestAnimationFrame(autoRotateStep);
   if (!autoRotateLast) autoRotateLast = now;
   const delta = Math.min(.05, (now - autoRotateLast) / 1000);
   autoRotateLast = now;
-  if (!autoRotateVisible || !autoRotateIdle || reducedMotion.matches || pointers.size ||
-      !view || !hasVisibleGeometry()) return;
-  view.yaw += delta * autoRotateSpeed;
-  drawNext();
+  const active = autoRotateVisible && autoRotateIdle && !reducedMotion.matches &&
+    !pointers.size && view && hasVisibleGeometry();
+  const target = active ? 1 : 0;
+  if (target > autoRotateAmount) {
+    autoRotateAmount = Math.min(1, autoRotateAmount + delta / autoRotateRampUp);
+  } else if (target < autoRotateAmount) {
+    autoRotateAmount = Math.max(0, autoRotateAmount - delta / autoRotateRampDown);
+  }
+  const eased = autoRotateAmount * autoRotateAmount * (3 - 2 * autoRotateAmount);
+  let moved = false;
+  if (eased > 0 && !reducedMotion.matches && view && hasVisibleGeometry()) {
+    view.yaw += delta * autoRotateSpeed * eased;
+    moved = true;
+  }
+  if (!reducedMotion.matches && !pointers.size && view && hasVisibleGeometry()) {
+    if (Math.abs(momentumYaw) > .0005 || Math.abs(momentumPitch) > .0005) {
+      view.yaw += momentumYaw * delta;
+      view.pitch = Math.max(-1.49, Math.min(1.49, view.pitch + momentumPitch * delta));
+      const decay = Math.exp(-delta * momentumFriction);
+      momentumYaw *= decay;
+      momentumPitch *= decay;
+      if (Math.abs(momentumYaw) < .0005) momentumYaw = 0;
+      if (Math.abs(momentumPitch) < .0005) momentumPitch = 0;
+      moved = true;
+    }
+  } else if (reducedMotion.matches) {
+    momentumYaw = 0;
+    momentumPitch = 0;
+  }
+  if (moved) drawNext();
 }
 
 function startAutoRotate() {
   if (autoRotateFrame) return;
   autoRotateLast = 0;
+  autoRotateAmount = 0;
+  momentumYaw = 0;
+  momentumPitch = 0;
   autoRotateFrame = requestAnimationFrame(autoRotateStep);
 }
 
@@ -619,12 +671,21 @@ function stopAutoRotate() {
   if (autoRotateFrame) cancelAnimationFrame(autoRotateFrame);
   autoRotateFrame = 0;
   autoRotateLast = 0;
+  autoRotateAmount = 0;
+  momentumYaw = 0;
+  momentumPitch = 0;
 }
 
 viewport.addEventListener("pointerdown", (event) => {
   if (!hasVisibleGeometry() || !(event.target instanceof HTMLCanvasElement) || event.button === 2 || pointers.size >= 2) return;
   event.target.setPointerCapture(event.pointerId);
   pointers.set(event.pointerId, [event.clientX, event.clientY]);
+  momentumYaw = 0;
+  momentumPitch = 0;
+  dragYawVelocity = 0;
+  dragPitchVelocity = 0;
+  lastOrbitSample = event.timeStamp;
+  lastOrbitMove = 0;
   pauseAutoRotate();
   if (event.pointerType !== "touch") viewport.focus({preventScroll: true});
 });
@@ -635,23 +696,53 @@ viewport.addEventListener("pointermove", (event) => {
   pointers.set(event.pointerId, next);
   const dx = next[0] - previous[0], dy = next[1] - previous[1];
   if (pointers.size === 2) {
+    dragYawVelocity = 0;
+    dragPitchVelocity = 0;
+    lastOrbitMove = 0;
+    lastOrbitSample = event.timeStamp;
     const other = [...pointers.entries()].find(([id]) => id !== event.pointerId)[1];
     const before = Math.hypot(previous[0] - other[0], previous[1] - other[1]);
     const after = Math.hypot(next[0] - other[0], next[1] - other[1]);
     if (before > 0 && after > 0) zoom(before / after);
     pan(dx / 2, dy / 2);
   } else if (event.shiftKey || event.buttons === 4) {
+    dragYawVelocity = 0;
+    dragPitchVelocity = 0;
+    lastOrbitMove = 0;
+    lastOrbitSample = event.timeStamp;
     pan(dx, dy);
   } else {
     orbit(dx, dy);
+    trackOrbitVelocity(dx, dy, event.timeStamp);
   }
 });
-for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
-  viewport.addEventListener(name, (event) => {
-    pointers.delete(event.pointerId);
-    if (!pointers.size) resumeAutoRotateLater();
-  });
-}
+viewport.addEventListener("pointerup", (event) => {
+  if (!pointers.delete(event.pointerId) || pointers.size) return;
+  if (!reducedMotion.matches && lastOrbitMove && event.timeStamp - lastOrbitMove < 120) {
+    momentumYaw = Math.max(-maxMomentumYaw, Math.min(maxMomentumYaw, dragYawVelocity));
+    momentumPitch = Math.max(-maxMomentumPitch, Math.min(maxMomentumPitch, dragPitchVelocity));
+  } else {
+    momentumYaw = 0;
+    momentumPitch = 0;
+  }
+  dragYawVelocity = 0;
+  dragPitchVelocity = 0;
+  lastOrbitMove = 0;
+  resumeAutoRotateLater();
+});
+viewport.addEventListener("pointercancel", (event) => {
+  if (!pointers.delete(event.pointerId) || pointers.size) return;
+  momentumYaw = 0;
+  momentumPitch = 0;
+  dragYawVelocity = 0;
+  dragPitchVelocity = 0;
+  lastOrbitMove = 0;
+  resumeAutoRotateLater();
+});
+viewport.addEventListener("lostpointercapture", (event) => {
+  if (!pointers.delete(event.pointerId) || pointers.size) return;
+  resumeAutoRotateLater();
+});
 viewport.addEventListener("wheel", (event) => {
   if (!hasVisibleGeometry() || (!event.ctrlKey && !event.metaKey)) return;
   event.preventDefault();

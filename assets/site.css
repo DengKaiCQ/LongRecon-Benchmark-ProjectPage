@@ -159,7 +159,7 @@ h1, h2, h3 { font-family: var(--display); }
 .trajectory-complexity .section-head strong { color: var(--accent); }
 .complexity-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .8rem 0 0; padding: 0; list-style: none; color: var(--muted); font-size: .79rem; }
 .complexity-legend li { display: inline-flex; align-items: center; gap: .32rem; }
-.complexity-legend li span { width: 1rem; border-top: 2px solid var(--series-color); }
+.complexity-legend li span { width: 1.4rem; border-top: 2.5px solid var(--series-color); }
 .complexity-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; }
 .complexity-card { min-width: 0; margin: 0; padding: .85rem .85rem .5rem; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
 .complexity-card figcaption { display: grid; gap: .25rem; margin: .55rem .28rem 0; }
@@ -183,8 +183,14 @@ h1, h2, h3 { font-family: var(--display); }
 .complexity-tick { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .complexity-axis-label { fill: var(--ink); font-size: 13px; font-weight: 580; }
 .complexity-curve { fill: none; stroke: var(--series-color); stroke-width: 2; stroke-linejoin: round; }
-.complexity-curve.cg-longrecon { stroke-width: 2.8; }
+.complexity-curve.cg-longrecon {
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 3px rgba(80, 101, 46, .55)) drop-shadow(0 0 7px rgba(80, 101, 46, .28));
+}
 .complexity-point { fill: var(--series-color); stroke: #fffcf4; stroke-width: .85; }
+.complexity-point.cg-longrecon {
+  filter: drop-shadow(0 0 2.5px rgba(80, 101, 46, .55)) drop-shadow(0 0 6px rgba(80, 101, 46, .25));
+}
 .complexity-sequence.is-inspected .complexity-point { stroke: var(--ink); stroke-width: 1.65; }
 .complexity-card.animate-ready .complexity-curve {
   stroke-dasharray: 1;
@@ -294,8 +300,12 @@ h1, h2, h3 { font-family: var(--display); }
 .comparison-table .ours th { font-weight: inherit; }
 .comparison-table td > span { display: block; margin-bottom: .4rem; }
 .bar-track { background: #eae1ca; height: 5px; border-radius: 5px; overflow: hidden; }
-.bar-track div { background: #a99e7a; height: 100%; width: var(--share); transform-origin: left; border-radius: inherit; }
-.ours .bar-track div { background: #718c4e; }
+.bar-track div { background: #766b4a; height: 100%; width: var(--share); transform-origin: left; border-radius: inherit; }
+.ours .bar-track { overflow: visible; }
+.ours .bar-track div {
+  background: #718c4e;
+  box-shadow: 0 0 5px rgba(113, 140, 78, .55), 0 0 12px rgba(113, 140, 78, .28);
+}
 .comparison-table.animate .bar-track div { animation: grow-bar .7s cubic-bezier(.22,.71,.25,1) both; }
 @keyframes grow-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
