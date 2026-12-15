@@ -87,8 +87,7 @@ h1, h2, h3 { font-family: var(--display); }
 .viewport { position: relative; aspect-ratio: 2.05; min-height: 300px; max-height: 630px; background: #f2ebda; isolation: isolate; overflow: hidden; }
 .viewport:fullscreen { height: 100%; max-height: none; aspect-ratio: auto; }
 .viewport:focus-visible { outline-offset: -3px; }
-.viewport img, .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.viewport img { object-fit: contain; }
+.viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .viewport canvas { opacity: 0; pointer-events: none; touch-action: none; cursor: grab; }
 .viewport.has-geometry canvas { opacity: 1; pointer-events: auto; }
 .viewport:not(.has-points) .point-canvas { visibility: hidden; }

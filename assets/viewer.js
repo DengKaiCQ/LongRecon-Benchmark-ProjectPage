@@ -42,11 +42,8 @@ const retry = $("retry");
 const reset = $("reset-view");
 const fullscreen = $("fullscreen");
 const pointSizeSlider = $("point-size");
-const poster = $("poster");
 const sceneButtons = [...document.querySelectorAll("[data-sequence]")];
 const dataRoot = new URL("../40000x_down_pcd/", scriptUrl);
-const previewRoot = new URL("./scenes/", scriptUrl);
-const hosted = dataRoot.protocol !== "file:";
 let gl;
 try { gl = canvas.getContext("webgl2", {alpha: false, antialias: false}); }
 catch (error) { console.warn("WebGL unavailable.", error); }
@@ -434,14 +431,7 @@ function selectedLayers() {
   return layerMode.value === "both" ? [layers.cloud, layers.trajectory] : [layers[layerMode.value]];
 }
 
-function waitingForCloud() {
-  // Hosted builds fetch multi-megabyte clouds over the network. In "both" mode
-  // keep the sequence poster visible and hide the trajectory until the cloud is ready.
-  return hosted && layerMode.value === "both" && !layers.cloud.geometry;
-}
-
 function hasVisibleGeometry() {
-  if (waitingForCloud()) return false;
   return selectedLayers().some((layer) => layer.geometry);
 }
 
@@ -451,7 +441,7 @@ function drawNext() {
   requestAnimationFrame(() => {
     commandPending = false;
     renderer?.draw(layerMode.value !== "trajectory" ? layers.cloud.geometry : null);
-    if (layerMode.value !== "cloud" && !waitingForCloud()) drawTrajectory(layers.trajectory.geometry);
+    if (layerMode.value !== "cloud") drawTrajectory(layers.trajectory.geometry);
   });
 }
 
@@ -483,8 +473,7 @@ function updateViewer() {
   const hasGeometry = hasVisibleGeometry();
   viewport.classList.toggle("has-geometry", hasGeometry);
   viewport.classList.toggle("has-points", layerMode.value !== "trajectory" && Boolean(layers.cloud.geometry));
-  trajectoryCanvas.hidden = layerMode.value === "cloud" || !layers.trajectory.geometry || waitingForCloud();
-  poster.hidden = layerMode.value === "trajectory";
+  trajectoryCanvas.hidden = layerMode.value === "cloud" || !layers.trajectory.geometry;
   reset.disabled = !hasGeometry;
   updatePointSizeControls();
   updateLoadStatus();
@@ -518,8 +507,6 @@ function clearLayers() {
 
 function selectScene(scene) {
   activeScene = scene;
-  poster.src = new URL(`${scene.id}.jpg`, previewRoot);
-  poster.alt = `Preview of the ${scene.name} RGB point cloud`;
   $("scene-number").textContent = `SEQ ${scene.id}`;
   $("scene-name").textContent = scene.name;
   $("scene-frames").textContent = formatInteger.format(scene.frames);
@@ -674,8 +661,7 @@ canvas.addEventListener("webglcontextlost", (event) => {
   clearLayers();
   viewport.classList.remove("has-geometry", "has-points");
   trajectoryCanvas.hidden = true;
-  poster.hidden = layerMode.value === "trajectory";
-  showStatus("The 3D renderer paused. The preview is available.");
+  showStatus("The 3D renderer paused.");
   reset.disabled = true;
   layerMode.disabled = true;
   updatePointSizeControls();
@@ -701,7 +687,7 @@ async function start() {
     if (!renderer) renderer = createCanvasRenderer();
   } catch (error) {
     console.error(error);
-    showStatus("The 3D renderer is unavailable. You can still switch scene previews.");
+    showStatus("The 3D renderer is unavailable. Reload the page to try again.");
   }
   const startViewer = new IntersectionObserver((entries, observer) => {
     if (entries.some((entry) => entry.isIntersecting)) {
