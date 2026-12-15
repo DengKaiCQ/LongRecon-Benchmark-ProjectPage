@@ -246,6 +246,15 @@ h1, h2, h3 { font-family: var(--display); }
 .comparison-table {
   min-width: 0; padding: .5rem .88rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
 }
+.sequence-details-block { margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+.sequence-details-title { margin: 0; font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 665; line-height: 1.2; letter-spacing: -.02em; }
+.sequence-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.sequence-table { width: 100%; min-width: 1000px; margin: 0 auto; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.sequence-table th, .sequence-table td { padding: .6rem .55rem; text-align: center; border-top: 1px solid var(--line); font-size: .8rem; white-space: nowrap; }
+.sequence-table thead th { border-top: 0; color: var(--muted); font-weight: 600; font-size: .74rem; background: #f7f1e4; }
+.sequence-table tbody th { font-weight: 600; }
+.sequence-table .total { background: #edf0dc; color: #394d1f; font-weight: 680; border-left: 1px solid var(--line); }
+.sequence-table .average { background: #f7f1e4; font-weight: 650; border-left: 1px solid var(--line); }
 .comparison-table table, .dmpe-pairs { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .comparison-table caption { padding: .65rem .35rem .85rem; font: 665 clamp(1.1rem,2vw,1.5rem) var(--display); text-align: left; letter-spacing: -.02em; }
 .comparison-table th, .comparison-table td { padding: .71rem .35rem; text-align: left; font-size: .83rem; }
