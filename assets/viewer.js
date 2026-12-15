@@ -1,0 +1,708 @@
+(() => {
+"use strict";
+
+const scriptUrl = new URL(document.currentScript.src);
+const shaderVertex = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 position;
+layout(location = 1) in vec3 color;
+uniform vec3 eye;
+uniform vec3 right;
+uniform vec3 up;
+uniform vec3 forward;
+uniform vec4 projection;
+uniform float pointSize;
+out vec3 rgb;
+void main() {
+  vec3 offset = position - eye;
+  float depth = dot(offset, forward);
+  gl_Position = vec4(
+    dot(offset, right) * projection.x, dot(offset, up) * projection.y,
+    depth * projection.z + projection.w, depth
+  );
+  gl_PointSize = pointSize;
+  rgb = color;
+}`;
+
+const shaderFragment = `#version 300 es
+precision highp float;
+in vec3 rgb;
+out vec4 outputColor;
+void main() { outputColor = vec4(rgb, 1.0); }`;
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("cloud-canvas");
+const fallbackCanvas = $("cloud-fallback");
+const trajectoryCanvas = $("trajectory-canvas");
+const trajectoryContext = trajectoryCanvas.getContext("2d");
+const viewport = $("viewport");
+const layerMode = $("layer-mode");
+const status = $("viewer-status");
+const retry = $("retry");
+const reset = $("reset-view");
+const fullscreen = $("fullscreen");
+const pointSizeSlider = $("point-size");
+const poster = $("poster");
+const sceneButtons = [...document.querySelectorAll("[data-sequence]")];
+const dataRoot = new URL("../40000x_down_pcd/", scriptUrl);
+const previewRoot = new URL("./scenes/", scriptUrl);
+let gl;
+try { gl = canvas.getContext("webgl2", {alpha: false, antialias: false}); }
+catch (error) { console.warn("WebGL unavailable.", error); }
+const formatInteger = new Intl.NumberFormat("en-US");
+const stop = new DOMException("The active sequence changed.", "AbortError");
+let pointSize = Number(pointSizeSlider.value) || 1.35;
+
+const visible = new IntersectionObserver((entries, observer) => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("animate");
+      observer.unobserve(entry.target);
+    }
+  }
+}, {threshold: .25});
+document.querySelectorAll(".comparison-table").forEach((chart) => visible.observe(chart));
+
+function readPly(buffer) {
+  const headerText = new TextDecoder().decode(new Uint8Array(buffer, 0, Math.min(1024, buffer.byteLength)));
+  const headerEnd = headerText.indexOf("end_header\n");
+  if (headerEnd < 0) throw new Error("The PLY header is incomplete.");
+  const header = headerText.slice(0, headerEnd);
+  const vertexCount = Number(header.match(/^element vertex (\d+)$/m)?.[1]);
+  const vertexStart = headerEnd + "end_header\n".length;
+  const schema = /property float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\n/;
+  if (!header.includes("format binary_little_endian 1.0") || !schema.test(header) ||
+      !Number.isInteger(vertexCount) || vertexCount < 1 ||
+      vertexStart + vertexCount * 15 !== buffer.byteLength) {
+    throw new Error("Unexpected PLY point format.");
+  }
+
+  const source = new DataView(buffer);
+  // Pad 15-byte PLY records to an aligned stride for WebGL float attributes.
+  const storage = new ArrayBuffer(vertexCount * 16);
+  const positions = new Float32Array(storage);
+  const bytes = new Uint8Array(storage);
+  let offset = vertexStart;
+  for (let i = 0; i < vertexCount; i++, offset += 15) {
+    const floatIndex = i * 4;
+    const colorIndex = i * 16 + 12;
+    positions[floatIndex] = source.getFloat32(offset, true);
+    positions[floatIndex + 1] = source.getFloat32(offset + 4, true);
+    positions[floatIndex + 2] = source.getFloat32(offset + 8, true);
+    bytes[colorIndex] = source.getUint8(offset + 12);
+    bytes[colorIndex + 1] = source.getUint8(offset + 13);
+    bytes[colorIndex + 2] = source.getUint8(offset + 14);
+  }
+
+  return {storage, vertexCount};
+}
+
+const localAssets = new Map();
+window.longReconPly = (key, base64) => {
+  localAssets.get(key)?.(base64);
+};
+
+async function readPackagedPly(key, signal) {
+  if (typeof DecompressionStream !== "function") {
+    throw new Error("This browser cannot read the compressed local 3D assets.");
+  }
+  const base64 = await new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const timer = setTimeout(() => finish(new Error("The local 3D asset did not load.")), 45000);
+    const abort = () => finish(signal.reason);
+    function finish(error, payload) {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", abort);
+      if (localAssets.get(key) === receive) localAssets.delete(key);
+      script.remove();
+      if (error) reject(error);
+      else resolve(payload);
+    }
+    const receive = (payload) => finish(null, payload);
+    localAssets.set(key, receive);
+    script.onerror = () => finish(new Error("The local 3D asset could not be opened."));
+    signal.addEventListener("abort", abort, {once: true});
+    if (signal.aborted) {
+      abort();
+      return;
+    }
+    script.src = new URL(`${key}.js`, dataRoot).href;
+    script.async = true;
+    document.head.append(script);
+  });
+  signal.throwIfAborted();
+  const bytes = typeof Uint8Array.fromBase64 === "function"
+    ? Uint8Array.fromBase64(base64)
+    : Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
+
+async function readHostedPly(key, signal, progress) {
+  const controller = new AbortController();
+  const abort = () => controller.abort(signal.reason);
+  let timer;
+  let reader;
+  function waitForBytes() {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(new Error("The download stopped responding.")), 25000);
+  }
+  signal.addEventListener("abort", abort, {once: true});
+  try {
+    signal.throwIfAborted();
+    waitForBytes();
+    const response = await fetch(new URL(key, dataRoot), {signal: controller.signal});
+    if (!response.ok) throw new Error(`Could not read the point cloud (HTTP ${response.status}).`);
+    if (!response.body) return await response.arrayBuffer();
+    const total = response.headers.get("Content-Encoding") ? 0 : Number(response.headers.get("Content-Length"));
+    const chunks = [];
+    let size = 0;
+    reader = response.body.getReader();
+    while (true) {
+      waitForBytes();
+      const {done, value} = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      size += value.byteLength;
+      progress(size, total);
+    }
+    const data = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      data.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return data.buffer;
+  } finally {
+    reader?.releaseLock();
+    clearTimeout(timer);
+    signal.removeEventListener("abort", abort);
+  }
+}
+
+function readAsset(key, signal, reportProgress) {
+  if (dataRoot.protocol === "file:") return readPackagedPly(key, signal);
+  let lastUpdate = 0;
+  return readHostedPly(key, signal, (received, total) => {
+    if (received - lastUpdate < 512 * 1024) return;
+    lastUpdate = received;
+    const info = total > 0
+      ? `${Math.min(100, Math.floor(received / total * 100))}%`
+      : `${(received / 1024 ** 2).toFixed(1)} MiB`;
+    reportProgress(info);
+  });
+}
+
+function compileShader(type, source) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(shader) || "Could not compile the 3D renderer.");
+  }
+  return shader;
+}
+
+function createRenderer() {
+  const vs = compileShader(gl.VERTEX_SHADER, shaderVertex);
+  const fs = compileShader(gl.FRAGMENT_SHADER, shaderFragment);
+  const program = gl.createProgram();
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(program) || "Could not start the 3D renderer.");
+  }
+  const uniforms = Object.fromEntries(
+    ["eye", "right", "up", "forward", "projection", "pointSize"]
+      .map((name) => [name, gl.getUniformLocation(program, name)])
+  );
+  const pointSizeRange = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE ?? 0x846D);
+  const maxDevicePointSize = Number(pointSizeRange?.[1]) || 64;
+
+  function upload(storage, count) {
+    const vao = gl.createVertexArray();
+    const vertexBuffer = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, storage, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.UNSIGNED_BYTE, true, 16, 12);
+    gl.bindVertexArray(null);
+    return {vao, vertexBuffer, size: count};
+  }
+
+  function remove(object) {
+    if (!object) return;
+    gl.deleteVertexArray(object.vao);
+    gl.deleteBuffer(object.vertexBuffer);
+  }
+
+  function draw(cloud) {
+    if (!cloud || !view) return;
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
+    const width = Math.max(1, Math.round(canvas.clientWidth * pixelRatio));
+    const height = Math.max(1, Math.round(canvas.clientHeight * pixelRatio));
+    if (width !== canvas.width) canvas.width = width;
+    if (height !== canvas.height) canvas.height = height;
+    gl.viewport(0, 0, width, height);
+    gl.clearColor(242 / 255, 235 / 255, 218 / 255, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(program);
+
+    const x = Math.cos(view.yaw), y = Math.sin(view.yaw);
+    const cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const back = [x * cp, y * cp, sp];
+    const right = [-y, x, 0];
+    const up = [-x * sp, -y * sp, cp];
+    const focal = 1 / Math.tan(Math.PI / 8);
+    const near = Math.max(.025, view.distance / 15000);
+    const far = 2 * view.distance + 8 * activeScene.radius;
+    gl.uniform3fv(uniforms.eye, view.target.map((value, i) => value + back[i] * view.distance));
+    gl.uniform3fv(uniforms.right, right);
+    gl.uniform3fv(uniforms.up, up);
+    gl.uniform3fv(uniforms.forward, back.map((value) => -value));
+    gl.uniform4f(uniforms.projection, focal * height / width, focal, (far + near) / (far - near), -2 * far * near / (far - near));
+    gl.uniform1f(uniforms.pointSize, Math.min(maxDevicePointSize, pointSize * pixelRatio));
+    gl.bindVertexArray(cloud.vao);
+    gl.drawArrays(gl.POINTS, 0, cloud.size);
+    gl.bindVertexArray(null);
+  }
+  return {upload, remove, draw, supportsPointSize: true};
+}
+
+function createCanvasRenderer() {
+  const context = fallbackCanvas.getContext("2d", {alpha: false});
+  if (!context) throw new Error("This browser cannot render a 3D preview.");
+  fallbackCanvas.hidden = false;
+  canvas.hidden = true;
+  let surface;
+  let depths;
+
+  function draw(cloud) {
+    if (!cloud || !view) return;
+    const width = Math.max(1, Math.min(1100, fallbackCanvas.clientWidth));
+    const height = Math.max(1, Math.round(width * fallbackCanvas.clientHeight / Math.max(1, fallbackCanvas.clientWidth)));
+    if (!surface || width !== fallbackCanvas.width || height !== fallbackCanvas.height) {
+      fallbackCanvas.width = width;
+      fallbackCanvas.height = height;
+      surface = context.createImageData(width, height);
+      depths = new Float32Array(width * height);
+    }
+    const pixels = surface.data;
+    for (let i = 0; i < pixels.length; i += 4) {
+      pixels[i] = 242;
+      pixels[i + 1] = 235;
+      pixels[i + 2] = 218;
+      pixels[i + 3] = 255;
+    }
+    const x = Math.cos(view.yaw), y = Math.sin(view.yaw);
+    const cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const [cx, cy, cz] = view.target;
+    const focal = height / (2 * Math.tan(Math.PI / 8));
+    const halfW = width / 2, halfH = height / 2;
+    depths.fill(Infinity);
+    const positions = cloud.positions, colors = cloud.colors;
+    const step = Math.max(1, Math.ceil(cloud.count / 135000)) * 4;
+    for (let i = 0; i < positions.length; i += step) {
+      const dx = positions[i] - cx, dy = positions[i + 1] - cy, dz = positions[i + 2] - cz;
+      const along = x * dx + y * dy;
+      const depth = view.distance - cp * along - sp * dz;
+      if (depth < .025) continue;
+      const px = Math.floor(halfW + focal * (-y * dx + x * dy) / depth);
+      const py = Math.floor(halfH - focal * (-sp * along + cp * dz) / depth);
+      if (px < 0 || py < 0 || px >= width || py >= height) continue;
+      const index = py * width + px;
+      if (depth >= depths[index]) continue;
+      depths[index] = depth;
+      const c = i * 4 + 12;
+      pixels[index * 4] = colors[c];
+      pixels[index * 4 + 1] = colors[c + 1];
+      pixels[index * 4 + 2] = colors[c + 2];
+    }
+    context.putImageData(surface, 0, 0);
+  }
+
+  return {
+    upload(storage, count) {
+      return {positions: new Float32Array(storage), colors: new Uint8Array(storage), count};
+    },
+    remove() {},
+    supportsPointSize: false,
+    draw,
+  };
+}
+
+function makeTrajectory(data) {
+  const rgb = new Uint8Array(data.storage);
+  const colors = Array.from({length: data.vertexCount}, (_, i) => {
+    const offset = i * 16 + 12;
+    return `rgb(${rgb[offset]}, ${rgb[offset + 1]}, ${rgb[offset + 2]})`;
+  });
+  return {positions: new Float32Array(data.storage), pixels: new Float32Array(data.vertexCount * 2), colors};
+}
+
+function drawTrajectory(trajectory) {
+  if (!trajectory || !view) return;
+  const ctx = trajectoryContext;
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.75);
+  const width = Math.max(1, trajectoryCanvas.clientWidth);
+  const height = Math.max(1, trajectoryCanvas.clientHeight);
+  const backingWidth = Math.round(width * ratio);
+  const backingHeight = Math.round(height * ratio);
+  if (trajectoryCanvas.width !== backingWidth) trajectoryCanvas.width = backingWidth;
+  if (trajectoryCanvas.height !== backingHeight) trajectoryCanvas.height = backingHeight;
+  ctx.setTransform(backingWidth / width, 0, 0, backingHeight / height, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const {positions, pixels, colors} = trajectory;
+  const x = Math.cos(view.yaw), y = Math.sin(view.yaw);
+  const cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+  const [cx, cy, cz] = view.target;
+  const focal = height / (2 * Math.tan(Math.PI / 8));
+  const near = Math.max(.025, view.distance / 15000);
+  for (let i = 0; i < colors.length; i++) {
+    const dx = positions[i * 4] - cx, dy = positions[i * 4 + 1] - cy, dz = positions[i * 4 + 2] - cz;
+    const along = x * dx + y * dy;
+    const depth = view.distance - cp * along - sp * dz;
+    pixels[i * 2] = depth < near ? NaN : width / 2 + focal * (-y * dx + x * dy) / depth;
+    pixels[i * 2 + 1] = depth < near ? NaN : height / 2 - focal * (-sp * along + cp * dz) / depth;
+  }
+
+  // Draw a single contrast outline, then preserve the original colors along the path.
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  let connected = false;
+  for (let i = 0; i < pixels.length; i += 2) {
+    const px = pixels[i], py = pixels[i + 1];
+    if (!Number.isFinite(px)) {
+      connected = false;
+      continue;
+    }
+    if (connected) ctx.lineTo(px, py);
+    else ctx.moveTo(px, py);
+    connected = true;
+  }
+  ctx.lineWidth = 4.8;
+  ctx.strokeStyle = "#243326b8";
+  ctx.stroke();
+
+  ctx.lineWidth = 2.65;
+  let color;
+  for (let i = 1; i < colors.length; i++) {
+    const px = pixels[i * 2], prevX = pixels[i * 2 - 2];
+    if (!Number.isFinite(px) || !Number.isFinite(prevX)) continue;
+    if (colors[i - 1] !== color) {
+      if (color) ctx.stroke();
+      color = colors[i - 1];
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+    }
+    ctx.moveTo(prevX, pixels[i * 2 - 1]);
+    ctx.lineTo(px, pixels[i * 2 + 1]);
+  }
+  if (color) ctx.stroke();
+}
+
+const layers = {
+  cloud: {label: "RGB point cloud", file: "global_pcd_40000x_downsampled.ply"},
+  trajectory: {label: "camera trajectory", file: "camera_trajectory_5_steps.ply"},
+};
+let scenes = [];
+let renderer;
+let activeScene;
+let view;
+let commandPending = false;
+
+function showStatus(message = "") {
+  status.textContent = message;
+  status.hidden = !message;
+}
+
+function selectedLayers() {
+  return layerMode.value === "both" ? [layers.cloud, layers.trajectory] : [layers[layerMode.value]];
+}
+
+function hasVisibleGeometry() {
+  return selectedLayers().some((layer) => layer.geometry);
+}
+
+function drawNext() {
+  if (commandPending || !renderer) return;
+  commandPending = true;
+  requestAnimationFrame(() => {
+    commandPending = false;
+    renderer?.draw(layerMode.value !== "trajectory" ? layers.cloud.geometry : null);
+    if (layerMode.value !== "cloud") drawTrajectory(layers.trajectory.geometry);
+  });
+}
+
+function updateLoadStatus() {
+  const selected = selectedLayers();
+  const loading = selected.find((layer) => layer.request);
+  const failed = selected.filter((layer) => layer.error);
+  const progress = loading?.progress ? ` · ${loading.progress}` : "";
+  showStatus(loading ? `Loading ${loading.label}…${progress}`
+    : failed.map((layer) => `Could not load ${layer.label}.`).join(" "));
+  retry.hidden = Boolean(loading) || failed.length === 0;
+}
+
+function updatePointSizeSlider() {
+  const min = Number(pointSizeSlider.min);
+  const max = Number(pointSizeSlider.max);
+  const progress = max === min ? 0 : (pointSize - min) / (max - min) * 100;
+  pointSizeSlider.style.setProperty("--point-size-progress", `${Math.max(0, Math.min(100, progress))}%`);
+}
+
+function updatePointSizeControls() {
+  const available = Boolean(renderer?.supportsPointSize) &&
+    layerMode.value !== "trajectory" && Boolean(layers.cloud.geometry);
+  pointSizeSlider.disabled = !available;
+  updatePointSizeSlider();
+}
+
+function updateViewer() {
+  const hasGeometry = hasVisibleGeometry();
+  viewport.classList.toggle("has-geometry", hasGeometry);
+  viewport.classList.toggle("has-points", layerMode.value !== "trajectory" && Boolean(layers.cloud.geometry));
+  trajectoryCanvas.hidden = layerMode.value === "cloud" || !layers.trajectory.geometry;
+  poster.hidden = layerMode.value === "trajectory";
+  reset.disabled = !hasGeometry;
+  updatePointSizeControls();
+  updateLoadStatus();
+  drawNext();
+}
+
+function restoreView() {
+  if (!activeScene) return;
+  const {center, halfExtents} = activeScene.trajectory;
+  const [halfWidth, halfHeight, halfDepth] = halfExtents;
+  const aspect = Math.max(.2, viewport.clientWidth / Math.max(1, viewport.clientHeight));
+  const distance = halfDepth + Math.max(halfWidth / aspect, halfHeight) / (Math.tan(Math.PI / 8) * .88);
+  view = {target: [...center], distance, yaw: activeScene.yaw, pitch: activeScene.pitch};
+  drawNext();
+}
+
+function cancelLayer(layer) {
+  layer.request?.abort(stop);
+  layer.request = undefined;
+  layer.progress = "";
+}
+
+function clearLayers() {
+  renderer?.remove(layers.cloud.geometry);
+  for (const layer of Object.values(layers)) {
+    cancelLayer(layer);
+    layer.geometry = undefined;
+    layer.error = false;
+  }
+}
+
+function selectScene(scene) {
+  activeScene = scene;
+  poster.src = new URL(`${scene.id}.jpg`, previewRoot);
+  poster.alt = `Preview of the ${scene.name} RGB point cloud`;
+  $("scene-number").textContent = `SEQ ${scene.id}`;
+  $("scene-name").textContent = scene.name;
+  $("scene-frames").textContent = formatInteger.format(scene.frames);
+  $("scene-length").textContent = `${scene.length.toFixed(3)} km`;
+  $("scene-duration").textContent = scene.duration;
+  sceneButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.sequence === scene.id)));
+  if (!renderer) return;
+
+  clearLayers();
+  layerMode.disabled = false;
+  restoreView();
+  updateLayers();
+}
+
+async function loadLayer(layer) {
+  const request = new AbortController();
+  layer.request = request;
+  layer.error = false;
+  try {
+    const buffer = await readAsset(`${activeScene.id}/${layer.file}`, request.signal, (progress) => {
+      if (layer.request === request) {
+        layer.progress = progress;
+        updateLoadStatus();
+      }
+    });
+    if (request.signal.aborted) return;
+    const data = readPly(buffer);
+    if (layer === layers.trajectory && !trajectoryContext) throw new Error("Canvas 2D is unavailable.");
+    layer.geometry = layer === layers.trajectory ? makeTrajectory(data) : renderer.upload(data.storage, data.vertexCount);
+  } catch (error) {
+    if (request.signal.aborted) return;
+    console.error(error);
+    layer.error = true;
+  } finally {
+    if (layer.request === request) {
+      layer.request = undefined;
+      layer.progress = "";
+      updateViewer();
+    }
+  }
+}
+
+function updateLayers(retryFailures = false) {
+  if (!renderer || !activeScene) return;
+  const selected = selectedLayers();
+  for (const layer of Object.values(layers)) {
+    if (!selected.includes(layer)) {
+      cancelLayer(layer);
+    } else if (!layer.geometry && !layer.request && (!layer.error || retryFailures)) {
+      void loadLayer(layer);
+    }
+  }
+  updateViewer();
+}
+
+function orbit(dx, dy) {
+  view.yaw -= dx * .006;
+  view.pitch = Math.max(-1.49, Math.min(1.49, view.pitch + dy * .006));
+  drawNext();
+}
+
+function pan(dx, dy) {
+  const factor = 2 * view.distance * Math.tan(Math.PI / 8) / Math.max(1, viewport.clientHeight);
+  const x = Math.cos(view.yaw), y = Math.sin(view.yaw);
+  const sine = Math.sin(view.pitch), cosine = Math.cos(view.pitch);
+  const right = [-y, x, 0];
+  const up = [-x * sine, -y * sine, cosine];
+  view.target = view.target.map((value, i) => value + (-dx * right[i] + dy * up[i]) * factor);
+  drawNext();
+}
+
+function zoom(factor) {
+  const range = activeScene.radius;
+  view.distance = Math.max(range * .008, Math.min(range * 15, view.distance * factor));
+  drawNext();
+}
+
+const pointers = new Map();
+viewport.addEventListener("pointerdown", (event) => {
+  if (!hasVisibleGeometry() || !(event.target instanceof HTMLCanvasElement) || event.button === 2 || pointers.size >= 2) return;
+  event.target.setPointerCapture(event.pointerId);
+  pointers.set(event.pointerId, [event.clientX, event.clientY]);
+  if (event.pointerType !== "touch") viewport.focus({preventScroll: true});
+});
+viewport.addEventListener("pointermove", (event) => {
+  const previous = pointers.get(event.pointerId);
+  if (!previous || !hasVisibleGeometry()) return;
+  const next = [event.clientX, event.clientY];
+  pointers.set(event.pointerId, next);
+  const dx = next[0] - previous[0], dy = next[1] - previous[1];
+  if (pointers.size === 2) {
+    const other = [...pointers.entries()].find(([id]) => id !== event.pointerId)[1];
+    const before = Math.hypot(previous[0] - other[0], previous[1] - other[1]);
+    const after = Math.hypot(next[0] - other[0], next[1] - other[1]);
+    if (before > 0 && after > 0) zoom(before / after);
+    pan(dx / 2, dy / 2);
+  } else if (event.shiftKey || event.buttons === 4) {
+    pan(dx, dy);
+  } else {
+    orbit(dx, dy);
+  }
+});
+for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  viewport.addEventListener(name, (event) => pointers.delete(event.pointerId));
+}
+viewport.addEventListener("wheel", (event) => {
+  if (!hasVisibleGeometry() || (!event.ctrlKey && !event.metaKey)) return;
+  event.preventDefault();
+  const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
+  zoom(Math.exp(Math.max(-.5, Math.min(.5, event.deltaY * scale * .003))));
+}, {passive: false});
+viewport.addEventListener("keydown", (event) => {
+  if (!hasVisibleGeometry() || event.target !== viewport) return;
+  const directions = {ArrowLeft: [-22, 0], ArrowRight: [22, 0], ArrowUp: [0, -22], ArrowDown: [0, 22]};
+  if (directions[event.key]) {
+    (event.shiftKey ? pan : orbit)(...directions[event.key]);
+  } else if (event.key === "+" || event.key === "=") {
+    zoom(.85);
+  } else if (event.key === "-") {
+    zoom(1 / .85);
+  } else {
+    return;
+  }
+  event.preventDefault();
+});
+new ResizeObserver(drawNext).observe(viewport);
+layerMode.addEventListener("change", () => updateLayers());
+pointSizeSlider.addEventListener("input", () => {
+  pointSize = Number(pointSizeSlider.value);
+  updatePointSizeSlider();
+  drawNext();
+});
+reset.addEventListener("click", restoreView);
+retry.addEventListener("click", () => updateLayers(true));
+if (document.fullscreenEnabled && viewport.requestFullscreen) {
+  fullscreen.hidden = false;
+  fullscreen.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement === viewport) await document.exitFullscreen();
+      else await viewport.requestFullscreen();
+    } catch (error) { console.error(error); }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    fullscreen.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+    drawNext();
+  });
+}
+canvas.addEventListener("webglcontextlost", (event) => {
+  event.preventDefault();
+  renderer = undefined;
+  clearLayers();
+  viewport.classList.remove("has-geometry", "has-points");
+  trajectoryCanvas.hidden = true;
+  poster.hidden = layerMode.value === "trajectory";
+  showStatus("The 3D renderer paused. The preview is available.");
+  reset.disabled = true;
+  layerMode.disabled = true;
+  updatePointSizeControls();
+});
+canvas.addEventListener("webglcontextrestored", () => {
+  try {
+    renderer = createRenderer();
+    if (activeScene) void selectScene(activeScene);
+  } catch (error) {
+    console.warn(error);
+    renderer = createCanvasRenderer();
+    if (activeScene) void selectScene(activeScene);
+  }
+});
+
+async function start() {
+  try {
+    scenes = JSON.parse($("scene-catalog").textContent);
+    if (gl) {
+      try { renderer = createRenderer(); }
+      catch (error) { console.warn(error); }
+    }
+    if (!renderer) renderer = createCanvasRenderer();
+  } catch (error) {
+    console.error(error);
+    showStatus("The 3D renderer is unavailable. You can still switch scene previews.");
+  }
+  const startViewer = new IntersectionObserver((entries, observer) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      observer.disconnect();
+      if (!activeScene) void selectScene(scenes[0]);
+    }
+  }, {rootMargin: "140px"});
+  startViewer.observe(viewport);
+  for (const button of sceneButtons) {
+    button.addEventListener("click", () => {
+      const scene = scenes.find((item) => item.id === button.dataset.sequence);
+      if (scene && scene !== activeScene) void selectScene(scene);
+    });
+  }
+}
+
+void start();
+})();

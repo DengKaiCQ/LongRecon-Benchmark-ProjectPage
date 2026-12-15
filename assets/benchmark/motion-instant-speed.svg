@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 8 500 192" font-family="system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title>Speed jumps between four nonzero levels as the player changes how far the controller is pressed.</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+.trace { stroke-dasharray: 1; animation: trace 4.8s .12s ease-in-out infinite; }
+@keyframes trace {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  4% { opacity: 1; }
+  38%, 86% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+}
+</style>
+<polyline points="52,114 493,114" fill="none" stroke="#ded5bf" stroke-width="1" stroke-dasharray="none"/>
+<polyline points="52,64 493,64" fill="none" stroke="#ded5bf" stroke-width="1" stroke-dasharray="none"/>
+<polyline points="52,89 493,89" fill="none" stroke="#ded5bf" stroke-width="1" stroke-dasharray="none"/>
+<polyline points="52,139 493,139" fill="none" stroke="#ded5bf" stroke-width="1" stroke-dasharray="none"/>
+<polyline points="104,46 104,171" fill="none" stroke="#9d967f" stroke-width="1" stroke-dasharray="4 5"/>
+<text x="104" y="192" fill="#585344" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600">Light press</text>
+<polyline points="206,46 206,171" fill="none" stroke="#9d967f" stroke-width="1" stroke-dasharray="4 5"/>
+<text x="206" y="192" fill="#585344" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600">Full press</text>
+<polyline points="306,46 306,171" fill="none" stroke="#9d967f" stroke-width="1" stroke-dasharray="4 5"/>
+<text x="306" y="192" fill="#585344" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600">Half press</text>
+<polyline points="404,46 404,171" fill="none" stroke="#9d967f" stroke-width="1" stroke-dasharray="4 5"/>
+<text x="404" y="192" fill="#585344" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600">Ease off</text>
+<polyline points="52,37 52,171 493,171" fill="none" stroke="#9d967f" stroke-width="1.35" stroke-dasharray="none"/>
+<text x="52" y="24" fill="#585344" text-anchor="start" dominant-baseline="central" font-size="13" font-weight="600">Speed</text>
+<text x="39" y="171" fill="#585344" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600">0</text>
+<text x="493" y="192" fill="#585344" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600">Time</text>
+<path d="M52 171 H104 V114 H206 V64 H306 V89 H404 V139 H493" fill="none" stroke="#585344" stroke-width="3" class="trace" pathLength="1"/>
+</svg>

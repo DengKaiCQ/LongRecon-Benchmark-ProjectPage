@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 24 340 236" font-family="system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title>A quadcopter with four arrows in the horizontal plane, pointing in both directions along x and y.</title>
+  <style>
+.camera-motion-still { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .camera-motion { display: none; }
+  .camera-motion-still { display: inline; }
+}
+</style>
+  <polygon points="170,91.72 295.28,145 170,198.28 44.72,145" fill="#e4dbc4" stroke="none" stroke-width="1" />
+  <polyline points="170,91.72 295.28,145 170,198.28 44.72,145 170,91.72" fill="none" stroke="#aaa184" stroke-width="1" stroke-dasharray="4 4" />
+  <polyline points="196.97,156.47 240.89,175.15" fill="none" stroke="#fffcf4" stroke-width="6.4" stroke-dasharray="none" />
+  <polyline points="196.97,156.47 240.89,175.15" fill="none" stroke="#577139" stroke-width="2.6" stroke-dasharray="none" />
+  <polygon points="249.17,178.67 242.51,171.34 239.27,178.96" fill="#577139" stroke="none" stroke-width="1" />
+  <text x="269.18" y="187.18" fill="#577139" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600">+x</text>
+  <polyline points="143.03,133.53 99.11,114.85" fill="none" stroke="#fffcf4" stroke-width="6.4" stroke-dasharray="none" />
+  <polyline points="143.03,133.53 99.11,114.85" fill="none" stroke="#577139" stroke-width="2.6" stroke-dasharray="none" />
+  <polygon points="90.83,111.33 97.49,118.66 100.73,111.04" fill="#577139" stroke="none" stroke-width="1" />
+  <text x="70.82" y="102.82" fill="#577139" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600">−x</text>
+  <polyline points="143.03,156.47 99.11,175.15" fill="none" stroke="#fffcf4" stroke-width="6.4" stroke-dasharray="none" />
+  <polyline points="143.03,156.47 99.11,175.15" fill="none" stroke="#577139" stroke-width="2.6" stroke-dasharray="none" />
+  <polygon points="90.83,178.67 100.73,178.96 97.49,171.34" fill="#577139" stroke="none" stroke-width="1" />
+  <text x="70.82" y="187.18" fill="#577139" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600">+y</text>
+  <polyline points="196.97,133.53 240.89,114.85" fill="none" stroke="#fffcf4" stroke-width="6.4" stroke-dasharray="none" />
+  <polyline points="196.97,133.53 240.89,114.85" fill="none" stroke="#577139" stroke-width="2.6" stroke-dasharray="none" />
+  <polygon points="249.17,111.33 239.27,111.04 242.51,118.66" fill="#577139" stroke="none" stroke-width="1" />
+  <text x="269.18" y="102.82" fill="#577139" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600">−y</text>
+  <g class="camera-motion-still">
+    <polyline points="177.68,140.79 199.53,132.97" fill="none" stroke="#fffcf4" stroke-width="7.5" stroke-dasharray="none" />
+    <polyline points="177.68,140.79 199.53,132.97" fill="none" stroke="#342f22" stroke-width="5.2" stroke-dasharray="none" />
+    <polyline points="177.68,140.79 199.53,132.97" fill="none" stroke="#7d745f" stroke-width="1.4" stroke-dasharray="none" />
+    <polyline points="162.32,140.79 140.47,132.97" fill="none" stroke="#fffcf4" stroke-width="7.5" stroke-dasharray="none" />
+    <polyline points="162.32,140.79 140.47,132.97" fill="none" stroke="#342f22" stroke-width="5.2" stroke-dasharray="none" />
+    <polyline points="162.32,140.79 140.47,132.97" fill="none" stroke="#7d745f" stroke-width="1.4" stroke-dasharray="none" />
+    <polyline points="177.68,149.4 199.53,157.56" fill="none" stroke="#fffcf4" stroke-width="7.5" stroke-dasharray="none" />
+    <polyline points="177.68,149.4 199.53,157.56" fill="none" stroke="#342f22" stroke-width="5.2" stroke-dasharray="none" />
+    <polyline points="177.68,149.4 199.53,157.56" fill="none" stroke="#7d745f" stroke-width="1.4" stroke-dasharray="none" />
+    <polyline points="162.32,149.4 140.47,157.56" fill="none" stroke="#fffcf4" stroke-width="7.5" stroke-dasharray="none" />
+    <polyline points="162.32,149.4 140.47,157.56" fill="none" stroke="#342f22" stroke-width="5.2" stroke-dasharray="none" />
+    <polyline points="162.32,149.4 140.47,157.56" fill="none" stroke="#7d745f" stroke-width="1.4" stroke-dasharray="none" />
+    <polygon points="199.53,136.2 197.6,136.13 195.73,135.94 193.94,135.63 192.3,135.2 190.83,134.67 189.57,134.04 188.57,133.34 187.83,132.58 187.38,131.78 187.23,130.97 187.38,130.15 187.83,129.35 188.57,128.59 189.57,127.89 190.83,127.27 192.3,126.73 193.94,126.3 195.73,125.99 197.6,125.8 199.53,125.73 201.45,125.8 203.33,125.99 205.11,126.3 206.76,126.73 208.23,127.27 209.48,127.89 210.49,128.59 211.23,129.35 211.68,130.15 211.83,130.97 211.68,131.78 211.23,132.58 210.49,133.34 209.48,134.04 208.23,134.67 206.76,135.2 205.11,135.63 203.33,135.94 201.45,136.13" fill="#eae1cb" stroke="#7d745f" stroke-width="1.05" />
+    <polyline points="202.6,127.04 196.45,134.89" fill="none" stroke="#342f22" stroke-width="1.4" stroke-dasharray="none" />
+    <circle cx="199.53" cy="130.97" r="2.2" fill="#342f22" />
+    <polygon points="140.47,136.2 138.55,136.13 136.67,135.94 134.89,135.63 133.24,135.2 131.77,134.67 130.52,134.04 129.51,133.34 128.77,132.58 128.32,131.78 128.17,130.97 128.32,130.15 128.77,129.35 129.51,128.59 130.52,127.89 131.77,127.27 133.24,126.73 134.89,126.3 136.67,125.99 138.55,125.8 140.47,125.73 142.4,125.8 144.27,125.99 146.06,126.3 147.7,126.73 149.17,127.27 150.43,127.89 151.43,128.59 152.17,129.35 152.62,130.15 152.77,130.97 152.62,131.78 152.17,132.58 151.43,133.34 150.43,134.04 149.17,134.67 147.7,135.2 146.06,135.63 144.27,135.94 142.4,136.13" fill="#eae1cb" stroke="#7d745f" stroke-width="1.05" />
+    <polyline points="143.55,127.04 137.4,134.89" fill="none" stroke="#342f22" stroke-width="1.4" stroke-dasharray="none" />
+    <circle cx="140.47" cy="130.97" r="2.2" fill="#342f22" />
+    <polygon points="199.53,160.79 197.6,160.73 195.73,160.53 193.94,160.22 192.3,159.79 190.83,159.26 189.57,158.63 188.57,157.93 187.83,157.18 187.38,156.38 187.23,155.56 187.38,154.74 187.83,153.94 188.57,153.18 189.57,152.48 190.83,151.86 192.3,151.32 193.94,150.9 195.73,150.58 197.6,150.39 199.53,150.33 201.45,150.39 203.33,150.58 205.11,150.9 206.76,151.32 208.23,151.86 209.48,152.48 210.49,153.18 211.23,153.94 211.68,154.74 211.83,155.56 211.68,156.38 211.23,157.18 210.49,157.93 209.48,158.63 208.23,159.26 206.76,159.79 205.11,160.22 203.33,160.53 201.45,160.73" fill="#eae1cb" stroke="#7d745f" stroke-width="1.05" />
+    <polyline points="202.6,151.63 196.45,159.48" fill="none" stroke="#342f22" stroke-width="1.4" stroke-dasharray="none" />
+    <circle cx="199.53" cy="155.56" r="2.2" fill="#342f22" />
+    <polygon points="140.47,160.79 138.55,160.73 136.67,160.53 134.89,160.22 133.24,159.79 131.77,159.26 130.52,158.63 129.51,157.93 128.77,157.18 128.32,156.38 128.17,155.56 128.32,154.74 128.77,153.94 129.51,153.18 130.52,152.48 131.77,151.86 133.24,151.32 134.89,150.9 136.67,150.58 138.55,150.39 140.47,150.33 142.4,150.39 144.27,150.58 146.06,150.9 147.7,151.32 149.17,151.86 150.43,152.48 151.43,153.18 152.17,153.94 152.62,154.74 152.77,155.56 152.62,156.38 152.17,157.18 151.43,157.93 150.43,158.63 149.17,159.26 147.7,159.79 146.06,160.22 144.27,160.53 142.4,160.73" fill="#eae1cb" stroke="#7d745f" stroke-width="1.05" />
+    <polyline points="143.55,151.63 137.4,159.48" fill="none" stroke="#342f22" stroke-width="1.4" stroke-dasharray="none" />
+    <circle cx="140.47" cy="155.56" r="2.2" fill="#342f22" />
+    <polygon points="176.15,157.9 173.69,159.47 166.31,159.47 163.85,157.9 161.39,153.19 162.62,143.24 166.31,141.15 173.69,141.15 177.38,143.24 178.61,153.19" fill="#342f22" stroke="#342f22" stroke-width="1" />
+    <polygon points="176.15,152.9 173.69,154.47 166.31,154.47 163.85,152.9 161.39,148.19 162.62,138.24 166.31,136.15 173.69,136.15 177.38,138.24 178.61,148.19" fill="#7d745f" stroke="#342f22" stroke-width="1.05" />
+    <polyline points="170,138.81 170,147.19" fill="none" stroke="#c7baa0" stroke-width="1.2" stroke-dasharray="none" />
+    <circle cx="170" cy="158.47" r="3.8" fill="#342f22" />
+    <circle cx="170" cy="158.47" r="1.9" fill="#93a977" />
+  </g>
+  <g class="camera-motion">
+    <polyline points="177.68,140.79 199.53,132.97" fill="none" stroke="#fffcf4" stroke-width="7.5" stroke-dasharray="none" />
+    <polyline points="177.68,140.79 199.53,132.97" fill="none" stroke="#342f22" stroke-width="5.2" stroke-dasharray="none" />
+    <polyline points="177.68,140.79 199.53,132.97" fill="none" stroke="#7d745f" stroke-width="1.4" stroke-dasharray="none" />
+    <polyline points="162.32,140.79 140.47,132.97" fill="none" stroke="#fffcf4" stroke-width="7.5" stroke-dasharray="none" />
+    <polyline points="162.32,140.79 140.47,132.97" fill="none" stroke="#342f22" stroke-width="5.2" stroke-dasharray="none" />
+    <polyline points="162.32,140.79 140.47,132.97" fill="none" stroke="#7d745f" stroke-width="1.4" stroke-dasharray="none" />
+    <polyline points="177.68,149.4 199.53,157.56" fill="none" stroke="#fffcf4" stroke-width="7.5" stroke-dasharray="none" />
+    <polyline points="177.68,149.4 199.53,157.56" fill="none" stroke="#342f22" stroke-width="5.2" stroke-dasharray="none" />
+    <polyline points="177.68,149.4 199.53,157.56" fill="none" stroke="#7d745f" stroke-width="1.4" stroke-dasharray="none" />
+    <polyline points="162.32,149.4 140.47,157.56" fill="none" stroke="#fffcf4" stroke-width="7.5" stroke-dasharray="none" />
+    <polyline points="162.32,149.4 140.47,157.56" fill="none" stroke="#342f22" stroke-width="5.2" stroke-dasharray="none" />
+    <polyline points="162.32,149.4 140.47,157.56" fill="none" stroke="#7d745f" stroke-width="1.4" stroke-dasharray="none" />
+    <polygon points="199.53,136.2 197.6,136.13 195.73,135.94 193.94,135.63 192.3,135.2 190.83,134.67 189.57,134.04 188.57,133.34 187.83,132.58 187.38,131.78 187.23,130.97 187.38,130.15 187.83,129.35 188.57,128.59 189.57,127.89 190.83,127.27 192.3,126.73 193.94,126.3 195.73,125.99 197.6,125.8 199.53,125.73 201.45,125.8 203.33,125.99 205.11,126.3 206.76,126.73 208.23,127.27 209.48,127.89 210.49,128.59 211.23,129.35 211.68,130.15 211.83,130.97 211.68,131.78 211.23,132.58 210.49,133.34 209.48,134.04 208.23,134.67 206.76,135.2 205.11,135.63 203.33,135.94 201.45,136.13" fill="#eae1cb" stroke="#7d745f" stroke-width="1.05" />
+    <polyline points="202.6,127.04 196.45,134.89" fill="none" stroke="#342f22" stroke-width="1.4" stroke-dasharray="none" />
+    <circle cx="199.53" cy="130.97" r="2.2" fill="#342f22" />
+    <polygon points="140.47,136.2 138.55,136.13 136.67,135.94 134.89,135.63 133.24,135.2 131.77,134.67 130.52,134.04 129.51,133.34 128.77,132.58 128.32,131.78 128.17,130.97 128.32,130.15 128.77,129.35 129.51,128.59 130.52,127.89 131.77,127.27 133.24,126.73 134.89,126.3 136.67,125.99 138.55,125.8 140.47,125.73 142.4,125.8 144.27,125.99 146.06,126.3 147.7,126.73 149.17,127.27 150.43,127.89 151.43,128.59 152.17,129.35 152.62,130.15 152.77,130.97 152.62,131.78 152.17,132.58 151.43,133.34 150.43,134.04 149.17,134.67 147.7,135.2 146.06,135.63 144.27,135.94 142.4,136.13" fill="#eae1cb" stroke="#7d745f" stroke-width="1.05" />
+    <polyline points="143.55,127.04 137.4,134.89" fill="none" stroke="#342f22" stroke-width="1.4" stroke-dasharray="none" />
+    <circle cx="140.47" cy="130.97" r="2.2" fill="#342f22" />
+    <polygon points="199.53,160.79 197.6,160.73 195.73,160.53 193.94,160.22 192.3,159.79 190.83,159.26 189.57,158.63 188.57,157.93 187.83,157.18 187.38,156.38 187.23,155.56 187.38,154.74 187.83,153.94 188.57,153.18 189.57,152.48 190.83,151.86 192.3,151.32 193.94,150.9 195.73,150.58 197.6,150.39 199.53,150.33 201.45,150.39 203.33,150.58 205.11,150.9 206.76,151.32 208.23,151.86 209.48,152.48 210.49,153.18 211.23,153.94 211.68,154.74 211.83,155.56 211.68,156.38 211.23,157.18 210.49,157.93 209.48,158.63 208.23,159.26 206.76,159.79 205.11,160.22 203.33,160.53 201.45,160.73" fill="#eae1cb" stroke="#7d745f" stroke-width="1.05" />
+    <polyline points="202.6,151.63 196.45,159.48" fill="none" stroke="#342f22" stroke-width="1.4" stroke-dasharray="none" />
+    <circle cx="199.53" cy="155.56" r="2.2" fill="#342f22" />
+    <polygon points="140.47,160.79 138.55,160.73 136.67,160.53 134.89,160.22 133.24,159.79 131.77,159.26 130.52,158.63 129.51,157.93 128.77,157.18 128.32,156.38 128.17,155.56 128.32,154.74 128.77,153.94 129.51,153.18 130.52,152.48 131.77,151.86 133.24,151.32 134.89,150.9 136.67,150.58 138.55,150.39 140.47,150.33 142.4,150.39 144.27,150.58 146.06,150.9 147.7,151.32 149.17,151.86 150.43,152.48 151.43,153.18 152.17,153.94 152.62,154.74 152.77,155.56 152.62,156.38 152.17,157.18 151.43,157.93 150.43,158.63 149.17,159.26 147.7,159.79 146.06,160.22 144.27,160.53 142.4,160.73" fill="#eae1cb" stroke="#7d745f" stroke-width="1.05" />
+    <polyline points="143.55,151.63 137.4,159.48" fill="none" stroke="#342f22" stroke-width="1.4" stroke-dasharray="none" />
+    <circle cx="140.47" cy="155.56" r="2.2" fill="#342f22" />
+    <polygon points="176.15,157.9 173.69,159.47 166.31,159.47 163.85,157.9 161.39,153.19 162.62,143.24 166.31,141.15 173.69,141.15 177.38,143.24 178.61,153.19" fill="#342f22" stroke="#342f22" stroke-width="1" />
+    <polygon points="176.15,152.9 173.69,154.47 166.31,154.47 163.85,152.9 161.39,148.19 162.62,138.24 166.31,136.15 173.69,136.15 177.38,138.24 178.61,148.19" fill="#7d745f" stroke="#342f22" stroke-width="1.05" />
+    <polyline points="170,138.81 170,147.19" fill="none" stroke="#c7baa0" stroke-width="1.2" stroke-dasharray="none" />
+    <circle cx="170" cy="158.47" r="3.8" fill="#342f22" />
+    <circle cx="170" cy="158.47" r="1.9" fill="#93a977" />
+    <animateTransform attributeName="transform" type="translate" values="0 0;31 13;0 0;-31 13;0 0;-31 -13;0 0;31 -13;0 0" dur="6.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.125;0.25;0.375;0.5;0.625;0.75;0.875;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1" />
+  </g>
+</svg>
