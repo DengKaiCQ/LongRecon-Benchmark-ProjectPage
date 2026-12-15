@@ -731,7 +731,7 @@ async function start() {
   const startViewer = new IntersectionObserver((entries, observer) => {
     if (entries.some((entry) => entry.isIntersecting)) {
       observer.disconnect();
-      if (!activeScene) void selectScene(scenes[0]);
+      if (!activeScene) void selectScene(scenes.find((scene) => scene.id === "04") || scenes[0]);
     }
   }, {rootMargin: "140px"});
   startViewer.observe(viewport);

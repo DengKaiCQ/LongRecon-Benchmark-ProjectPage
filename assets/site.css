@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
   --bg: #faf6eb;
-  --panel: #fffcf4;
+  --panel: rgba(255, 252, 244, .72);
   --line: #ded5bd;
   --ink: #2b2b22;
   --muted: #58584b;
@@ -184,7 +184,7 @@ h1, h2, h3 { font-family: var(--display); }
 .complexity-axis-label { fill: var(--ink); font-size: 13px; font-weight: 580; }
 .complexity-curve { fill: none; stroke: var(--series-color); stroke-width: 2; stroke-linejoin: round; }
 .complexity-curve.cg-longrecon { stroke-width: 2.8; }
-.complexity-point { fill: var(--series-color); stroke: var(--panel); stroke-width: .85; }
+.complexity-point { fill: var(--series-color); stroke: #fffcf4; stroke-width: .85; }
 .complexity-sequence.is-inspected .complexity-point { stroke: var(--ink); stroke-width: 1.65; }
 .complexity-card.animate-ready .complexity-curve {
   stroke-dasharray: 1;
@@ -301,7 +301,7 @@ h1, h2, h3 { font-family: var(--display); }
 
 .dmpe-demo { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
 .dmpe-main, .dmpe-score-panel { min-width: 0; padding: clamp(.8rem,2.6vw,2rem); }
-.dmpe-score-panel { border-left: 1px solid var(--line); background: #f7f1e4; }
+.dmpe-score-panel { border-left: 1px solid var(--line); background: rgba(247, 241, 228, .72); }
 .dmpe-demo-heading { display: flex; gap: .7rem; justify-content: space-between; align-items: flex-start; }
 .dmpe-demo-heading h3 { margin: 0; font-size: clamp(1.2rem,2.1vw,1.6rem); letter-spacing: -.02em; }
 .dmpe-demo-heading p { margin: .25rem 0 0; font-size: .84rem; color: var(--muted); line-height: 1.5; }
@@ -387,3 +387,20 @@ h1, h2, h3 { font-family: var(--display); }
 .dmpe-pixel-id { color: var(--muted); font-size: .72rem; font-weight: 590; }
 .dmpe-label-leader { fill: none; stroke: #a44c29; stroke-width: .72; opacity: .6; }
 .dmpe-green-leader { stroke: #587344; }
+
+.explorer,
+.illustration,
+.complexity-card,
+.citation-placeholder,
+.comparison-table,
+.sequence-table-wrap,
+.dmpe-demo {
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+  backdrop-filter: blur(12px) saturate(125%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 4px 12px rgba(43, 43, 34, .08), 0 18px 42px rgba(43, 43, 34, .14);
+}
+
+.dmpe-scores div,
+.dmpe-equation {
+  box-shadow: 0 3px 10px rgba(43, 43, 34, .08);
+}
