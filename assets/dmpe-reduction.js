@@ -5,7 +5,7 @@
   const reference = $("reduction-ref");
   const prediction = $("reduction-pred");
   const rayAngle = $("reduction-angle");
-  const orbit = $("reduction-orbit");
+  let viewAngle = 60;
   const geometry = $("reduction-geometry");
   const ns = "http://www.w3.org/2000/svg";
   const radians = (degrees) => degrees * Math.PI / 180;
@@ -110,7 +110,6 @@
     const angleBetween = rayAngle.valueAsNumber;
     const phi = radians(angleBetween);
     const cosPhi = Math.cos(phi);
-    const viewAngle = orbit.valueAsNumber;
 
     // An out-of-plane rotation puts the prediction on a different 3D ray.
     const refPoint = referenceRay.map((part) => r * part);
@@ -127,7 +126,6 @@
     $("reduction-ref-value").value = `${rangeFormat.format(r)} m`;
     $("reduction-pred-value").value = `${rangeFormat.format(predictedRange)} m`;
     $("reduction-angle-value").value = `${angleBetween}°`;
-    $("reduction-orbit-value").value = `${viewAngle}°`;
     showResult("dmpe", dmpeRatio, error < 0.25 * shortRange);
     showResult("depth", depthRatio, depthRatio < 1.25);
 
@@ -142,10 +140,62 @@
     drawScene(refPoint, predPoint, Math.max(r, predictedRange, 4), viewAngle);
   }
 
-  [reference, prediction, rayAngle, orbit].forEach((control) => control.addEventListener("input", update));
+  [reference, prediction, rayAngle].forEach((control) => control.addEventListener("input", update));
   $("reduction-align").addEventListener("click", () => {
     rayAngle.value = "0";
     update();
   });
+
+  const demo = document.querySelector(".dmpe-reduction");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const minAngle = 45;
+  const maxAngle = 90;
+  const period = 30000;
+  let frame = 0;
+  let startTime = 0;
+  let inView = false;
+
+  function startRotation() {
+    if (frame || reducedMotion.matches) return;
+    startTime = performance.now();
+    const step = (now) => {
+      const phase = ((now - startTime) % period) / period;
+      viewAngle = (minAngle + maxAngle) / 2
+        - (maxAngle - minAngle) / 2 * Math.cos(2 * Math.PI * phase);
+      update();
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  function stopRotation() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  if (reducedMotion.matches) {
+    viewAngle = 60;
+  }
   update();
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      inView = entries.some((entry) => entry.isIntersecting);
+      if (inView) startRotation();
+      else stopRotation();
+    }, {threshold: .2});
+    observer.observe(demo);
+  } else {
+    startRotation();
+  }
+
+  reducedMotion.addEventListener?.("change", () => {
+    stopRotation();
+    if (reducedMotion.matches) {
+      viewAngle = 60;
+      update();
+    } else if (inView) {
+      startRotation();
+    }
+  });
 })();

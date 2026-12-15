@@ -186,6 +186,33 @@ h1, h2, h3 { font-family: var(--display); }
 .complexity-curve.cg-longrecon { stroke-width: 2.8; }
 .complexity-point { fill: var(--series-color); stroke: var(--panel); stroke-width: .85; }
 .complexity-sequence.is-inspected .complexity-point { stroke: var(--ink); stroke-width: 1.65; }
+.complexity-card.animate-ready .complexity-curve {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.5s cubic-bezier(.22,.71,.25,1);
+}
+.complexity-card.animate-ready.animate .complexity-curve { stroke-dashoffset: 0; }
+.complexity-card.animate-ready .complexity-point {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: opacity 1.5s ease, transform 1.5s cubic-bezier(.22,.71,.25,1);
+}
+.complexity-card.animate-ready.animate .complexity-point { opacity: 1; transform: scale(1); }
+.complexity-card.animate-ready .complexity-gridline,
+.complexity-card.animate-ready .complexity-threshold,
+.complexity-card.animate-ready .complexity-axis,
+.complexity-card.animate-ready .complexity-tick,
+.complexity-card.animate-ready .complexity-axis-label {
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+.complexity-card.animate-ready.animate .complexity-gridline,
+.complexity-card.animate-ready.animate .complexity-threshold,
+.complexity-card.animate-ready.animate .complexity-axis,
+.complexity-card.animate-ready.animate .complexity-tick,
+.complexity-card.animate-ready.animate .complexity-axis-label { opacity: 1; }
 .cg-kitti { --series-color: #4d6789; }
 .cg-vbr-vehicle { --series-color: #268078; }
 .cg-vbr-handheld { --series-color: #805d90; }
@@ -253,6 +280,7 @@ h1, h2, h3 { font-family: var(--display); }
 .sequence-table th, .sequence-table td { padding: .6rem .55rem; text-align: center; border-top: 1px solid var(--line); font-size: .8rem; white-space: nowrap; }
 .sequence-table thead th { border-top: 0; color: var(--muted); font-weight: 600; font-size: .74rem; background: #f7f1e4; }
 .sequence-table tbody th { font-weight: 600; }
+.count-value { display: inline-block; }
 .sequence-table .total { background: #edf0dc; color: #394d1f; font-weight: 680; border-left: 1px solid var(--line); }
 .sequence-table .average { background: #f7f1e4; font-weight: 650; border-left: 1px solid var(--line); }
 .comparison-table table, .dmpe-pairs { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
@@ -260,7 +288,6 @@ h1, h2, h3 { font-family: var(--display); }
 .comparison-table th, .comparison-table td { padding: .71rem .35rem; text-align: left; font-size: .83rem; }
 .comparison-table thead th { color: var(--muted); font-weight: 600; vertical-align: bottom; font-size: .73rem; }
 .comparison-table th:first-child { width: 31%; }
-.comparison-table thead span { display: block; font-size: .67rem; font-weight: 400; }
 .comparison-table tbody tr { border-top: 1px solid var(--line); }
 .comparison-table tbody th { font-weight: 560; }
 .comparison-table .ours { background: #edf0dc; color: #394d1f; font-weight: 680; }
@@ -269,7 +296,7 @@ h1, h2, h3 { font-family: var(--display); }
 .bar-track { background: #eae1ca; height: 5px; border-radius: 5px; overflow: hidden; }
 .bar-track div { background: #a99e7a; height: 100%; width: var(--share); transform-origin: left; border-radius: inherit; }
 .ours .bar-track div { background: #718c4e; }
-.comparison-table.animate .bar-track div { animation: grow-bar .8s cubic-bezier(.22,.71,.25,1) both; }
+.comparison-table.animate .bar-track div { animation: grow-bar .7s cubic-bezier(.22,.71,.25,1) both; }
 @keyframes grow-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 .dmpe-demo { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
@@ -347,7 +374,7 @@ h1, h2, h3 { font-family: var(--display); }
 .reduction-projection { fill: none; stroke: #716957; stroke-width: 1.3; stroke-dasharray: 2.5 3.5; }
 .reduction-legend { grid-template-columns: repeat(2, minmax(0,1fr)); }
 .dmpe-legend .projection-key::before { border-top: 2px dotted #716957; }
-.reduction-controls { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .35rem .88rem; }
+.reduction-controls { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .35rem .88rem; }
 .reduction-controls label { gap: .2rem .4rem; flex-wrap: wrap; font-size: .8rem; }
 .reduction-controls label output { white-space: nowrap; }
 .reduction-state, .reduction-depths { margin: .65rem 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }

@@ -44,6 +44,7 @@
   }
 
   const curves = Array.from(cdf.querySelectorAll(".complexity-curve"), (curve) => {
+    curve.setAttribute("pathLength", "1");
     const group = Array.from(curve.classList).find((name) => name.startsWith("cg-"));
     const label = legend.querySelector(`.${group}`).textContent.trim().replace(/\s+\(\d+\)$/, "");
     const points = curve.getAttribute("points").trim().split(/\s+/).map((pair) => pair.split(",").map(Number));
@@ -199,5 +200,39 @@
   });
   bindInspection(scatter, scatterTip, inspectScatter, hideSample, (step) => {
     showSample(Math.max(0, Math.min(samples.length - 1, activeSample < 0 ? 0 : activeSample + step)));
+  });
+
+  const cards = [...document.querySelectorAll(".complexity-card")];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let openingObserver;
+
+  function enableOpening() {
+    if (!cards.length) return;
+    openingObserver?.disconnect();
+    openingObserver = undefined;
+    for (const card of cards) card.classList.add("animate-ready");
+    if (!("IntersectionObserver" in window)) {
+      for (const card of cards) card.classList.add("animate");
+      return;
+    }
+    openingObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.classList.toggle("animate", entry.isIntersecting);
+      }
+    }, {threshold: .2});
+    for (const card of cards) openingObserver.observe(card);
+  }
+
+  function disableOpening() {
+    openingObserver?.disconnect();
+    openingObserver = undefined;
+    for (const card of cards) card.classList.remove("animate-ready", "animate");
+  }
+
+  if (reducedMotion.matches) disableOpening();
+  else enableOpening();
+  reducedMotion.addEventListener?.("change", () => {
+    if (reducedMotion.matches) disableOpening();
+    else enableOpening();
   });
 })();

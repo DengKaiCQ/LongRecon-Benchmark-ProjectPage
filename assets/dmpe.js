@@ -21,6 +21,12 @@
     {name: "Pixel C"},
   ];
   let selected = 0;
+  let visible = false;
+  let playback = null;
+  let playbackFrame = 0;
+  let idleTimer = 0;
+  const demo = document.querySelector(".dmpe-demo:not(.dmpe-reduction)");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function score(point) {
     // Both points are expressed in the GT camera frame, after alignment.
@@ -144,6 +150,69 @@
     display();
   }
 
+  function stopPlayback(restore = false) {
+    if (!playback) return;
+    if (playbackFrame) cancelAnimationFrame(playbackFrame);
+    playbackFrame = 0;
+    if (restore) {
+      playback.point.along = playback.along;
+      playback.point.side = playback.side;
+      if (points[selected] === playback.point) updateControls();
+      else display();
+    }
+    playback = null;
+  }
+
+  function clearIdleTimer() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = 0;
+  }
+
+  function scheduleIdlePlayback() {
+    clearIdleTimer();
+    if (!visible || reducedMotion.matches || playback) return;
+    idleTimer = setTimeout(() => {
+      idleTimer = 0;
+      startPlayback();
+    }, 15000);
+  }
+
+  function startPlayback() {
+    if (!visible || reducedMotion.matches || playback) return;
+    const point = points[selected];
+    const targetAlong = point.along;
+    const targetSide = point.side;
+    if (targetAlong === 0 && targetSide === 0) {
+      scheduleIdlePlayback();
+      return;
+    }
+    clearIdleTimer();
+    playback = {point, along: targetAlong, side: targetSide};
+    point.along = 0;
+    point.side = 0;
+    updateControls();
+    const started = performance.now();
+    const duration = 900;
+    const step = (now) => {
+      const t = Math.min(1, (now - started) / duration);
+      const eased = t * t * (3 - 2 * t);
+      point.along = targetAlong * eased;
+      point.side = targetSide * eased;
+      updateControls();
+      if (t < 1) {
+        playbackFrame = requestAnimationFrame(step);
+      } else {
+        playbackFrame = 0;
+        point.along = targetAlong;
+        point.side = targetSide;
+        updateControls();
+        playback = null;
+        scheduleIdlePlayback();
+      }
+    };
+    playbackFrame = requestAnimationFrame(step);
+  }
+
   function reset() {
     points.forEach((point, i) => Object.assign(point, initialShifts[i], {range: initialRanges[i]}));
     selected = 0;
@@ -152,21 +221,69 @@
   }
 
   range.addEventListener("input", () => {
+    stopPlayback();
     points[selected].range = range.valueAsNumber;
     updateControls();
+    scheduleIdlePlayback();
   });
   shift.addEventListener("input", () => {
+    stopPlayback();
     points[selected].along = shift.valueAsNumber;
     display();
+    scheduleIdlePlayback();
   });
   drift.addEventListener("input", () => {
+    stopPlayback();
     points[selected].side = drift.valueAsNumber;
     display();
+    scheduleIdlePlayback();
   });
-  controls.forEach((input) => input.addEventListener("change", () => {
-    selected = Number(input.value);
-    updateControls();
-  }));
-  byId("dmpe-reset").addEventListener("click", reset);
+  controls.forEach((input) => {
+    input.addEventListener("change", () => {
+      stopPlayback(true);
+      selected = Number(input.value);
+      updateControls();
+      startPlayback();
+    });
+    input.addEventListener("click", () => {
+      if (selected !== Number(input.value)) return;
+      stopPlayback(true);
+      updateControls();
+      startPlayback();
+    });
+  });
+  byId("dmpe-reset").addEventListener("click", () => {
+    stopPlayback();
+    reset();
+    scheduleIdlePlayback();
+  });
+
   reset();
+
+  if (demo) {
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        if (visible) {
+          startPlayback();
+        } else {
+          clearIdleTimer();
+          stopPlayback(true);
+        }
+      }, {threshold: .2});
+      observer.observe(demo);
+    } else {
+      visible = true;
+      startPlayback();
+    }
+  }
+
+  reducedMotion.addEventListener?.("change", () => {
+    if (reducedMotion.matches) {
+      clearIdleTimer();
+      stopPlayback(true);
+    } else if (visible) {
+      startPlayback();
+    }
+  });
 })();

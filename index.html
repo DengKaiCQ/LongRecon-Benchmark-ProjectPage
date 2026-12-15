@@ -11,6 +11,7 @@
   <script defer src="./assets/dmpe.js"></script>
   <script defer src="./assets/dmpe-reduction.js"></script>
   <script defer src="./assets/trajectory-complexity.js"></script>
+  <script defer src="./assets/sequence-count.js"></script>
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -113,52 +114,52 @@
       <div class="comparison">
           <div class="comparison-table"><table>
             <caption>Dataset totals</caption>
-            <thead><tr><th scope="col">Dataset</th><th scope="col">Travel <span>km</span></th><th scope="col">Duration <span>min</span></th><th scope="col">RGB frames</th></tr></thead>
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Travel</th><th scope="col">Duration</th><th scope="col">RGB frames</th></tr></thead>
             <tbody>
               <tr class="ours"><th scope="row">LongRecon</th>
-                <td><span>64.72</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-                <td><span>186.8</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>64.72 km</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>186.8 min</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
                 <td><span>336,328</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
               </tr>
               <tr><th scope="row">KITTI Odometry</th>
-                <td><span>22.18</span><div class="bar-track" aria-hidden="true"><div style="--share:34.27%"></div></div></td>
-                <td><span>38.7</span><div class="bar-track" aria-hidden="true"><div style="--share:20.72%"></div></div></td>
+                <td><span>22.18 km</span><div class="bar-track" aria-hidden="true"><div style="--share:34.27%"></div></div></td>
+                <td><span>38.7 min</span><div class="bar-track" aria-hidden="true"><div style="--share:20.72%"></div></div></td>
                 <td><span>23,201</span><div class="bar-track" aria-hidden="true"><div style="--share:6.90%"></div></div></td>
               </tr>
               <tr><th scope="row">VBR</th>
-                <td><span>16.19</span><div class="bar-track" aria-hidden="true"><div style="--share:25.02%"></div></div></td>
-                <td><span>60.0</span><div class="bar-track" aria-hidden="true"><div style="--share:32.12%"></div></div></td>
+                <td><span>16.19 km</span><div class="bar-track" aria-hidden="true"><div style="--share:25.02%"></div></div></td>
+                <td><span>60.0 min</span><div class="bar-track" aria-hidden="true"><div style="--share:32.12%"></div></div></td>
                 <td><span>86,678</span><div class="bar-track" aria-hidden="true"><div style="--share:25.77%"></div></div></td>
               </tr>
               <tr><th scope="row">Oxford Spires</th>
-                <td><span>3.14</span><div class="bar-track" aria-hidden="true"><div style="--share:4.85%"></div></div></td>
-                <td><span>32.0</span><div class="bar-track" aria-hidden="true"><div style="--share:17.13%"></div></div></td>
+                <td><span>3.14 km</span><div class="bar-track" aria-hidden="true"><div style="--share:4.85%"></div></div></td>
+                <td><span>32.0 min</span><div class="bar-track" aria-hidden="true"><div style="--share:17.13%"></div></div></td>
                 <td><span>38,380</span><div class="bar-track" aria-hidden="true"><div style="--share:11.41%"></div></div></td>
               </tr>
             </tbody>
           </table></div>
           <div class="comparison-table"><table>
             <caption>Per-sequence means</caption>
-            <thead><tr><th scope="col">Dataset</th><th scope="col">Travel <span>km</span></th><th scope="col">Duration <span>min</span></th><th scope="col">RGB frames</th></tr></thead>
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Travel</th><th scope="col">Duration</th><th scope="col">RGB frames</th></tr></thead>
             <tbody>
               <tr class="ours"><th scope="row">LongRecon</th>
-                <td><span>8.09</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-                <td><span>23.4</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>8.09 km</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>23.4 min</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
                 <td><span>42,041</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
               </tr>
               <tr><th scope="row">KITTI Odometry</th>
-                <td><span>2.02</span><div class="bar-track" aria-hidden="true"><div style="--share:24.97%"></div></div></td>
-                <td><span>3.5</span><div class="bar-track" aria-hidden="true"><div style="--share:14.96%"></div></div></td>
+                <td><span>2.02 km</span><div class="bar-track" aria-hidden="true"><div style="--share:24.97%"></div></div></td>
+                <td><span>3.5 min</span><div class="bar-track" aria-hidden="true"><div style="--share:14.96%"></div></div></td>
                 <td><span>2,109</span><div class="bar-track" aria-hidden="true"><div style="--share:5.02%"></div></div></td>
               </tr>
               <tr><th scope="row">VBR</th>
-                <td><span>2.31</span><div class="bar-track" aria-hidden="true"><div style="--share:28.55%"></div></div></td>
-                <td><span>8.6</span><div class="bar-track" aria-hidden="true"><div style="--share:36.75%"></div></div></td>
+                <td><span>2.31 km</span><div class="bar-track" aria-hidden="true"><div style="--share:28.55%"></div></div></td>
+                <td><span>8.6 min</span><div class="bar-track" aria-hidden="true"><div style="--share:36.75%"></div></div></td>
                 <td><span>12,383</span><div class="bar-track" aria-hidden="true"><div style="--share:29.45%"></div></div></td>
               </tr>
               <tr><th scope="row">Oxford Spires</th>
-                <td><span>0.31</span><div class="bar-track" aria-hidden="true"><div style="--share:3.83%"></div></div></td>
-                <td><span>3.2</span><div class="bar-track" aria-hidden="true"><div style="--share:13.68%"></div></div></td>
+                <td><span>0.31 km</span><div class="bar-track" aria-hidden="true"><div style="--share:3.83%"></div></div></td>
+                <td><span>3.2 min</span><div class="bar-track" aria-hidden="true"><div style="--share:13.68%"></div></div></td>
                 <td><span>3,838</span><div class="bar-track" aria-hidden="true"><div style="--share:9.13%"></div></div></td>
               </tr>
             </tbody>
@@ -520,7 +521,7 @@
           <div class="dmpe-demo-heading">
             <div>
               <h3>Align the two rays</h3>
-              <p>Change the point positions or orbit the 3D diagram to see their optical-axis projections.</p>
+              <p>Change the point positions; the 3D diagram rotates automatically between 45° and 90° to show their optical-axis projections.</p>
             </div>
             <button id="reduction-align" class="button button-secondary" type="button">Align rays</button>
           </div>
@@ -548,10 +549,6 @@
             <div>
               <label for="reduction-angle">Angle between rays <output id="reduction-angle-value" for="reduction-angle">12°</output></label>
               <input id="reduction-angle" type="range" min="0" max="35" step="1" value="12">
-            </div>
-            <div>
-              <label for="reduction-orbit">Orbit view <output id="reduction-orbit-value" for="reduction-orbit">60°</output></label>
-              <input id="reduction-orbit" type="range" min="25" max="82" step="1" value="60">
             </div>
           </div>
         </div>

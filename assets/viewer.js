@@ -51,16 +51,13 @@ const formatInteger = new Intl.NumberFormat("en-US");
 const toMegabytes = (bytes) => (Math.max(0, bytes) / 1e6).toFixed(1);
 const stop = new DOMException("The active sequence changed.", "AbortError");
 let pointSize = Number(pointSizeSlider.value) || 1.35;
-
-const visible = new IntersectionObserver((entries, observer) => {
-  for (const entry of entries) {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("animate");
-      observer.unobserve(entry.target);
-    }
-  }
-}, {threshold: .25});
-document.querySelectorAll(".comparison-table").forEach((chart) => visible.observe(chart));
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const autoRotateSpeed = 0.05;
+let autoRotateFrame = 0;
+let autoRotateLast = 0;
+let autoRotateTimer = 0;
+let autoRotateIdle = true;
+let autoRotateVisible = false;
 
 function readPly(buffer) {
   const headerText = new TextDecoder().decode(new Uint8Array(buffer, 0, Math.min(1024, buffer.byteLength)));
@@ -586,10 +583,49 @@ function zoom(factor) {
 }
 
 const pointers = new Map();
+
+function pauseAutoRotate() {
+  autoRotateIdle = false;
+  clearTimeout(autoRotateTimer);
+  autoRotateTimer = 0;
+}
+
+function resumeAutoRotateLater() {
+  clearTimeout(autoRotateTimer);
+  autoRotateTimer = setTimeout(() => {
+    autoRotateTimer = 0;
+    autoRotateIdle = true;
+  }, 2000);
+}
+
+function autoRotateStep(now) {
+  autoRotateFrame = requestAnimationFrame(autoRotateStep);
+  if (!autoRotateLast) autoRotateLast = now;
+  const delta = Math.min(.05, (now - autoRotateLast) / 1000);
+  autoRotateLast = now;
+  if (!autoRotateVisible || !autoRotateIdle || reducedMotion.matches || pointers.size ||
+      !view || !hasVisibleGeometry()) return;
+  view.yaw += delta * autoRotateSpeed;
+  drawNext();
+}
+
+function startAutoRotate() {
+  if (autoRotateFrame) return;
+  autoRotateLast = 0;
+  autoRotateFrame = requestAnimationFrame(autoRotateStep);
+}
+
+function stopAutoRotate() {
+  if (autoRotateFrame) cancelAnimationFrame(autoRotateFrame);
+  autoRotateFrame = 0;
+  autoRotateLast = 0;
+}
+
 viewport.addEventListener("pointerdown", (event) => {
   if (!hasVisibleGeometry() || !(event.target instanceof HTMLCanvasElement) || event.button === 2 || pointers.size >= 2) return;
   event.target.setPointerCapture(event.pointerId);
   pointers.set(event.pointerId, [event.clientX, event.clientY]);
+  pauseAutoRotate();
   if (event.pointerType !== "touch") viewport.focus({preventScroll: true});
 });
 viewport.addEventListener("pointermove", (event) => {
@@ -611,7 +647,10 @@ viewport.addEventListener("pointermove", (event) => {
   }
 });
 for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
-  viewport.addEventListener(name, (event) => pointers.delete(event.pointerId));
+  viewport.addEventListener(name, (event) => {
+    pointers.delete(event.pointerId);
+    if (!pointers.size) resumeAutoRotateLater();
+  });
 }
 viewport.addEventListener("wheel", (event) => {
   if (!hasVisibleGeometry() || (!event.ctrlKey && !event.metaKey)) return;
@@ -696,6 +735,12 @@ async function start() {
     }
   }, {rootMargin: "140px"});
   startViewer.observe(viewport);
+  const autoRotateObserver = new IntersectionObserver((entries) => {
+    autoRotateVisible = entries.some((entry) => entry.isIntersecting);
+    if (autoRotateVisible) startAutoRotate();
+    else stopAutoRotate();
+  }, {threshold: .1});
+  autoRotateObserver.observe(viewport);
   for (const button of sceneButtons) {
     button.addEventListener("click", () => {
       const scene = scenes.find((item) => item.id === button.dataset.sequence);
