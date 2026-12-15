@@ -96,7 +96,9 @@
   }
 
   function showResult(prefix, ratio, passes) {
-    $(`reduction-${prefix}-score`).textContent = ratio.toFixed(3);
+    const score = $(`reduction-${prefix}-score`);
+    score.textContent = ratio.toFixed(3);
+    score.dataset.result = passes ? "pass" : "fail";
     const status = $(`reduction-${prefix}-pass`);
     status.textContent = passes ? "Pass · below 1.25" : "Fail · 1.25 or above";
     status.dataset.result = passes ? "pass" : "fail";

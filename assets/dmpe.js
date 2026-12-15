@@ -9,7 +9,11 @@
   const shift = byId("dmpe-depth");
   const drift = byId("dmpe-drift");
   const plot = {x: 54, y: 124, width: 456, top: 12, bottom: 218};
-  const initialShift = {along: 5, side: 2};
+  const initialShifts = [
+    {along: 5, side: 2},
+    {along: 6, side: 2},
+    {along: 7, side: 2},
+  ];
   const initialRanges = [20, 40, 60];
   const points = [
     {name: "Pixel A"},
@@ -141,7 +145,7 @@
   }
 
   function reset() {
-    points.forEach((point, i) => Object.assign(point, initialShift, {range: initialRanges[i]}));
+    points.forEach((point, i) => Object.assign(point, initialShifts[i], {range: initialRanges[i]}));
     selected = 0;
     controls[0].checked = true;
     updateControls();

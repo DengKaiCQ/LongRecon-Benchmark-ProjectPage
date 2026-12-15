@@ -345,7 +345,7 @@
           <div class="dmpe-demo-heading">
             <div>
               <h3>Move a predicted point</h3>
-              <p>Three pixels at different distances, each starting with the same 3D displacement.</p>
+              <p>Three pixels at different distances, each starting with a different 3D displacement.</p>
             </div>
             <button id="dmpe-reset" class="button button-secondary" type="button">Reset</button>
           </div>
@@ -408,15 +408,15 @@
 
         <div class="dmpe-score-panel">
           <div class="dmpe-scores" aria-live="polite">
-            <div><span>DMPE RMSE</span><strong id="dmpe-rmse">5.39 m</strong><small>Root mean squared 3D error</small></div>
+            <div><span>DMPE RMSE</span><strong id="dmpe-rmse">6.38 m</strong><small>Root mean squared 3D error</small></div>
             <div><span>DMPE δ₁</span><strong id="dmpe-delta">66.7%</strong><small id="dmpe-count">2 of 3 matched pixels pass</small></div>
           </div>
           <table class="dmpe-pairs">
             <thead><tr><th scope="col">Pixel</th><th scope="col">Error</th><th scope="col">Error²</th><th scope="col">δ₁ limit</th><th scope="col">δ₁</th></tr></thead>
             <tbody>
               <tr data-pair="0" class="is-selected"><th scope="row">Pixel A</th><td>5.39 m</td><td>29.00 m²</td><td>5.00 m</td><td data-result="fail">Fail</td></tr>
-              <tr data-pair="1"><th scope="row">Pixel B</th><td>5.39 m</td><td>29.00 m²</td><td>10.00 m</td><td data-result="pass">Pass</td></tr>
-              <tr data-pair="2"><th scope="row">Pixel C</th><td>5.39 m</td><td>29.00 m²</td><td>15.00 m</td><td data-result="pass">Pass</td></tr>
+              <tr data-pair="1"><th scope="row">Pixel B</th><td>6.32 m</td><td>40.00 m²</td><td>10.00 m</td><td data-result="pass">Pass</td></tr>
+              <tr data-pair="2"><th scope="row">Pixel C</th><td>7.28 m</td><td>53.00 m²</td><td>15.00 m</td><td data-result="pass">Pass</td></tr>
             </tbody>
           </table>
           <div class="dmpe-formulas">
@@ -492,8 +492,8 @@
         </div>
         <div class="dmpe-score-panel">
           <div class="dmpe-scores reduction-scores" aria-live="polite">
-            <div><span>DMPE δ₁ test</span><strong id="reduction-dmpe-score">1.304</strong><small id="reduction-dmpe-pass" data-result="fail">Fail</small></div>
-            <div><span>Depth δ₁ test</span><strong id="reduction-depth-score">1.174</strong><small id="reduction-depth-pass" data-result="pass">Pass</small></div>
+            <div><span>DMPE δ₁ test</span><strong id="reduction-dmpe-score" data-result="fail">1.304</strong><small id="reduction-dmpe-pass" data-result="fail">Fail</small></div>
+            <div><span>Depth δ₁ test</span><strong id="reduction-depth-score" data-result="pass">1.174</strong><small id="reduction-depth-pass" data-result="pass">Pass</small></div>
           </div>
           <p id="reduction-state" class="reduction-state">The rays differ. The 3D error includes a sideways component.</p>
           <p class="reduction-depths" id="reduction-depths">Reference depth: 8.66 m · prediction depth: 10.17 m</p>
