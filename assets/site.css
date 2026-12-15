@@ -77,10 +77,11 @@ h1, h2, h3 { font-family: var(--display); }
 .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .icon { width: 1.05em; height: 1.05em; flex: none; fill: currentColor; vertical-align: -.16em; margin-right: .35em; }
 .button .icon { margin-right: 0; vertical-align: 0; }
-.quick-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); max-width: 700px; gap: 1rem; margin: clamp(2.2rem,6vh,4.3rem) 0 0; padding: 1.12rem 0 1.45rem; border-top: 1px solid #665c3a45; }
+.quick-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); max-width: 860px; gap: 1rem; margin: clamp(2.2rem,6vh,4.3rem) 0 0; padding: 1.12rem 0 1.45rem; border-top: 1px solid #665c3a45; }
 .quick-stats div { display: flex; flex-direction: column-reverse; gap: .2rem; }
 .quick-stats dd { margin: 0; font-family: var(--display); letter-spacing: -.045em; font-variant-numeric: tabular-nums; font-weight: 670; font-size: clamp(1.4rem, 4vw, 2.5rem); line-height: 1; }
 .quick-stats dd span { font-size: .65em; font-weight: 520; letter-spacing: 0; }
+.quick-stats dd small { display: block; margin-top: .35rem; font-size: clamp(.62rem, 1vw, .78rem); font-weight: 520; letter-spacing: 0; line-height: 1.35; color: var(--muted); }
 .quick-stats dt { color: var(--muted); font-size: clamp(.7rem, 1.5vw, .88rem); }
 
 .section { padding-block: clamp(3rem, 7vw, 6rem); }
