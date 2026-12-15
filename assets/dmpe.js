@@ -37,8 +37,8 @@
 
   let axisDomain = 0;
   let axisCount = 0;
-  function scalePlot(point, limit) {
-    const span = Math.max(80, point.range + limit, point.range + point.along);
+  function scalePlot() {
+    const span = 100;
     const targetStep = span / 5;
     const decade = 10 ** Math.floor(Math.log10(targetStep));
     const step = decade * [1, 2, 2.5, 5, 10].find((unit) => unit * decade >= targetStep);
@@ -70,7 +70,7 @@
     const point = points[selected];
     const scores = points.map(score);
     const pair = scores[selected];
-    const scale = scalePlot(point, pair.limit);
+    const scale = scalePlot();
     const gtX = plot.x + point.range * scale;
     const predX = gtX + point.along * scale;
     const predY = plot.y - point.side * scale;

@@ -13,13 +13,19 @@
   <script defer src="./assets/trajectory-complexity.js"></script>
 </head>
 <body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  </svg>
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="topbar">
     <a class="wordmark" href="#top">LongRecon Benchmark</a>
     <nav aria-label="Project sections">
-      <a href="#sequences">Sequences</a><a href="#capture">Capture</a><a href="#benchmark">Benchmark</a><a href="#dmpe">DMPE</a>
+      <a href="#sequences">Sequences</a><a href="#benchmark">Benchmark</a><a href="#capture">Capture</a><a href="#dmpe">DMPE</a><a href="#citation">Citation</a>
     </nav>
-    <a class="top-dataset" href="https://huggingface.co/datasets/DengKaiCQ/LongRecon">Dataset ↗</a>
+    <div class="top-links">
+      <a href="https://github.com/DengKaiCQ/LongRecon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code ↗</a>
+      <a class="top-dataset" href="https://huggingface.co/datasets/DengKaiCQ/LongRecon"><img class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset ↗</a>
+    </div>
   </header>
 
   <main id="content">
@@ -38,8 +44,8 @@
           <p class="affiliations"><span><sup>1</sup> Nanjing University</span> <span><sup>2</sup> Nankai University</span></p>
           <div class="hero-actions">
             <a class="button button-primary" href="#sequences">Explore sequences <span aria-hidden="true">↓</span></a>
-            <a class="button button-secondary" href="https://github.com/DengKaiCQ/LongRecon">Code ↗</a>
-            <a class="button button-secondary" href="https://huggingface.co/datasets/DengKaiCQ/LongRecon">Dataset ↗</a>
+            <a class="button button-secondary" href="https://github.com/DengKaiCQ/LongRecon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code ↗</a>
+            <a class="button button-secondary" href="https://huggingface.co/datasets/DengKaiCQ/LongRecon"><img class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset ↗</a>
           </div>
         </div>
         <dl class="quick-stats">
@@ -55,7 +61,6 @@
         <h2 id="sequences-heading">Explore the sequences</h2>
         <p>Eight human-piloted aerial recordings with synchronized RGB, metric depth, camera intrinsics, and reference poses.</p>
       </div>
-      <p class="cloud-note">Web previews use <strong><u>40,000× downsampled</u></strong> point clouds to load faster and use less data. The colored camera trajectory connects camera centers sampled every 5 frames.</p>
       <div class="explorer">
         <div id="viewport" class="viewport" tabindex="0" aria-label="Interactive RGB point cloud and camera trajectory" aria-describedby="viewer-help">
           <canvas id="cloud-canvas" class="point-canvas" aria-hidden="true"></canvas>
@@ -96,7 +101,70 @@
           <button type="button" data-sequence="08" aria-pressed="false"><img src="./assets/scenes/08-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>08</small> Toskov</span></button>
         </div>
       </div>
+      <p class="cloud-note">Web previews use <strong><u>40,000× downsampled</u></strong> point clouds to load faster and use less data. The colored camera trajectory connects camera centers sampled every 5 frames.</p>
       <noscript><p class="muted">Open this page in a browser with JavaScript to rotate the point clouds and switch sequences.</p></noscript>
+    </section>
+
+    <section class="section shell" id="benchmark" aria-labelledby="benchmark-heading">
+      <div class="section-head">
+        <h2 id="benchmark-heading">Benchmark scale</h2>
+        <p>Compare the datasets as a whole and see what a typical sequence contains. Bars share a scale within each column.</p>
+      </div>
+      <div class="comparison">
+          <div class="comparison-table"><table>
+            <caption>Dataset totals</caption>
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Travel <span>km</span></th><th scope="col">Duration <span>min</span></th><th scope="col">RGB frames</th></tr></thead>
+            <tbody>
+              <tr class="ours"><th scope="row">LongRecon</th>
+                <td><span>64.72</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>186.8</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>336,328</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+              </tr>
+              <tr><th scope="row">KITTI Odometry</th>
+                <td><span>22.18</span><div class="bar-track" aria-hidden="true"><div style="--share:34.27%"></div></div></td>
+                <td><span>38.7</span><div class="bar-track" aria-hidden="true"><div style="--share:20.72%"></div></div></td>
+                <td><span>23,201</span><div class="bar-track" aria-hidden="true"><div style="--share:6.90%"></div></div></td>
+              </tr>
+              <tr><th scope="row">VBR</th>
+                <td><span>16.19</span><div class="bar-track" aria-hidden="true"><div style="--share:25.02%"></div></div></td>
+                <td><span>60.0</span><div class="bar-track" aria-hidden="true"><div style="--share:32.12%"></div></div></td>
+                <td><span>86,678</span><div class="bar-track" aria-hidden="true"><div style="--share:25.77%"></div></div></td>
+              </tr>
+              <tr><th scope="row">Oxford Spires</th>
+                <td><span>3.14</span><div class="bar-track" aria-hidden="true"><div style="--share:4.85%"></div></div></td>
+                <td><span>32.0</span><div class="bar-track" aria-hidden="true"><div style="--share:17.13%"></div></div></td>
+                <td><span>38,380</span><div class="bar-track" aria-hidden="true"><div style="--share:11.41%"></div></div></td>
+              </tr>
+            </tbody>
+          </table></div>
+          <div class="comparison-table"><table>
+            <caption>Per-sequence means</caption>
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Travel <span>km</span></th><th scope="col">Duration <span>min</span></th><th scope="col">RGB frames</th></tr></thead>
+            <tbody>
+              <tr class="ours"><th scope="row">LongRecon</th>
+                <td><span>8.09</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>23.4</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>42,041</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+              </tr>
+              <tr><th scope="row">KITTI Odometry</th>
+                <td><span>2.02</span><div class="bar-track" aria-hidden="true"><div style="--share:24.97%"></div></div></td>
+                <td><span>3.5</span><div class="bar-track" aria-hidden="true"><div style="--share:14.96%"></div></div></td>
+                <td><span>2,109</span><div class="bar-track" aria-hidden="true"><div style="--share:5.02%"></div></div></td>
+              </tr>
+              <tr><th scope="row">VBR</th>
+                <td><span>2.31</span><div class="bar-track" aria-hidden="true"><div style="--share:28.55%"></div></div></td>
+                <td><span>8.6</span><div class="bar-track" aria-hidden="true"><div style="--share:36.75%"></div></div></td>
+                <td><span>12,383</span><div class="bar-track" aria-hidden="true"><div style="--share:29.45%"></div></div></td>
+              </tr>
+              <tr><th scope="row">Oxford Spires</th>
+                <td><span>0.31</span><div class="bar-track" aria-hidden="true"><div style="--share:3.83%"></div></div></td>
+                <td><span>3.2</span><div class="bar-track" aria-hidden="true"><div style="--share:13.68%"></div></div></td>
+                <td><span>3,838</span><div class="bar-track" aria-hidden="true"><div style="--share:9.13%"></div></div></td>
+              </tr>
+            </tbody>
+          </table></div>
+      </div>
+      <p class="footnote">Selected sequences: KITTI Odometry (11), VBR (7), Oxford Spires (10), and LongRecon (8). Oxford uses RGB-aligned reference poses. Durations use nominal frame rates: KITTI 10 FPS, VBR 20/30 FPS for vehicle/handheld sequences, Oxford 20 FPS, and LongRecon 30 FPS.</p>
     </section>
 
     <section class="section shell" id="capture" aria-labelledby="capture-heading">
@@ -122,7 +190,6 @@
         <h3>Flight path and viewing direction</h3>
         <p>The operator can aim the camera independently of its direction of travel. These six schematics show how that changes what the camera sees.</p>
       </div>
-      <p class="diagram-key"><span class="path-key">Flight path</span><span class="view-key">Camera view</span></p>
       <div class="illustration-grid trajectory-grid">
           <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-kitti">KITTI</li><li class="cg-vbr-vehicle">VBR</li><li class="cg-oxford">Oxford</li><li class="cg-longrecon">LongRecon</li></ul><img src="./assets/benchmark/trajectory-forward.svg" alt="A curved path at a constant altitude, seen in three dimensions. Each camera faces the direction of travel along the path." width="300" height="246" loading="lazy"><figcaption><strong>Forward-facing</strong><span>Follow the path tangent.</span></figcaption></figure>
           <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img src="./assets/benchmark/trajectory-zigzag.svg" alt="The camera climbs in a zigzag in a vertical plane. Its viewing direction is normal to the plane and parallel to the ground." width="300" height="246" loading="lazy"><figcaption><strong>Zigzag ascent</strong><span>Look across the ascent plane.</span></figcaption></figure>
@@ -131,22 +198,15 @@
           <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img src="./assets/benchmark/trajectory-stationary.svg" alt="A camera pans from a fixed point above the ground. A solid view frustum and two dashed alternate views share the same camera position." width="300" height="246" loading="lazy"><figcaption><strong>Stationary scan</strong><span>Pan from a fixed position.</span></figcaption></figure>
           <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img src="./assets/benchmark/trajectory-downward.svg" alt="The camera faces the direction of travel and tilts down. Dashed footprints show the ground seen ahead of each camera position." width="300" height="246" loading="lazy"><figcaption><strong>Oblique aerial survey</strong><span>Look forward and down in flight.</span></figcaption></figure>
       </div>
+      <p class="diagram-key"><span class="path-key">Flight path</span><span class="view-key">Camera view</span></p>
 
       <section class="trajectory-complexity" id="trajectory-complexity" aria-labelledby="complexity-heading">
         <div class="section-head subsection">
           <h3 id="complexity-heading">Trajectory complexity</h3>
           <p>Across LongRecon sequences, the median elevation span is <strong>53.3 m</strong> and the median share of travel looking more than 20° off-axis is <strong>81.5%</strong>.</p>
         </div>
-        <ul class="complexity-legend" aria-label="Benchmark groups and sequence counts" role="list">
-<li class="cg-kitti"><span aria-hidden="true"></span>KITTI Odometry (11)</li>
-<li class="cg-vbr-vehicle"><span aria-hidden="true"></span>VBR vehicle (3)</li>
-<li class="cg-vbr-handheld"><span aria-hidden="true"></span>VBR handheld (4)</li>
-<li class="cg-oxford"><span aria-hidden="true"></span>Oxford Spires (10)</li>
-<li class="cg-longrecon"><span aria-hidden="true"></span>LongRecon (8)</li>
-        </ul>
         <div class="complexity-grid">
           <figure class="complexity-card">
-            <figcaption><strong>Viewing direction</strong><span>Cumulative distributions with equal weight per sequence. Hover over the plot to compare values at the same angle.</span></figcaption>
             <div class="complexity-plot">
 <svg id="complexity-cdf" viewBox="0 0 484 274" role="img" aria-label="Cumulative distributions of view–tangent angles">
 <desc>Five benchmark groups, with each sequence weighted equally within its group. Dashed vertical lines mark 20, 30, 45, and 90 degrees.</desc>
@@ -189,9 +249,9 @@
 </svg>
               <div class="complexity-tooltip" id="complexity-cdf-tooltip" role="tooltip" hidden></div>
             </div>
+            <figcaption><strong>Viewing direction</strong><span>Cumulative distributions with equal weight per sequence. Hover over the plot to compare values at the same angle.</span></figcaption>
           </figure>
           <figure class="complexity-card">
-            <figcaption><strong>Elevation span and off-axis viewing</strong><span>One point per sequence. Hover over a point to see its elevation span and share of travel above 20°.</span></figcaption>
             <div class="complexity-plot">
 <svg id="complexity-scatter" viewBox="0 0 484 274" role="img" aria-label="Elevation span and off-axis travel by sequence">
 <desc>Each point is one sequence. Horizontal position gives elevation span in metres. Vertical position gives the share of valid samples whose angle exceeds 20 degrees.</desc>
@@ -259,77 +319,24 @@
 </svg>
               <div class="complexity-tooltip" id="complexity-scatter-tooltip" role="tooltip" hidden></div>
             </div>
+            <figcaption><strong>Elevation span and off-axis viewing</strong><span>One point per sequence. Hover over a point to see its elevation span and share of travel above 20°.</span></figcaption>
           </figure>
         </div>
+        <ul class="complexity-legend" aria-label="Benchmark groups and sequence counts" role="list">
+<li class="cg-kitti"><span aria-hidden="true"></span>KITTI Odometry (11)</li>
+<li class="cg-vbr-vehicle"><span aria-hidden="true"></span>VBR vehicle (3)</li>
+<li class="cg-vbr-handheld"><span aria-hidden="true"></span>VBR handheld (4)</li>
+<li class="cg-oxford"><span aria-hidden="true"></span>Oxford Spires (10)</li>
+<li class="cg-longrecon"><span aria-hidden="true"></span>LongRecon (8)</li>
+        </ul>
         <p class="footnote">We sample each camera path every metre. We estimate local travel direction by connecting positions 2 m before and after each sample and exclude chords shorter than 1 m. Elevation span is the difference between the highest and lowest sampled camera positions. For KITTI, the up axis is the opposite of the median camera-down direction in each sequence.</p>
       </section>
     </section>
 
-    <section class="section shell" id="benchmark" aria-labelledby="benchmark-heading">
-      <div class="section-head">
-        <h2 id="benchmark-heading">Benchmark scale</h2>
-        <p>Compare the datasets as a whole and see what a typical sequence contains. Bars share a scale within each column.</p>
-      </div>
-      <div class="comparison">
-          <div class="comparison-table"><table>
-            <caption>Dataset totals</caption>
-            <thead><tr><th scope="col">Dataset</th><th scope="col">Travel <span>km</span></th><th scope="col">Duration <span>min</span></th><th scope="col">RGB frames</th></tr></thead>
-            <tbody>
-              <tr class="ours"><th scope="row">LongRecon</th>
-                <td><span>64.72</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-                <td><span>186.8</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-                <td><span>336,328</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-              </tr>
-              <tr><th scope="row">KITTI Odometry</th>
-                <td><span>22.18</span><div class="bar-track" aria-hidden="true"><div style="--share:34.27%"></div></div></td>
-                <td><span>38.7</span><div class="bar-track" aria-hidden="true"><div style="--share:20.72%"></div></div></td>
-                <td><span>23,201</span><div class="bar-track" aria-hidden="true"><div style="--share:6.90%"></div></div></td>
-              </tr>
-              <tr><th scope="row">VBR</th>
-                <td><span>16.19</span><div class="bar-track" aria-hidden="true"><div style="--share:25.02%"></div></div></td>
-                <td><span>60.0</span><div class="bar-track" aria-hidden="true"><div style="--share:32.12%"></div></div></td>
-                <td><span>86,678</span><div class="bar-track" aria-hidden="true"><div style="--share:25.77%"></div></div></td>
-              </tr>
-              <tr><th scope="row">Oxford Spires</th>
-                <td><span>3.14</span><div class="bar-track" aria-hidden="true"><div style="--share:4.85%"></div></div></td>
-                <td><span>32.0</span><div class="bar-track" aria-hidden="true"><div style="--share:17.13%"></div></div></td>
-                <td><span>38,380</span><div class="bar-track" aria-hidden="true"><div style="--share:11.41%"></div></div></td>
-              </tr>
-            </tbody>
-          </table></div>
-          <div class="comparison-table"><table>
-            <caption>Per-sequence means</caption>
-            <thead><tr><th scope="col">Dataset</th><th scope="col">Travel <span>km</span></th><th scope="col">Duration <span>min</span></th><th scope="col">RGB frames</th></tr></thead>
-            <tbody>
-              <tr class="ours"><th scope="row">LongRecon</th>
-                <td><span>8.09</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-                <td><span>23.4</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-                <td><span>42,041</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-              </tr>
-              <tr><th scope="row">KITTI Odometry</th>
-                <td><span>2.02</span><div class="bar-track" aria-hidden="true"><div style="--share:24.97%"></div></div></td>
-                <td><span>3.5</span><div class="bar-track" aria-hidden="true"><div style="--share:14.96%"></div></div></td>
-                <td><span>2,109</span><div class="bar-track" aria-hidden="true"><div style="--share:5.02%"></div></div></td>
-              </tr>
-              <tr><th scope="row">VBR</th>
-                <td><span>2.31</span><div class="bar-track" aria-hidden="true"><div style="--share:28.55%"></div></div></td>
-                <td><span>8.6</span><div class="bar-track" aria-hidden="true"><div style="--share:36.75%"></div></div></td>
-                <td><span>12,383</span><div class="bar-track" aria-hidden="true"><div style="--share:29.45%"></div></div></td>
-              </tr>
-              <tr><th scope="row">Oxford Spires</th>
-                <td><span>0.31</span><div class="bar-track" aria-hidden="true"><div style="--share:3.83%"></div></div></td>
-                <td><span>3.2</span><div class="bar-track" aria-hidden="true"><div style="--share:13.68%"></div></div></td>
-                <td><span>3,838</span><div class="bar-track" aria-hidden="true"><div style="--share:9.13%"></div></div></td>
-              </tr>
-            </tbody>
-          </table></div>
-      </div>
-      <p class="footnote">Selected sequences: KITTI Odometry (11), VBR (7), Oxford Spires (10), and LongRecon (8). Oxford uses RGB-aligned reference poses. Durations use nominal frame rates: KITTI 10 FPS, VBR 20/30 FPS for vehicle/handheld sequences, Oxford 20 FPS, and LongRecon 30 FPS.</p>
-    </section>
 
     <section class="section shell" id="dmpe" aria-labelledby="dmpe-heading">
       <div class="section-head">
-        <h2 id="dmpe-heading">Dense Matched-Point Error</h2>
+        <h2 id="dmpe-heading">Dense Matched-Point Error (DMPE)</h2>
         <p>After a single trajectory-based similarity alignment, DMPE compares the 3D points assigned to the same frame and pixel by the reference and the prediction.</p>
       </div>
 
@@ -401,8 +408,8 @@
 
         <div class="dmpe-score-panel">
           <div class="dmpe-scores" aria-live="polite">
-            <div><span>RMSE</span><strong id="dmpe-rmse">5.39 m</strong><small>Root mean squared 3D error</small></div>
-            <div><span>δ₁</span><strong id="dmpe-delta">66.7%</strong><small id="dmpe-count">2 of 3 matched pixels pass</small></div>
+            <div><span>DMPE RMSE</span><strong id="dmpe-rmse">5.39 m</strong><small>Root mean squared 3D error</small></div>
+            <div><span>DMPE δ₁</span><strong id="dmpe-delta">66.7%</strong><small id="dmpe-count">2 of 3 matched pixels pass</small></div>
           </div>
           <table class="dmpe-pairs">
             <thead><tr><th scope="col">Pixel</th><th scope="col">Error</th><th scope="col">Error²</th><th scope="col">δ₁ limit</th><th scope="col">δ₁</th></tr></thead>
@@ -510,9 +517,17 @@
         </div>
       </div>
     </section>
+
+    <section class="section shell" id="citation" aria-labelledby="citation-heading">
+      <div class="section-head">
+        <h2 id="citation-heading">Citation</h2>
+        <p>If you use this repository in your academic project, please cite our work below:</p>
+      </div>
+      <p class="citation-placeholder">Oops, working on it :)</p>
+    </section>
   </main>
 
-  <footer class="shell footer"><a class="wordmark" href="#top">LongRecon</a><a href="https://github.com/DengKaiCQ/LongRecon">Code ↗</a><a href="https://huggingface.co/datasets/DengKaiCQ/LongRecon">Dataset ↗</a><a class="back-top" href="#top">Back to top ↑</a></footer>
+  <footer class="shell footer"><a class="wordmark" href="#top">LongRecon</a><a href="https://github.com/DengKaiCQ/LongRecon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code ↗</a><a href="https://huggingface.co/datasets/DengKaiCQ/LongRecon"><img class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset ↗</a><a class="back-top" href="#top">Back to top ↑</a></footer>
   <script type="application/json" id="scene-catalog">
 [
   {
