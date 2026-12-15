@@ -46,10 +46,12 @@ const poster = $("poster");
 const sceneButtons = [...document.querySelectorAll("[data-sequence]")];
 const dataRoot = new URL("../40000x_down_pcd/", scriptUrl);
 const previewRoot = new URL("./scenes/", scriptUrl);
+const hosted = dataRoot.protocol !== "file:";
 let gl;
 try { gl = canvas.getContext("webgl2", {alpha: false, antialias: false}); }
 catch (error) { console.warn("WebGL unavailable.", error); }
 const formatInteger = new Intl.NumberFormat("en-US");
+const toMegabytes = (bytes) => (Math.max(0, bytes) / 1e6).toFixed(1);
 const stop = new DOMException("The active sequence changed.", "AbortError");
 let pointSize = Number(pointSizeSlider.value) || 1.35;
 
@@ -137,7 +139,7 @@ async function readPackagedPly(key, signal) {
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
 
-async function readHostedPly(key, signal, progress) {
+async function readHostedPly(key, signal, progress, expectedTotal) {
   const controller = new AbortController();
   const abort = () => controller.abort(signal.reason);
   let timer;
@@ -153,7 +155,10 @@ async function readHostedPly(key, signal, progress) {
     const response = await fetch(new URL(key, dataRoot), {signal: controller.signal});
     if (!response.ok) throw new Error(`Could not read the point cloud (HTTP ${response.status}).`);
     if (!response.body) return await response.arrayBuffer();
-    const total = response.headers.get("Content-Encoding") ? 0 : Number(response.headers.get("Content-Length"));
+    const headerTotal = Number(response.headers.get("Content-Length"));
+    const total = response.headers.get("Content-Encoding")
+      ? (expectedTotal || 0)
+      : (headerTotal || expectedTotal || 0);
     const chunks = [];
     let size = 0;
     reader = response.body.getReader();
@@ -179,17 +184,18 @@ async function readHostedPly(key, signal, progress) {
   }
 }
 
-function readAsset(key, signal, reportProgress) {
+function readAsset(key, signal, reportProgress, expectedTotal = 0) {
   if (dataRoot.protocol === "file:") return readPackagedPly(key, signal);
+  if (expectedTotal > 0) reportProgress(`0.0 / ${toMegabytes(expectedTotal)} MB`);
   let lastUpdate = 0;
   return readHostedPly(key, signal, (received, total) => {
     if (received - lastUpdate < 512 * 1024) return;
     lastUpdate = received;
     const info = total > 0
-      ? `${Math.min(100, Math.floor(received / total * 100))}%`
-      : `${(received / 1024 ** 2).toFixed(1)} MiB`;
+      ? `${toMegabytes(received)} / ${toMegabytes(total)} MB`
+      : `${toMegabytes(received)} MB`;
     reportProgress(info);
-  });
+  }, expectedTotal);
 }
 
 function compileShader(type, source) {
@@ -410,8 +416,8 @@ function drawTrajectory(trajectory) {
 }
 
 const layers = {
-  cloud: {label: "RGB point cloud", file: "global_pcd_40000x_downsampled.ply"},
-  trajectory: {label: "camera trajectory", file: "camera_trajectory_5_steps.ply"},
+  cloud: {label: "RGB point cloud", file: "global_pcd_40000x_downsampled.ply", sizeKey: "cloudBytes"},
+  trajectory: {label: "camera trajectory", file: "camera_trajectory_5_steps.ply", sizeKey: "trajectoryBytes"},
 };
 let scenes = [];
 let renderer;
@@ -428,7 +434,14 @@ function selectedLayers() {
   return layerMode.value === "both" ? [layers.cloud, layers.trajectory] : [layers[layerMode.value]];
 }
 
+function waitingForCloud() {
+  // Hosted builds fetch multi-megabyte clouds over the network. In "both" mode
+  // keep the sequence poster visible and hide the trajectory until the cloud is ready.
+  return hosted && layerMode.value === "both" && !layers.cloud.geometry;
+}
+
 function hasVisibleGeometry() {
+  if (waitingForCloud()) return false;
   return selectedLayers().some((layer) => layer.geometry);
 }
 
@@ -438,7 +451,7 @@ function drawNext() {
   requestAnimationFrame(() => {
     commandPending = false;
     renderer?.draw(layerMode.value !== "trajectory" ? layers.cloud.geometry : null);
-    if (layerMode.value !== "cloud") drawTrajectory(layers.trajectory.geometry);
+    if (layerMode.value !== "cloud" && !waitingForCloud()) drawTrajectory(layers.trajectory.geometry);
   });
 }
 
@@ -470,7 +483,7 @@ function updateViewer() {
   const hasGeometry = hasVisibleGeometry();
   viewport.classList.toggle("has-geometry", hasGeometry);
   viewport.classList.toggle("has-points", layerMode.value !== "trajectory" && Boolean(layers.cloud.geometry));
-  trajectoryCanvas.hidden = layerMode.value === "cloud" || !layers.trajectory.geometry;
+  trajectoryCanvas.hidden = layerMode.value === "cloud" || !layers.trajectory.geometry || waitingForCloud();
   poster.hidden = layerMode.value === "trajectory";
   reset.disabled = !hasGeometry;
   updatePointSizeControls();
@@ -526,12 +539,13 @@ async function loadLayer(layer) {
   layer.request = request;
   layer.error = false;
   try {
+    const expectedTotal = Number(activeScene[layer.sizeKey]) || 0;
     const buffer = await readAsset(`${activeScene.id}/${layer.file}`, request.signal, (progress) => {
       if (layer.request === request) {
         layer.progress = progress;
         updateLoadStatus();
       }
-    });
+    }, expectedTotal);
     if (request.signal.aborted) return;
     const data = readPly(buffer);
     if (layer === layers.trajectory && !trajectoryContext) throw new Error("Canvas 2D is unavailable.");
