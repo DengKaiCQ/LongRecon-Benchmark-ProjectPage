@@ -11,7 +11,7 @@
     });
     if (!response.ok) return;
     const {downloadsAllTime} = await response.json();
-    if (Number.isSafeInteger(downloadsAllTime) && downloadsAllTime >= 0) {
+    if (Number.isSafeInteger(downloadsAllTime) && downloadsAllTime > 50_000) {
       count.textContent = `${downloadsAllTime.toLocaleString("en-US")} total downloads`;
       count.hidden = false;
     }
