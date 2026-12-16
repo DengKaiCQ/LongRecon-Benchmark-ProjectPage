@@ -6,13 +6,36 @@
   const toggle = sidebar?.querySelector(".chapter-toggle");
   if (!menu || !toggle) return;
   sidebar.classList.add("is-enhanced");
+  const highlight = menu.querySelector(".chapter-highlight");
+  let activeLink;
+  let hoveredLink;
 
   const menuIsOpen = () => toggle.getAttribute("aria-expanded") === "true";
   function closeMenu() {
     toggle.setAttribute("aria-expanded", "false");
+    hoveredLink = undefined;
+    updateHighlight();
   }
 
-  toggle.addEventListener("click", () => toggle.setAttribute("aria-expanded", String(!menuIsOpen())));
+  toggle.addEventListener("click", () => {
+    if (menuIsOpen()) {
+      closeMenu();
+    } else {
+      toggle.setAttribute("aria-expanded", "true");
+      updateHighlight();
+    }
+  });
+  menu.addEventListener("pointerover", (event) => {
+    if (event.pointerType === "touch") return;
+    const link = event.target.closest("a[href]");
+    if (!link || link === hoveredLink) return;
+    hoveredLink = link;
+    updateHighlight();
+  });
+  menu.addEventListener("pointerleave", () => {
+    hoveredLink = undefined;
+    updateHighlight();
+  });
   menu.addEventListener("click", (event) => {
     if (event.target.closest("a[href]") && menuIsOpen()) {
       toggle.focus({preventScroll: true});
@@ -33,8 +56,22 @@
     link,
     section: document.getElementById(link.dataset.chapterStart || link.hash.slice(1)),
   })).filter(({section}) => section);
-  let activeLink;
   let frame = 0;
+
+  function updateHighlight() {
+    if (!highlight) return;
+    const link = hoveredLink || activeLink;
+    const height = link?.offsetHeight ?? 0;
+    if (!height) {
+      menu.classList.remove("has-highlight");
+      return;
+    }
+
+    highlight.style.setProperty("--chapter-highlight-y", `${link.offsetTop}px`);
+    highlight.style.height = `${height}px`;
+    highlight.hidden = false;
+    menu.classList.add("has-highlight");
+  }
 
   function updateChapter() {
     frame = 0;
@@ -51,6 +88,7 @@
     activeLink?.removeAttribute("aria-current");
     activeLink = nextLink;
     activeLink?.setAttribute("aria-current", "location");
+    updateHighlight();
   }
 
   function scheduleUpdate() {
@@ -58,7 +96,10 @@
   }
 
   window.addEventListener("scroll", scheduleUpdate, {passive: true});
-  window.addEventListener("resize", scheduleUpdate);
+  window.addEventListener("resize", () => {
+    updateHighlight();
+    scheduleUpdate();
+  });
   window.addEventListener("pageshow", scheduleUpdate);
   scheduleUpdate();
 })();
