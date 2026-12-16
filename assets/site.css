@@ -90,6 +90,7 @@ h1, h2, h3 { font-family: var(--display); }
 .button-primary { color: #fffef5; background: var(--accent); --button-hover-fill: #415524; --button-hover-stroke: #526b30; --button-hover-shadow: 0 7px 17px #35461e42; }
 .button-secondary { border-color: #bfb492; color: var(--ink); background: #fffdf1dc; --button-hover-fill: #fffdf3; --button-hover-stroke: #829561; --button-hover-shadow: 0 6px 15px #55472e24; }
 .hero-actions .button { border-radius: 8px; }
+.dataset-downloads { padding: .22rem .42rem; border-radius: 999px; background: #edf0dc; color: #394c23; font-size: .72rem; font-variant-numeric: tabular-nums; }
 .button-arrow {
   display: grid; place-items: center; flex: none; width: 1.45rem; height: 1.45rem;
   border-radius: 50%; background: #53683016; color: var(--accent); line-height: 1;
