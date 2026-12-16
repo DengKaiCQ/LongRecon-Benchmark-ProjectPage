@@ -6,8 +6,8 @@
   <meta name="description" content="LongRecon is a benchmark for evaluating camera trajectories and scene geometry over continuous, kilometer-scale aerial recordings.">
   <title>LongRecon Benchmark</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./assets/site.css?v=ae899c3c64">
-  <script defer src="./assets/viewer.js"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=674e51f9dd">
+  <script defer src="./assets/viewer.js?v=f7dfbff377"></script>
   <script defer src="./assets/dmpe.js"></script>
   <script defer src="./assets/dmpe-reduction.js"></script>
   <script defer src="./assets/trajectory-complexity.js"></script>
@@ -54,8 +54,8 @@
             <span><a href="https://scholar.google.com/citations?user=Q7QqJPEAAAAJ&amp;hl=en&amp;oi=sra" target="_blank" rel="noopener">Jin Xie</a><sup>1</sup></span>
           </p>
           <p class="affiliations">
-            <span><sup>1</sup> School of Intelligence Science and Technology, Nanjing University</span>
-            <span><sup>2</sup> College of Computer Science, Nankai University</span>
+            <span class="affiliation"><sup>1</sup><span>School of Intelligence Science and Technology<span class="affiliation-divider">, </span><span class="affiliation-university">Nanjing University</span></span></span>
+            <span class="affiliation"><sup>2</sup><span>College of Computer Science<span class="affiliation-divider">, </span><span class="affiliation-university">Nankai University</span></span></span>
           </p>
           <div class="hero-actions">
             <a class="button button-primary" href="#sequences">Explore sequences <span class="button-arrow" aria-hidden="true"><span>↓</span></span></a>
@@ -82,14 +82,16 @@
       </div>
       <div class="explorer">
         <div id="viewport" class="viewport" tabindex="0" aria-label="Interactive RGB point cloud and camera trajectory" aria-describedby="viewer-help">
-          <div id="viewer-surfaces" class="viewer-surfaces">
-            <canvas id="cloud-canvas" class="point-canvas" aria-hidden="true"></canvas>
-            <canvas id="cloud-fallback" class="point-canvas" aria-hidden="true" hidden></canvas>
-            <canvas id="trajectory-canvas" aria-hidden="true"></canvas>
+          <div id="viewer-stage" class="viewer-stage">
+            <div id="viewer-surfaces" class="viewer-surfaces">
+              <canvas id="cloud-canvas" class="point-canvas" aria-hidden="true"></canvas>
+              <canvas id="cloud-fallback" class="point-canvas" aria-hidden="true" hidden></canvas>
+              <canvas id="trajectory-canvas" aria-hidden="true"></canvas>
+            </div>
+            <p id="viewer-status" class="viewer-status" role="status" hidden></p>
+            <button id="retry" class="button button-primary retry" type="button" hidden>Retry loading</button>
+            <div class="viewer-label" id="scene-number">SEQ 04</div>
           </div>
-          <p id="viewer-status" class="viewer-status" role="status" hidden></p>
-          <button id="retry" class="button button-primary retry" type="button" hidden>Retry loading</button>
-          <div class="viewer-label" id="scene-number">SEQ 04</div>
           <div class="viewer-tools" aria-label="3D viewer controls">
             <select id="layer-mode" aria-label="Visible 3D layers" disabled>
               <option value="cloud">Point cloud</option>
@@ -111,7 +113,7 @@
             <h3 id="scene-name">Castle</h3>
             <dl id="scene-stats"><div><dt>Frames</dt><dd id="scene-frames">52,322</dd></div><div><dt>Travel</dt><dd id="scene-length">11.666 km</dd></div><div><dt>Duration</dt><dd id="scene-duration">29:04</dd></div></dl>
           </div>
-          <p id="viewer-help">Drag to orbit · Shift + drag to pan · Ctrl/⌘ + scroll to zoom. Use arrow keys and +/− when the viewer is focused.</p>
+          <p id="viewer-help"><span class="viewer-help-desktop">Drag to orbit · Shift + drag to pan · Ctrl/⌘ + scroll to zoom. Use arrow keys and +/− when the viewer is focused.</span><span class="viewer-help-touch">Drag to orbit · Pinch to zoom · Drag with two fingers to pan.</span></p>
         </div>
         <div id="sequence-strip" class="sequence-strip" aria-label="Select a sequence">
           <button type="button" data-sequence="01" aria-pressed="false"><img draggable="false" src="./assets/scenes/01-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>01</small> Park</span></button>
@@ -449,6 +451,629 @@
         </article>
       </div>
       <p class="footnote">DMPE was timed at 518 × 294 on all 39,409 frames of LongRecon Seq-01 (Park) with simulated predictions, using an Intel Core i5-12400, an NVIDIA RTX 3060 Ti, and a CUDA batch size of 16. End-to-end throughput was 117.98 fps, including data loading and scoring. The peak host working set and peak reserved GPU memory summed to 1.33 GB.</p>
+
+      <section class="evaluation-examples" aria-labelledby="evaluation-examples-heading">
+        <div class="section-head subsection">
+          <h3 id="evaluation-examples-heading">What nearest-neighbor metrics (Acc. Comp. CD) can miss</h3>
+        </div>
+        <figure class="evaluation-figure">
+          <div class="evaluation-examples-grid">
+            <figure class="evaluation-example">
+              <p class="evaluation-example-pose">1 camera · ATE RMSE 0 m · ARE 0°</p>
+              <div class="evaluation-example-views">
+                <div class="evaluation-example-view">
+                  <p class="evaluation-example-label">Ground truth</p>
+                  <svg class="evaluation-diagram" viewBox="34 42 378 251" role="img" aria-label="Four yellow posts stand in front of the rear wall. The marked pixels u and v hit the post and the wall respectively.">
+                    <defs>
+                      <linearGradient id="dmpe-depth-wall-wash" x1="0" x2=".22" y1="0" y2="1">
+                        <stop offset="0" stop-color="#dde9eb"/>
+                        <stop offset="1" stop-color="#aec5ca"/>
+                      </linearGradient>
+                      <pattern id="dmpe-depth-brick-lines" x="0" y="0" width="38" height="24" patternUnits="userSpaceOnUse">
+                        <path d="M0 0H38 M0 12H38 M0 0V12 M19 12V24" fill="none" stroke="#f1f8fa" stroke-width=".85" opacity=".8"/>
+                      </pattern>
+                      <linearGradient id="dmpe-depth-post-wash" x1="0" x2="1" y1="0" y2="0">
+                        <stop offset="0" stop-color="#c49022"/>
+                        <stop offset=".28" stop-color="#f5d35d"/>
+                        <stop offset=".62" stop-color="#edbe3b"/>
+                        <stop offset="1" stop-color="#bf8723"/>
+                      </linearGradient>
+                      <g id="dmpe-depth-rear-wall">
+                        <path d="M0 0L15 -11H281L266 0Z" fill="#ecf4f5" stroke="#a5bec3" stroke-width=".85"/>
+                        <path d="M266 0L281 -11V163L266 174Z" fill="#94afb7" stroke="#8da9b1" stroke-width=".85"/>
+                        <rect width="266" height="174" fill="url(#dmpe-depth-wall-wash)"/>
+                        <rect width="266" height="174" fill="url(#dmpe-depth-brick-lines)" stroke="#9fb7be" stroke-width=".85"/>
+                      </g>
+                      <g id="dmpe-depth-ground">
+                        <path d="M0 66H266L356 0H90Z" fill="#f4eee5" stroke="#ded4c8" stroke-width=".85"/>
+                        <path d="M75 11H341 M50 29.333H316 M25 47.667H291                  M36.27 66L126.27 0 M66.27 66L156.27 0 M96.27 66L186.27 0 M126.27 66L216.27 0                  M156.27 66L246.27 0 M186.27 66L276.27 0 M216.27 66L306.27 0 M246.27 66L336.27 0" fill="none" stroke="#d9ccbe" stroke-width=".85"/>
+                      </g>
+                      <g id="dmpe-depth-yellow-post">
+                        <ellipse cx="4" cy="146" rx="16" ry="4" fill="#8d7859" opacity=".16"/>
+                        <path d="M-10 0H10V142A10 4 0 0 1 -10 142Z" fill="url(#dmpe-depth-post-wash)" stroke="#b3822a" stroke-width=".9"/>
+                        <ellipse cy="0" rx="10" ry="4" fill="#f9da76" stroke="#bd903b" stroke-width=".85"/>
+                        <path d="M-5 8V135" stroke="#fff0a2" stroke-linecap="round" stroke-width="1.3" opacity=".53"/>
+                      </g>
+                      <path id="dmpe-depth-rear-post-veil" d="M-10 0A10 4 0 0 1 10 0V142A10 4 0 0 1 -10 142Z" fill="#c7d0cf" opacity=".75"/>
+                      <g id="dmpe-depth-near-wall-faces">
+                        <path d="M62 86l15 -11H337L322 86Z" fill="#e2eef0" fill-opacity=".75"/>
+                        <path d="M322 86l15 -11V267L322 278Z" fill="#8ca8b1" fill-opacity=".70"/>
+                        <path d="M83 128H98V267L83 278Z" fill="#78939e" fill-opacity=".31"/>
+                        <path d="M143 128H158V267L143 278Z" fill="#78939e" fill-opacity=".31"/>
+                        <path d="M203 128H218V267L203 278Z" fill="#78939e" fill-opacity=".31"/>
+                        <path d="M263 128H278V267L263 278Z" fill="#78939e" fill-opacity=".31"/>
+                        <path d="M62 86H322V278H287V128H263V278H227V128H203V278H167V128H143V278H107V128H83V278H62Z" fill="url(#dmpe-depth-wall-wash)" fill-opacity=".72"/>
+                        <path d="M62 86H322V278H287V128H263V278H227V128H203V278H167V128H143V278H107V128H83V278H62Z" fill="url(#dmpe-depth-brick-lines)" fill-opacity=".53"/>
+                      </g>
+                      <g id="dmpe-depth-near-wall-edges">
+                        <path d="M62 86l15 -11H337L322 86Z" fill="none" stroke="#9cafb6" stroke-width=".9"/>
+                        <path d="M322 86l15 -11V267L322 278Z" fill="none" stroke="#7f9da7" stroke-width=".9"/>
+                        <path d="M83 128H98V267L83 278Z" fill="none" stroke="#8da5ad" stroke-width=".8"/>
+                        <path d="M143 128H158V267L143 278Z" fill="none" stroke="#8da5ad" stroke-width=".8"/>
+                        <path d="M203 128H218V267L203 278Z" fill="none" stroke="#8da5ad" stroke-width=".8"/>
+                        <path d="M263 128H278V267L263 278Z" fill="none" stroke="#8da5ad" stroke-width=".8"/>
+                        <path d="M62 86H322V278H287V128H263V278H227V128H203V278H167V128H143V278H107V128H83V278H62Z" fill="none" stroke="#849fa8" stroke-width="1.05" stroke-linejoin="round"/>
+                        <path d="M98 267V117H122V267 M83 128l15 -11M107 128l15 -11M107 278l15 -11 M158 267V117H182V267 M143 128l15 -11M167 128l15 -11M167 278l15 -11 M218 267V117H242V267 M203 128l15 -11M227 128l15 -11M227 278l15 -11 M278 267V117H302V267 M263 128l15 -11M287 128l15 -11M287 278l15 -11" fill="none" stroke="#6d8e98" stroke-width="1" stroke-opacity=".72" stroke-dasharray="3 2.4" stroke-linejoin="round"/>
+                      </g>
+                    </defs>
+                    <g>
+                      <use href="#dmpe-depth-ground" x="46" y="221"/>
+                      <use href="#dmpe-depth-rear-wall" x="121" y="58"/>
+                      <use href="#dmpe-depth-yellow-post" x="95" y="132"/>
+                      <use href="#dmpe-depth-yellow-post" x="155" y="132"/>
+                      <use href="#dmpe-depth-yellow-post" x="215" y="132"/>
+                      <use href="#dmpe-depth-yellow-post" x="275" y="132"/>
+                    </g>
+                    <g id="dmpe-depth-added-gt-rows" fill="#7194a8" stroke="#fff" stroke-width=".5" opacity=".86">
+                      <circle cx="140" cy="70.5" r="2.2"/>
+                      <circle cx="140" cy="82.5" r="2.2"/>
+                      <circle cx="170" cy="70.5" r="2.2"/>
+                      <circle cx="170" cy="82.5" r="2.2"/>
+                      <circle cx="200" cy="70.5" r="2.2"/>
+                      <circle cx="200" cy="82.5" r="2.2"/>
+                      <circle cx="230" cy="70.5" r="2.2"/>
+                      <circle cx="230" cy="82.5" r="2.2"/>
+                      <circle cx="260" cy="70.5" r="2.2"/>
+                      <circle cx="260" cy="82.5" r="2.2"/>
+                      <circle cx="290" cy="70.5" r="2.2"/>
+                      <circle cx="290" cy="82.5" r="2.2"/>
+                      <circle cx="320" cy="70.5" r="2.2"/>
+                      <circle cx="320" cy="82.5" r="2.2"/>
+                      <circle cx="350" cy="70.5" r="2.2"/>
+                      <circle cx="350" cy="82.5" r="2.2"/>
+                    </g>
+                    <g fill="#7194a8" stroke="#fff" stroke-width=".5" opacity=".77">
+                      <circle cx="95" cy="146" r="2.2"/>
+                      <circle cx="95" cy="162" r="2.2"/>
+                      <circle cx="95" cy="194" r="2.2"/>
+                      <circle cx="95" cy="210" r="2.2"/>
+                      <circle cx="95" cy="226" r="2.2"/>
+                      <circle cx="95" cy="242" r="2.2"/>
+                      <circle cx="95" cy="258" r="2.2"/>
+                      <circle cx="155" cy="146" r="2.2"/>
+                      <circle cx="155" cy="162" r="2.2"/>
+                      <circle cx="155" cy="178" r="2.2"/>
+                      <circle cx="155" cy="194" r="2.2"/>
+                      <circle cx="155" cy="210" r="2.2"/>
+                      <circle cx="155" cy="226" r="2.2"/>
+                      <circle cx="155" cy="242" r="2.2"/>
+                      <circle cx="155" cy="258" r="2.2"/>
+                      <circle cx="215" cy="146" r="2.2"/>
+                      <circle cx="215" cy="162" r="2.2"/>
+                      <circle cx="215" cy="178" r="2.2"/>
+                      <circle cx="215" cy="194" r="2.2"/>
+                      <circle cx="215" cy="210" r="2.2"/>
+                      <circle cx="215" cy="226" r="2.2"/>
+                      <circle cx="215" cy="242" r="2.2"/>
+                      <circle cx="215" cy="258" r="2.2"/>
+                      <circle cx="275" cy="146" r="2.2"/>
+                      <circle cx="275" cy="162" r="2.2"/>
+                      <circle cx="275" cy="178" r="2.2"/>
+                      <circle cx="275" cy="194" r="2.2"/>
+                      <circle cx="275" cy="210" r="2.2"/>
+                      <circle cx="275" cy="226" r="2.2"/>
+                      <circle cx="275" cy="242" r="2.2"/>
+                      <circle cx="275" cy="258" r="2.2"/>
+                    </g>
+                    <g fill="#7194a8" stroke="#fff" stroke-width=".5" opacity=".77">
+                      <circle cx="170" cy="95.5" r="2.2"/>
+                      <circle cx="170" cy="127.5" r="2.2"/>
+                      <circle cx="170" cy="143.5" r="2.2"/>
+                      <circle cx="170" cy="159.5" r="2.2"/>
+                      <circle cx="170" cy="175.5" r="2.2"/>
+                      <circle cx="170" cy="191.5" r="2.2"/>
+                      <circle cx="170" cy="207.5" r="2.2"/>
+                      <circle cx="230" cy="95.5" r="2.2"/>
+                      <circle cx="230" cy="111.5" r="2.2"/>
+                      <circle cx="230" cy="127.5" r="2.2"/>
+                      <circle cx="230" cy="143.5" r="2.2"/>
+                      <circle cx="230" cy="159.5" r="2.2"/>
+                      <circle cx="230" cy="175.5" r="2.2"/>
+                      <circle cx="230" cy="191.5" r="2.2"/>
+                      <circle cx="230" cy="207.5" r="2.2"/>
+                      <circle cx="290" cy="95.5" r="2.2"/>
+                      <circle cx="290" cy="111.5" r="2.2"/>
+                      <circle cx="290" cy="127.5" r="2.2"/>
+                      <circle cx="290" cy="143.5" r="2.2"/>
+                      <circle cx="290" cy="159.5" r="2.2"/>
+                      <circle cx="290" cy="175.5" r="2.2"/>
+                      <circle cx="290" cy="191.5" r="2.2"/>
+                      <circle cx="290" cy="207.5" r="2.2"/>
+                      <circle cx="350" cy="95.5" r="2.2"/>
+                      <circle cx="350" cy="111.5" r="2.2"/>
+                      <circle cx="350" cy="127.5" r="2.2"/>
+                      <circle cx="350" cy="143.5" r="2.2"/>
+                      <circle cx="350" cy="159.5" r="2.2"/>
+                      <circle cx="350" cy="175.5" r="2.2"/>
+                      <circle cx="350" cy="191.5" r="2.2"/>
+                      <circle cx="350" cy="207.5" r="2.2"/>
+                    </g>
+                    <circle cx="95" cy="178" r="6.5" fill="var(--evaluation-reference)" stroke="white" stroke-width="1.7"/>
+                    <text x="80" y="183" text-anchor="end" fill="var(--evaluation-reference)">u</text>
+                    <circle cx="170" cy="111.5" r="6.5" fill="var(--evaluation-reference)" stroke="white" stroke-width="1.7"/>
+                    <text x="182" y="116" fill="var(--evaluation-reference)">v</text>
+                  </svg>
+                  <p>Yellow posts at 5 m · Rear wall at 15 m</p>
+                </div>
+                <div class="evaluation-example-view">
+                  <p class="evaluation-example-label">Prediction</p>
+                  <svg class="evaluation-diagram" viewBox="490 42 378 251" role="img" aria-label="The predicted points for the same two pixels hit a rear yellow post and the foreground wall respectively.">
+                    <g transform="translate(456)">
+                      <use href="#dmpe-depth-ground" x="46" y="221"/>
+                      <use href="#dmpe-depth-near-wall-faces"/>
+                      <use href="#dmpe-depth-yellow-post" x="145" y="86"/>
+                      <use href="#dmpe-depth-yellow-post" x="205" y="86"/>
+                      <use href="#dmpe-depth-yellow-post" x="265" y="86"/>
+                      <use href="#dmpe-depth-yellow-post" x="325" y="86"/>
+                      <rect x="139" y="126.5" width="12" height="12" rx="1.6" fill="#903c28" stroke="#fff" stroke-width="1.7"/>
+                      <g id="dmpe-depth-rear-post-points" fill="#903c28" stroke="#fff" stroke-width=".5">
+                        <circle cx="145" cy="102.5" r="2.2"/>
+                        <circle cx="145" cy="118.5" r="2.2"/>
+                        <circle cx="145" cy="146.5" r="2.2"/>
+                        <circle cx="145" cy="160.5" r="2.2"/>
+                        <circle cx="145" cy="174.5" r="2.2"/>
+                        <circle cx="145" cy="188.5" r="2.2"/>
+                        <circle cx="145" cy="202.5" r="2.2"/>
+                        <circle cx="205" cy="102.5" r="2.2"/>
+                        <circle cx="205" cy="118.5" r="2.2"/>
+                        <circle cx="205" cy="132.5" r="2.2"/>
+                        <circle cx="205" cy="146.5" r="2.2"/>
+                        <circle cx="205" cy="160.5" r="2.2"/>
+                        <circle cx="205" cy="174.5" r="2.2"/>
+                        <circle cx="205" cy="188.5" r="2.2"/>
+                        <circle cx="205" cy="202.5" r="2.2"/>
+                        <circle cx="265" cy="102.5" r="2.2"/>
+                        <circle cx="265" cy="118.5" r="2.2"/>
+                        <circle cx="265" cy="132.5" r="2.2"/>
+                        <circle cx="265" cy="146.5" r="2.2"/>
+                        <circle cx="265" cy="160.5" r="2.2"/>
+                        <circle cx="265" cy="174.5" r="2.2"/>
+                        <circle cx="265" cy="188.5" r="2.2"/>
+                        <circle cx="265" cy="202.5" r="2.2"/>
+                        <circle cx="325" cy="102.5" r="2.2"/>
+                        <circle cx="325" cy="118.5" r="2.2"/>
+                        <circle cx="325" cy="132.5" r="2.2"/>
+                        <circle cx="325" cy="146.5" r="2.2"/>
+                        <circle cx="325" cy="160.5" r="2.2"/>
+                        <circle cx="325" cy="174.5" r="2.2"/>
+                        <circle cx="325" cy="188.5" r="2.2"/>
+                        <circle cx="325" cy="202.5" r="2.2"/>
+                      </g>
+                      <use href="#dmpe-depth-rear-post-veil" x="145" y="86"/>
+                      <use href="#dmpe-depth-rear-post-veil" x="205" y="86"/>
+                      <use href="#dmpe-depth-rear-post-veil" x="265" y="86"/>
+                      <use href="#dmpe-depth-rear-post-veil" x="325" y="86"/>
+                      <use href="#dmpe-depth-near-wall-edges"/>
+                    </g>
+                    <g id="dmpe-depth-added-pred-rows" fill="#9e5238" stroke="#fff" stroke-width=".5" opacity=".86">
+                      <circle cx="551" cy="100" r="2.2"/>
+                      <circle cx="551" cy="113" r="2.2"/>
+                      <circle cx="581" cy="100" r="2.2"/>
+                      <circle cx="581" cy="113" r="2.2"/>
+                      <circle cx="611" cy="100" r="2.2"/>
+                      <circle cx="611" cy="113" r="2.2"/>
+                      <circle cx="641" cy="100" r="2.2"/>
+                      <circle cx="641" cy="113" r="2.2"/>
+                      <circle cx="671" cy="100" r="2.2"/>
+                      <circle cx="671" cy="113" r="2.2"/>
+                      <circle cx="701" cy="100" r="2.2"/>
+                      <circle cx="701" cy="113" r="2.2"/>
+                      <circle cx="731" cy="100" r="2.2"/>
+                      <circle cx="731" cy="113" r="2.2"/>
+                      <circle cx="761" cy="100" r="2.2"/>
+                      <circle cx="761" cy="113" r="2.2"/>
+                    </g>
+                    <g fill="#9e5238" stroke="#fff" stroke-width=".5" opacity=".91">
+                      <circle cx="581" cy="129" r="2.2"/>
+                      <circle cx="581" cy="162" r="2.2"/>
+                      <circle cx="581" cy="178" r="2.2"/>
+                      <circle cx="581" cy="194" r="2.2"/>
+                      <circle cx="581" cy="210" r="2.2"/>
+                      <circle cx="581" cy="226" r="2.2"/>
+                      <circle cx="581" cy="242" r="2.2"/>
+                      <circle cx="581" cy="258" r="2.2"/>
+                      <circle cx="641" cy="129" r="2.2"/>
+                      <circle cx="641" cy="146" r="2.2"/>
+                      <circle cx="641" cy="162" r="2.2"/>
+                      <circle cx="641" cy="178" r="2.2"/>
+                      <circle cx="641" cy="194" r="2.2"/>
+                      <circle cx="641" cy="210" r="2.2"/>
+                      <circle cx="641" cy="226" r="2.2"/>
+                      <circle cx="641" cy="242" r="2.2"/>
+                      <circle cx="641" cy="258" r="2.2"/>
+                      <circle cx="701" cy="129" r="2.2"/>
+                      <circle cx="701" cy="146" r="2.2"/>
+                      <circle cx="701" cy="162" r="2.2"/>
+                      <circle cx="701" cy="178" r="2.2"/>
+                      <circle cx="701" cy="194" r="2.2"/>
+                      <circle cx="701" cy="210" r="2.2"/>
+                      <circle cx="701" cy="226" r="2.2"/>
+                      <circle cx="701" cy="242" r="2.2"/>
+                      <circle cx="701" cy="258" r="2.2"/>
+                      <circle cx="761" cy="129" r="2.2"/>
+                      <circle cx="761" cy="146" r="2.2"/>
+                      <circle cx="761" cy="162" r="2.2"/>
+                      <circle cx="761" cy="178" r="2.2"/>
+                      <circle cx="761" cy="194" r="2.2"/>
+                      <circle cx="761" cy="210" r="2.2"/>
+                      <circle cx="761" cy="226" r="2.2"/>
+                      <circle cx="761" cy="242" r="2.2"/>
+                      <circle cx="761" cy="258" r="2.2"/>
+                    </g>
+                    <text x="617" y="137" fill="var(--amber)">u</text>
+                    <rect x="575" y="140" width="12" height="12" rx="1.6" fill="var(--amber)" stroke="white" stroke-width="1.7"/>
+                    <text x="570" y="151" text-anchor="end" fill="var(--amber)">v</text>
+                  </svg>
+                  <p>Yellow posts at 15 m · Foreground wall at 5 m</p>
+                </div>
+              </div>
+              <div class="evaluation-example-methods">
+                <div class="evaluation-example-method">
+                  <p class="evaluation-example-label">Nearest-neighbor matching</p>
+                  <svg class="evaluation-diagram evaluation-matching-diagram" viewBox="50 304 408 158" role="img" aria-label="Top view of the two depth layers. The illustrated predictions are 2 and 6 centimeters from their nearest reference points.">
+                    <defs>
+                      <g id="dmpe-depth-depth-section">
+                        <path d="M180 342V432 M340 342V432" fill="none" stroke="#d4d2db" stroke-width="1.15" stroke-dasharray="3 3"/>
+                        <path d="M100 389H340 M100 389L340 425" fill="none" stroke="#b4aabd" stroke-width="1.3"/>
+                        <circle cx="100" cy="389" r="4.5" fill="#62586a" stroke="#fff" stroke-width="1.3"/>
+                        <text x="100" y="454" text-anchor="middle" fill="#58584b">Camera</text>
+                        <text x="180" y="330" text-anchor="middle" fill="var(--amber)">5 m</text>
+                        <text x="340" y="330" text-anchor="middle" fill="var(--evaluation-reference)">15 m</text>
+                        <circle cx="180" cy="389" r="5.7" fill="var(--evaluation-reference)" stroke="#fff" stroke-width="1.7"/>
+                        <circle cx="340" cy="425" r="5.7" fill="var(--evaluation-reference)" stroke="#fff" stroke-width="1.7"/>
+                        <rect x="335" y="384" width="10" height="10" rx="1.5" fill="var(--amber)" stroke="#fff" stroke-width="1.7"/>
+                        <rect x="175.5" y="396.5" width="9" height="9" rx="1.4" fill="var(--amber)" stroke="#fff" stroke-width="1.4"/>
+                      </g>
+                    </defs>
+                    <use href="#dmpe-depth-depth-section"/>
+                    <path d="M340 396V418" fill="none" stroke="var(--evaluation-reference)" stroke-width="2"/>
+                    <text x="354" y="412" fill="var(--evaluation-reference)">0.06 m</text>
+                    <text x="340" y="371" text-anchor="middle" fill="var(--amber)">Pred. u</text>
+                    <text x="352" y="447" fill="var(--evaluation-reference)">NN for v</text>
+                    <path d="M188 389H197 M197 389V401 M188 401H197" fill="none" stroke="var(--evaluation-reference)" stroke-width="1.45"/>
+                    <text x="207" y="399" fill="var(--evaluation-reference)">0.02 m</text>
+                    <text x="200" y="371" text-anchor="middle" fill="var(--evaluation-reference)">NN for u</text>
+                    <text x="174" y="435" text-anchor="end" fill="var(--amber)">Pred. v</text>
+                  </svg>
+                  <p>Nearest points are 2 cm and 6 cm away.</p>
+                  <dl class="evaluation-example-scores">
+                    <div><dt>Mean Acc.</dt><dd>0.0399 m</dd></div>
+                    <div><dt>Mean Comp.</dt><dd>0.0410 m</dd></div>
+                    <div><dt>Mean CD</dt><dd>0.0404 m</dd></div>
+                  </dl>
+                </div>
+                <div class="evaluation-example-method evaluation-example-dmpe">
+                  <p class="evaluation-example-label">Dense Matched-Point Error</p>
+                  <svg class="evaluation-diagram evaluation-matching-diagram" viewBox="506 304 408 158" role="img" aria-label="Top view of the two depth layers. Both same-pixel pairs span roughly 10 meters between the two layers.">
+                    <use href="#dmpe-depth-depth-section" transform="translate(456)"/>
+                    <path d="M643 389H789" fill="none" stroke="var(--accent)" stroke-width="2"/>
+                    <path d="M642 402L789 424" fill="none" stroke="var(--accent)" stroke-width="2"/>
+                    <text x="716" y="406" text-anchor="middle" fill="var(--accent)">≈ 10 m</text>
+                    <text x="644" y="423" fill="var(--amber)">Pred. v</text>
+                    <text x="809" y="429" fill="var(--evaluation-reference)">GT v</text>
+                    <text x="716" y="378" text-anchor="middle" fill="var(--accent)">≈ 10 m</text>
+                    <text x="636" y="373" text-anchor="middle" fill="var(--evaluation-reference)">GT u</text>
+                    <text x="796" y="373" text-anchor="middle" fill="var(--amber)">Pred. u</text>
+                  </svg>
+                  <p>Both same-pixel errors are about 10 m.</p>
+                  <dl class="evaluation-example-scores">
+                    <div><dt>RMSE</dt><dd>10.246 m</dd></div>
+                    <div><dt>δ₁</dt><dd>0%</dd></div>
+                  </dl>
+                </div>
+              </div>
+              <figcaption>(a) Depth swap with a fixed camera</figcaption>
+            </figure>
+            <figure class="evaluation-example">
+              <p class="evaluation-example-pose">1 camera · ATE RMSE 0.05 m · ARE 180°</p>
+              <div class="evaluation-example-views">
+                <div class="evaluation-example-view">
+                  <p class="evaluation-example-label">Ground truth</p>
+                  <svg class="evaluation-diagram" viewBox="70 52 362 300" role="img" aria-label="The ground truth point for pixel u is near the top left of the painted wall.">
+                    <defs>
+                      <pattern id="dmpe-wall-masonry" width="25" height="20" patternUnits="userSpaceOnUse">
+                        <rect width="25" height="20" fill="#f3ebe0"/>
+                        <path d="M0 0H25 M0 10H25 M0 0V10 M12.5 10V20" stroke="#bba88f" stroke-opacity=".35" stroke-width=".65" fill="none"/>
+                      </pattern>
+                      <linearGradient id="dmpe-wall-mural-wash" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#e7cd9d"/>
+                        <stop offset="1" stop-color="#728f9b"/>
+                      </linearGradient>
+                      <g id="dmpe-wall-painted-wall">
+                        <rect width="300" height="240" fill="url(#dmpe-wall-masonry)"/>
+                        <rect x="16" y="16" width="268" height="208" rx="1" fill="url(#dmpe-wall-mural-wash)"/>
+                        <circle cx="59" cy="63" r="27" fill="#f2b15a"/>
+                        <path d="M16 176L80 113L116 144L156 96L216 162L246 134L284 165V224H16Z" fill="#557985"/>
+                        <path d="M16 193L88 167L135 181L192 145L234 165L284 153V224H16Z" fill="#2c5763"/>
+                        <path d="M211 18V90L237 104L261 90V18Z" fill="#a5574b"/>
+                        <path d="M223 32H250 M223 42H244 M223 52H242" fill="none" stroke="#f2d7b8" stroke-width="2.3"/>
+                        <path d="M0 20H300 M0 40H300 M0 60H300 M0 80H300 M0 100H300 M0 120H300 M0 140H300 M0 160H300 M0 180H300 M0 200H300 M0 220H300" fill="none" stroke="#fff7e3" stroke-width=".75" opacity=".22"/>
+                      </g>
+                      <g id="dmpe-wall-gt-wall">
+                        <path d="M0 0L16 -12H316L300 0Z" fill="#ded4c7" stroke="#a69a8e"/>
+                        <path d="M300 0L316 -12V228L300 240Z" fill="#beb0a1" stroke="#a69a8e"/>
+                        <use href="#dmpe-wall-painted-wall"/>
+                        <rect width="300" height="240" fill="none" stroke="#52748a" stroke-width="1.4"/>
+                      </g>
+                      <marker id="dmpe-wall-measure-arrow" viewBox="0 0 7 8" refX="6.5" refY="4" markerWidth="7" markerHeight="8" orient="auto-start-reverse">
+                        <path d="M0 0L7 4L0 8Z" fill="var(--accent)"/>
+                      </marker>
+                    </defs>
+                    <use href="#dmpe-wall-gt-wall" transform="translate(105 76) scale(.95)"/>
+                    <circle cx="157.25" cy="120.65" r="6.5" fill="var(--evaluation-reference)" stroke="white" stroke-width="2"/>
+                    <text x="169" y="127" fill="var(--evaluation-reference)">pixel u</text>
+                  </svg>
+                  <p>15 m × 12 m wall</p>
+                </div>
+                <div class="evaluation-example-view">
+                  <p class="evaluation-example-label">Prediction</p>
+                  <svg class="evaluation-diagram" viewBox="527 52 362 300" role="img" aria-label="The predicted point for pixel u is near the bottom right of the 180 degree rotated wall. A measurement arrow shows its 5 centimeter separation from the reference wall.">
+                    <use href="#dmpe-wall-gt-wall" transform="translate(570 76) scale(.95)" opacity=".32"/>
+                    <g transform="translate(546 94) scale(.95)">
+                      <use href="#dmpe-wall-painted-wall" transform="translate(300 240) rotate(180)"/>
+                      <rect width="300" height="240" fill="none" stroke="var(--amber)" stroke-width="1.55"/>
+                    </g>
+                    <rect x="772.75" y="271.35" width="12" height="12" rx="1.7" fill="var(--amber)" stroke="white" stroke-width="2"/>
+                    <text x="767" y="281.5" text-anchor="end" fill="var(--amber)">pixel u</text>
+                    <path d="M855 304H881 M831 322H856" fill="none" stroke="#a4809d" stroke-width="1.1" stroke-dasharray="3 3"/>
+                    <path d="M879 305.5L856 322" fill="none" stroke="var(--accent)" stroke-width="1.55" marker-start="url(#dmpe-wall-measure-arrow)" marker-end="url(#dmpe-wall-measure-arrow)"/>
+                    <text x="878" y="348" text-anchor="end" fill="var(--accent)">5 cm</text>
+                  </svg>
+                  <p>180° roll · 5 cm between the two wall surfaces</p>
+                </div>
+              </div>
+              <div class="evaluation-example-methods">
+                <div class="evaluation-example-method">
+                  <p class="evaluation-example-label">Nearest-neighbor matching</p>
+                  <svg class="evaluation-diagram evaluation-matching-diagram" viewBox="50 400 408 129" role="img" aria-label="Top view of the two wall surfaces. The nearest reference point is directly across the 5 centimeter gap.">
+                    <defs>
+                      <g id="dmpe-wall-section-points">
+                        <path d="M77 445H434" fill="none" stroke="#cdd8e0" stroke-width="1"/>
+                        <path d="M77 490H434" fill="none" stroke="#e3cabb" stroke-width="1"/>
+                        <g transform="translate(0 445)" fill="#7597aa">
+                          <circle r="2.1" cx="101"/>
+                          <circle r="2.1" cx="121"/>
+                          <circle r="2.1" cx="195"/>
+                          <circle r="2.1" cx="217"/>
+                          <circle r="2.1" cx="239"/>
+                          <circle r="2.1" cx="261"/>
+                          <circle r="2.1" cx="283"/>
+                          <circle r="2.1" cx="305"/>
+                          <circle r="2.1" cx="327"/>
+                          <circle r="2.1" cx="401"/>
+                          <circle r="2.1" cx="421"/>
+                        </g>
+                        <g transform="translate(0 490)" fill="#c58a6c">
+                          <circle r="2.1" cx="101"/>
+                          <circle r="2.1" cx="121"/>
+                          <circle r="2.1" cx="169"/>
+                          <circle r="2.1" cx="195"/>
+                          <circle r="2.1" cx="217"/>
+                          <circle r="2.1" cx="239"/>
+                          <circle r="2.1" cx="261"/>
+                          <circle r="2.1" cx="283"/>
+                          <circle r="2.1" cx="305"/>
+                          <circle r="2.1" cx="327"/>
+                          <circle r="2.1" cx="401"/>
+                          <circle r="2.1" cx="421"/>
+                        </g>
+                        <circle cx="169" cy="445" r="5.7" fill="var(--evaluation-reference)" stroke="#fff" stroke-width="1.4"/>
+                        <circle cx="353" cy="445" r="5.7" fill="#f4f7f9" stroke="var(--evaluation-reference)" stroke-width="1.6"/>
+                        <rect x="347.2" y="484.2" width="11.6" height="11.6" rx="1.6" fill="var(--amber)" stroke="#fff" stroke-width="1.5"/>
+                      </g>
+                    </defs>
+                    <path d="M101 445V490 M121 445V490 M169 445V490 M195 445V490 M217 445V490 M239 445V490 M261 445V490 M283 445V490 M305 445V490 M327 445V490 M401 445V490 M421 445V490" fill="none" stroke="#9ab4c5" stroke-width=".85" opacity=".48"/>
+                    <use href="#dmpe-wall-section-points"/>
+                    <path d="M353 452V483" fill="none" stroke="var(--evaluation-reference)" stroke-width="2"/>
+                    <text x="169" y="428" text-anchor="middle" fill="var(--evaluation-reference)">GT u</text>
+                    <text x="353" y="428" text-anchor="middle" fill="var(--evaluation-reference)">Nearest GT</text>
+                    <text x="365" y="473" fill="var(--evaluation-reference)">5 cm</text>
+                    <text x="353" y="515" text-anchor="middle" fill="var(--amber)">Pred. u</text>
+                  </svg>
+                  <p>The nearest point is 5 cm across the wall gap.</p>
+                  <dl class="evaluation-example-scores">
+                    <div><dt>Mean Acc.</dt><dd>0.050 m</dd></div>
+                    <div><dt>Mean Comp.</dt><dd>0.050 m</dd></div>
+                    <div><dt>Mean CD</dt><dd>0.050 m</dd></div>
+                  </dl>
+                </div>
+                <div class="evaluation-example-method evaluation-example-dmpe">
+                  <p class="evaluation-example-label">Dense Matched-Point Error</p>
+                  <svg class="evaluation-diagram evaluation-matching-diagram" viewBox="506 400 408 129" role="img" aria-label="Top view of the two wall surfaces. The reference and predicted points for pixel u are on opposite ends and about 12 meters apart.">
+                    <path d="M101 445L421 490 M121 445L401 490 M195 445L327 490 M217 445L305 490 M239 445L283 490 M261 445L261 490 M283 445L239 490 M305 445L217 490 M327 445L195 490 M353 445L169 490 M401 445L121 490 M421 445L101 490" transform="translate(456)" fill="none" stroke="#ac84a4" stroke-width=".85" opacity=".42"/>
+                    <use href="#dmpe-wall-section-points" transform="translate(456)"/>
+                    <path d="M631 447L802 488" fill="none" stroke="var(--accent)" stroke-width="2"/>
+                    <text x="625" y="428" text-anchor="middle" fill="var(--evaluation-reference)">GT u</text>
+                    <text x="809" y="428" text-anchor="middle" fill="var(--evaluation-reference)">Nearest GT</text>
+                    <text x="637" y="473" text-anchor="middle" fill="var(--accent)">≈ 12 m</text>
+                    <text x="809" y="515" text-anchor="middle" fill="var(--amber)">Pred. u</text>
+                  </svg>
+                  <p>The same-pixel error shown is about 12 m.</p>
+                  <dl class="evaluation-example-scores">
+                    <div><dt>RMSE</dt><dd>11.090 m</dd></div>
+                    <div><dt>δ₁</dt><dd>0.67%</dd></div>
+                  </dl>
+                </div>
+              </div>
+              <figcaption>(b) Camera roll on a planar wall</figcaption>
+            </figure>
+            <figure class="evaluation-example">
+              <p class="evaluation-example-pose">6 cameras · ATE RMSE 0 m · ARE 0°</p>
+              <div class="evaluation-example-views">
+                <div class="evaluation-example-view">
+                  <p class="evaluation-example-label">Ground truth</p>
+                  <svg class="evaluation-diagram" viewBox="52 110 356 268" role="img" aria-label="Six cameras point inward to the hexagonal prism. Each center ray stops at the nearest face.">
+                    <defs>
+                      <g id="dmpe-prism-camera">
+                        <rect x="0" y="-7" width="18" height="14" rx="3" fill="currentColor"/>
+                        <path d="M1 -3L-7 -6V6L1 3Z" fill="currentColor"/>
+                        <rect x="6" y="-4" width="8" height="2" rx="1" fill="#fff" opacity=".65"/>
+                      </g>
+                    </defs>
+                    <g>
+                      <polygon points="295.00 281.53 230.00 319.06 165.00 281.53 165.00 206.47 230.00 168.94 295.00 206.47" fill="#edf2f5" stroke="#9baab7" stroke-width="1.7"/>
+                      <path d="M295.00 206.47 L295.00 281.53" stroke="var(--amber)" stroke-width="3.2" fill="none"/>
+                      <path d="M295.00 281.53 L230.00 319.06" stroke="var(--evaluation-reference)" stroke-width="3.2" fill="none"/>
+                      <path d="M230.00 319.06 L165.00 281.53" stroke="var(--amber)" stroke-width="3.2" fill="none"/>
+                      <path d="M165.00 281.53 L165.00 206.47" stroke="var(--evaluation-reference)" stroke-width="3.2" fill="none"/>
+                      <path d="M165.00 206.47 L230.00 168.94" stroke="var(--amber)" stroke-width="3.2" fill="none"/>
+                      <path d="M230.00 168.94 L295.00 206.47" stroke="var(--evaluation-reference)" stroke-width="3.2" fill="none"/>
+                      <g opacity="1">
+                        <path d="M360.00 244.00 L311.00 244.00" stroke="var(--amber)" stroke-width="2" fill="none"/>
+                        <polygon points="304.00 244.00 311.00 240.80 311.00 247.20" fill="var(--amber)"/>
+                      </g>
+                      <g opacity="0.58">
+                        <path d="M295.00 356.58 L270.50 314.15" stroke="var(--evaluation-reference)" stroke-width="1.25" fill="none"/>
+                        <polygon points="267.00 308.09 273.27 312.55 267.73 315.75" fill="var(--evaluation-reference)"/>
+                      </g>
+                      <g opacity="0.58">
+                        <path d="M165.00 356.58 L189.50 314.15" stroke="var(--amber)" stroke-width="1.25" fill="none"/>
+                        <polygon points="193.00 308.09 192.27 315.75 186.73 312.55" fill="var(--amber)"/>
+                      </g>
+                      <g opacity="1">
+                        <path d="M100.00 244.00 L149.00 244.00" stroke="var(--evaluation-reference)" stroke-width="2" fill="none"/>
+                        <polygon points="156.00 244.00 149.00 247.20 149.00 240.80" fill="var(--evaluation-reference)"/>
+                      </g>
+                      <g opacity="0.58">
+                        <path d="M165.00 131.42 L189.50 173.85" stroke="var(--amber)" stroke-width="1.25" fill="none"/>
+                        <polygon points="193.00 179.91 186.73 175.45 192.27 172.25" fill="var(--amber)"/>
+                      </g>
+                      <g opacity="0.58">
+                        <path d="M295.00 131.42 L270.50 173.85" stroke="var(--evaluation-reference)" stroke-width="1.25" fill="none"/>
+                        <polygon points="267.00 179.91 267.73 172.25 273.27 175.45" fill="var(--evaluation-reference)"/>
+                      </g>
+                      <circle cx="295.00" cy="244.00" r="5.6" fill="var(--amber)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(360.00 244.00) rotate(0)" color="var(--amber)"/>
+                      <text x="395.0" y="248.00" fill="var(--amber)" text-anchor="middle">B</text>
+                      <circle cx="262.50" cy="300.29" r="5.6" fill="var(--evaluation-reference)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(295.00 356.58) rotate(60)" color="var(--evaluation-reference)"/>
+                      <circle cx="197.50" cy="300.29" r="5.6" fill="var(--amber)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(165.00 356.58) rotate(120)" color="var(--amber)"/>
+                      <circle cx="165.00" cy="244.00" r="5.6" fill="var(--evaluation-reference)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(100.00 244.00) rotate(180)" color="var(--evaluation-reference)"/>
+                      <text x="65.0" y="248.00" fill="var(--evaluation-reference)" text-anchor="middle">A</text>
+                      <circle cx="197.50" cy="187.71" r="5.6" fill="var(--amber)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(165.00 131.42) rotate(240)" color="var(--amber)"/>
+                      <circle cx="262.50" cy="187.71" r="5.6" fill="var(--evaluation-reference)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(295.00 131.42) rotate(300)" color="var(--evaluation-reference)"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="evaluation-example-view">
+                  <p class="evaluation-example-label">Prediction</p>
+                  <svg class="evaluation-diagram" viewBox="552 110 356 268" role="img" aria-label="Each camera instead assigns its ray to the opposite face. The two highlighted faces are 10 meters apart.">
+                    <g>
+                      <polygon points="795.00 281.53 730.00 319.06 665.00 281.53 665.00 206.47 730.00 168.94 795.00 206.47" fill="#edf2f5" stroke="#9baab7" stroke-width="1.7"/>
+                      <path d="M795.00 206.47 L795.00 281.53" stroke="#d8a694" stroke-width="3.2" fill="none"/>
+                      <path d="M795.00 281.53 L730.00 319.06" stroke="#88afc0" stroke-width="3.2" fill="none"/>
+                      <path d="M730.00 319.06 L665.00 281.53" stroke="#d8a694" stroke-width="3.2" fill="none"/>
+                      <path d="M665.00 281.53 L665.00 206.47" stroke="#88afc0" stroke-width="3.2" fill="none"/>
+                      <path d="M665.00 206.47 L730.00 168.94" stroke="#d8a694" stroke-width="3.2" fill="none"/>
+                      <path d="M730.00 168.94 L795.00 206.47" stroke="#88afc0" stroke-width="3.2" fill="none"/>
+                      <path d="M795.00 244.00 L665.00 244.00" stroke="#a0a7b5" stroke-width="1.15" fill="none" stroke-dasharray="4 4"/>
+                      <g opacity="1">
+                        <path d="M860.00 244.00 L811.00 244.00" stroke="var(--amber)" stroke-width="2" fill="none"/>
+                        <polygon points="804.00 244.00 811.00 240.80 811.00 247.20" fill="var(--amber)"/>
+                      </g>
+                      <path d="M762.50 300.29 L697.50 187.71" stroke="#a0a7b5" stroke-width="1.15" fill="none" stroke-dasharray="4 4"/>
+                      <g opacity="0.58">
+                        <path d="M795.00 356.58 L770.50 314.15" stroke="var(--evaluation-reference)" stroke-width="1.25" fill="none"/>
+                        <polygon points="767.00 308.09 773.27 312.55 767.73 315.75" fill="var(--evaluation-reference)"/>
+                      </g>
+                      <path d="M697.50 300.29 L762.50 187.71" stroke="#a0a7b5" stroke-width="1.15" fill="none" stroke-dasharray="4 4"/>
+                      <g opacity="0.58">
+                        <path d="M665.00 356.58 L689.50 314.15" stroke="var(--amber)" stroke-width="1.25" fill="none"/>
+                        <polygon points="693.00 308.09 692.27 315.75 686.73 312.55" fill="var(--amber)"/>
+                      </g>
+                      <g opacity="1">
+                        <path d="M600.00 244.00 L649.00 244.00" stroke="var(--evaluation-reference)" stroke-width="2" fill="none"/>
+                        <polygon points="656.00 244.00 649.00 247.20 649.00 240.80" fill="var(--evaluation-reference)"/>
+                      </g>
+                      <g opacity="0.58">
+                        <path d="M665.00 131.42 L689.50 173.85" stroke="var(--amber)" stroke-width="1.25" fill="none"/>
+                        <polygon points="693.00 179.91 686.73 175.45 692.27 172.25" fill="var(--amber)"/>
+                      </g>
+                      <g opacity="0.58">
+                        <path d="M795.00 131.42 L770.50 173.85" stroke="var(--evaluation-reference)" stroke-width="1.25" fill="none"/>
+                        <polygon points="767.00 179.91 767.73 172.25 773.27 175.45" fill="var(--evaluation-reference)"/>
+                      </g>
+                      <g opacity="1">
+                        <path d="M739.00 244.00 L778.00 244.00" stroke="var(--evaluation-reference)" stroke-width="2" fill="none"/>
+                        <polygon points="785.00 244.00 778.00 247.20 778.00 240.80" fill="var(--evaluation-reference)"/>
+                      </g>
+                      <g opacity="1">
+                        <path d="M721.00 244.00 L682.00 244.00" stroke="var(--amber)" stroke-width="2" fill="none"/>
+                        <polygon points="675.00 244.00 682.00 240.80 682.00 247.20" fill="var(--amber)"/>
+                      </g>
+                      <g aria-label="10 meters between the opposing faces" fill="none">
+                        <path d="M665 218H795" stroke="#edf2f5" stroke-width="4"/>
+                        <path d="M665 218H795 M671 215L665 218L671 221 M789 215L795 218L789 221" stroke="var(--accent)" stroke-width="1.5" stroke-linejoin="round"/>
+                        <text x="730" y="207" fill="var(--accent)" text-anchor="middle">10 m</text>
+                      </g>
+                      <circle cx="795.00" cy="244.00" r="5.6" fill="var(--evaluation-reference)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(860.00 244.00) rotate(0)" color="var(--amber)"/>
+                      <text x="895.0" y="248.00" fill="var(--amber)" text-anchor="middle">B</text>
+                      <circle cx="762.50" cy="300.29" r="5.6" fill="var(--amber)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(795.00 356.58) rotate(60)" color="var(--evaluation-reference)"/>
+                      <circle cx="697.50" cy="300.29" r="5.6" fill="var(--evaluation-reference)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(665.00 356.58) rotate(120)" color="var(--amber)"/>
+                      <circle cx="665.00" cy="244.00" r="5.6" fill="var(--amber)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(600.00 244.00) rotate(180)" color="var(--evaluation-reference)"/>
+                      <text x="565.0" y="248.00" fill="var(--evaluation-reference)" text-anchor="middle">A</text>
+                      <circle cx="697.50" cy="187.71" r="5.6" fill="var(--evaluation-reference)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(665.00 131.42) rotate(240)" color="var(--amber)"/>
+                      <circle cx="762.50" cy="187.71" r="5.6" fill="var(--amber)" stroke="#fff" stroke-width="1.65"/>
+                      <use href="#dmpe-prism-camera" transform="translate(795.00 131.42) rotate(300)" color="var(--evaluation-reference)"/>
+                    </g>
+                  </svg>
+                </div>
+                <p class="evaluation-example-note">Opposing cameras swap their surface hits.</p>
+              </div>
+              <div class="evaluation-example-methods">
+                <div class="evaluation-example-method">
+                  <p class="evaluation-example-label">Nearest-neighbor matching</p>
+                  <p>Each predicted point coincides with a reference point from the opposite camera. The nearest-neighbor distance is 0 m.</p>
+                  <dl class="evaluation-example-scores">
+                    <div><dt>Mean Acc.</dt><dd>0 m</dd></div>
+                    <div><dt>Mean Comp.</dt><dd>0 m</dd></div>
+                    <div><dt>Mean CD</dt><dd>0 m</dd></div>
+                  </dl>
+                </div>
+                <div class="evaluation-example-method evaluation-example-dmpe">
+                  <p class="evaluation-example-label">Dense Matched-Point Error</p>
+                  <p>For the same camera and pixel, the reference and predicted points lie on opposite faces, 10 m apart.</p>
+                  <dl class="evaluation-example-scores">
+                    <div><dt>RMSE</dt><dd>10 m</dd></div>
+                    <div><dt>δ₁</dt><dd>0%</dd></div>
+                  </dl>
+                </div>
+              </div>
+              <figcaption>(c) Surface swap across views</figcaption>
+            </figure>
+          </div>
+          <figcaption>Under the same fixed world alignment, the fused clouds are close or identical even when points at the same frame and pixel are far apart. Acc., Comp., and CD are reported as mean Euclidean distances.</figcaption>
+        </figure>
+      </section>
     </section>
 
     <section class="section shell" id="dmpe" aria-labelledby="dmpe-heading">

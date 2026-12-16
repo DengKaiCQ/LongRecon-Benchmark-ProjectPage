@@ -36,6 +36,7 @@ const fallbackCanvas = $("cloud-fallback");
 const trajectoryCanvas = $("trajectory-canvas");
 const trajectoryContext = trajectoryCanvas.getContext("2d");
 const viewport = $("viewport");
+const stage = $("viewer-stage");
 const surfaces = $("viewer-surfaces");
 const layerMode = $("layer-mode");
 const status = $("viewer-status");
@@ -520,7 +521,7 @@ function restoreView() {
   if (!activeScene) return;
   const {center, halfExtents} = activeScene.trajectory;
   const [halfWidth, halfHeight, halfDepth] = halfExtents;
-  const aspect = Math.max(.2, viewport.clientWidth / Math.max(1, viewport.clientHeight));
+  const aspect = Math.max(.2, stage.clientWidth / Math.max(1, stage.clientHeight));
   const distance = halfDepth + Math.max(halfWidth / aspect, halfHeight) / (Math.tan(Math.PI / 8) * .88);
   view = {target: [...center], distance, yaw: activeScene.yaw, pitch: activeScene.pitch};
   drawNext();
@@ -648,7 +649,7 @@ function orbit(dx, dy) {
 }
 
 function pan(dx, dy) {
-  const factor = 2 * view.distance * Math.tan(Math.PI / 8) / Math.max(1, viewport.clientHeight);
+  const factor = 2 * view.distance * Math.tan(Math.PI / 8) / Math.max(1, stage.clientHeight);
   const x = Math.cos(view.yaw), y = Math.sin(view.yaw);
   const sine = Math.sin(view.pitch), cosine = Math.cos(view.pitch);
   const right = [-y, x, 0];
@@ -841,7 +842,7 @@ viewport.addEventListener("keydown", (event) => {
   }
   event.preventDefault();
 });
-new ResizeObserver(drawNext).observe(viewport);
+new ResizeObserver(drawNext).observe(stage);
 const sequenceResizeObserver = new ResizeObserver(updateSequenceSelection);
 sequenceResizeObserver.observe(sequenceStrip);
 for (const button of sequenceButtons) sequenceResizeObserver.observe(button);
