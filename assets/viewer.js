@@ -568,7 +568,9 @@ function updateSequenceSelection() {
 }
 
 function selectScene(scene) {
-  const animateSwitch = Boolean(activeScene && scene !== activeScene && !reducedMotion.matches);
+  const sceneChanged = Boolean(activeScene && scene !== activeScene);
+  const animateSwitch = sceneChanged && !reducedMotion.matches;
+  if (sceneChanged) resetSceneRotation();
   activeScene = scene;
   $("scene-number").textContent = `SEQ ${scene.id}`;
   $("scene-name").textContent = scene.name;
@@ -741,6 +743,15 @@ function stopAutoRotate() {
   autoRotateAmount = 0;
   momentumYaw = 0;
   momentumPitch = 0;
+}
+
+function resetSceneRotation() {
+  clearTimeout(autoRotateTimer);
+  autoRotateTimer = 0;
+  autoRotateIdle = true;
+  pointers.clear();
+  stopAutoRotate();
+  if (autoRotateVisible) startAutoRotate();
 }
 
 viewport.addEventListener("pointerdown", (event) => {
