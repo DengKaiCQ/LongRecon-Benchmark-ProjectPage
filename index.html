@@ -26,30 +26,30 @@
       <a href="#sequences">Sequences</a><a href="#benchmark">Benchmark</a><a href="#capture">Capture</a><a href="#dmpe">DMPE</a><a href="#citation">Citation</a>
     </nav>
     <div class="top-links">
-      <a href="https://github.com/DengKaiCQ/LongRecon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code ↗</a>
-      <a class="top-dataset" href="https://huggingface.co/datasets/DengKaiCQ/LongRecon"><img class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset ↗</a>
+      <a href="https://github.com/DengKaiCQ/LongRecon" target="_blank" rel="noopener" draggable="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code ↗</a>
+      <a class="top-dataset" href="https://huggingface.co/datasets/DengKaiCQ/LongRecon" target="_blank" rel="noopener" draggable="false"><img draggable="false" class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset ↗</a>
     </div>
   </header>
 
   <main id="content">
     <section class="hero" id="top" aria-labelledby="title">
-      <img class="hero-image" src="./assets/benchmark/castle.jpeg" alt="" width="1240" height="683" fetchpriority="high">
+      <img draggable="false" class="hero-image" src="./assets/benchmark/castle.jpeg" alt="" width="1240" height="683" fetchpriority="high">
       <div class="hero-inner shell">
         <div class="hero-copy">
           <p class="eyebrow">A benchmark for long-sequence 3D reconstruction</p>
           <h1 id="title">LongRecon Benchmark</h1>
           <p class="paper-title">Are We Ready for Long-Sequence 3D Reconstruction? <span>The LongRecon Benchmark Suite</span></p>
           <p class="authors">
-            <span><a href="https://scholar.google.com/citations?user=ZH9MilgAAAAJ&amp;hl=en">Kai Deng</a><sup>1</sup></span>
-            <span><a href="https://scholar.google.com/citations?user=I1BKs78AAAAJ&amp;hl=zh-CN">Ze-Xin Yin</a><sup>2</sup></span>
-            <span><a href="https://scholar.google.com/citations?user=Q7QqJPEAAAAJ&amp;hl=en&amp;oi=sra">Jin Xie</a><sup>1</sup></span>
+            <span><a href="https://scholar.google.com/citations?user=ZH9MilgAAAAJ&amp;hl=en" target="_blank" rel="noopener">Kai Deng</a><sup>1</sup></span>
+            <span><a href="https://scholar.google.com/citations?user=I1BKs78AAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener">Ze-Xin Yin</a><sup>2</sup></span>
+            <span><a href="https://scholar.google.com/citations?user=Q7QqJPEAAAAJ&amp;hl=en&amp;oi=sra" target="_blank" rel="noopener">Jin Xie</a><sup>1</sup></span>
           </p>
           <p class="affiliations"><span><sup>1</sup> Nanjing University</span> <span><sup>2</sup> Nankai University</span></p>
           <div class="hero-actions">
             <a class="button button-primary" href="#sequences">Explore sequences <span class="button-arrow" aria-hidden="true"><span>↓</span></span></a>
-            <a class="button button-secondary" href="https://github.com/DengKaiCQ/LongRecon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code <span class="button-arrow" aria-hidden="true"><span>↗</span></span></a>
-            <a class="button button-secondary" href="https://huggingface.co/datasets/DengKaiCQ/LongRecon">
-              <img class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset
+            <a class="button button-secondary" href="https://github.com/DengKaiCQ/LongRecon" target="_blank" rel="noopener" draggable="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code <span class="button-arrow" aria-hidden="true"><span>↗</span></span></a>
+            <a class="button button-secondary" href="https://huggingface.co/datasets/DengKaiCQ/LongRecon" target="_blank" rel="noopener" draggable="false">
+              <img draggable="false" class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset
               <span id="dataset-download-count" class="dataset-downloads" hidden></span>
               <span class="button-arrow" aria-hidden="true"><span>↗</span></span>
             </a>
@@ -102,14 +102,14 @@
           <p id="viewer-help">Drag to orbit · Shift + drag to pan · Ctrl/⌘ + scroll to zoom. Use arrow keys and +/− when the viewer is focused.</p>
         </div>
         <div id="sequence-strip" class="sequence-strip" aria-label="Select a sequence">
-          <button type="button" data-sequence="01" aria-pressed="false"><img src="./assets/scenes/01-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>01</small> Park</span></button>
-          <button type="button" data-sequence="02" aria-pressed="false"><img src="./assets/scenes/02-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>02</small> Paris</span></button>
-          <button type="button" data-sequence="03" aria-pressed="false"><img src="./assets/scenes/03-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>03</small> Rome</span></button>
-          <button type="button" data-sequence="04" aria-pressed="true"><img src="./assets/scenes/04-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>04</small> Castle</span></button>
-          <button type="button" data-sequence="05" aria-pressed="false"><img src="./assets/scenes/05-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>05</small> Hillside</span></button>
-          <button type="button" data-sequence="06" aria-pressed="false"><img src="./assets/scenes/06-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>06</small> Venice</span></button>
-          <button type="button" data-sequence="07" aria-pressed="false"><img src="./assets/scenes/07-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>07</small> Tower</span></button>
-          <button type="button" data-sequence="08" aria-pressed="false"><img src="./assets/scenes/08-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>08</small> Toskov</span></button>
+          <button type="button" data-sequence="01" aria-pressed="false"><img draggable="false" src="./assets/scenes/01-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>01</small> Park</span></button>
+          <button type="button" data-sequence="02" aria-pressed="false"><img draggable="false" src="./assets/scenes/02-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>02</small> Paris</span></button>
+          <button type="button" data-sequence="03" aria-pressed="false"><img draggable="false" src="./assets/scenes/03-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>03</small> Rome</span></button>
+          <button type="button" data-sequence="04" aria-pressed="true"><img draggable="false" src="./assets/scenes/04-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>04</small> Castle</span></button>
+          <button type="button" data-sequence="05" aria-pressed="false"><img draggable="false" src="./assets/scenes/05-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>05</small> Hillside</span></button>
+          <button type="button" data-sequence="06" aria-pressed="false"><img draggable="false" src="./assets/scenes/06-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>06</small> Venice</span></button>
+          <button type="button" data-sequence="07" aria-pressed="false"><img draggable="false" src="./assets/scenes/07-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>07</small> Tower</span></button>
+          <button type="button" data-sequence="08" aria-pressed="false"><img draggable="false" src="./assets/scenes/08-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>08</small> Toskov</span></button>
           <span id="sequence-selection" class="sequence-selection" aria-hidden="true" hidden></span>
         </div>
       </div>
@@ -250,16 +250,16 @@
         <p>A human operator pilots a virtual drone in Unreal Engine, combining horizontal travel, altitude changes, and yaw in a continuous flight.</p>
       </div>
       <div class="illustration-grid motion-grid">
-          <figure class="illustration"><img src="./assets/benchmark/motion-planar.svg" alt="A quadcopter with four arrows in the horizontal plane, pointing in both directions along x and y." width="340" height="288" loading="lazy"><figcaption><strong>Planar translation</strong><span>Move along x and y.</span></figcaption></figure>
-          <figure class="illustration"><img src="./assets/benchmark/motion-vertical.svg" alt="A quadcopter on a vertical guide with arrows pointing upward and downward." width="340" height="288" loading="lazy"><figcaption><strong>Vertical translation</strong><span>Ascend or descend along z.</span></figcaption></figure>
-          <figure class="illustration"><img src="./assets/benchmark/motion-yaw.svg" alt="Two curved arrows show how the quadcopter can turn left or right about the vertical axis." width="340" height="288" loading="lazy"><figcaption><strong>Yaw rotation</strong><span>Turn about the vertical axis.</span></figcaption></figure>
+          <figure class="illustration"><img draggable="false" src="./assets/benchmark/motion-planar.svg" alt="A quadcopter with four arrows in the horizontal plane, pointing in both directions along x and y." width="340" height="288" loading="lazy"><figcaption><strong>Planar translation</strong><span>Move along x and y.</span></figcaption></figure>
+          <figure class="illustration"><img draggable="false" src="./assets/benchmark/motion-vertical.svg" alt="A quadcopter on a vertical guide with arrows pointing upward and downward." width="340" height="288" loading="lazy"><figcaption><strong>Vertical translation</strong><span>Ascend or descend along z.</span></figcaption></figure>
+          <figure class="illustration"><img draggable="false" src="./assets/benchmark/motion-yaw.svg" alt="Two curved arrows show how the quadcopter can turn left or right about the vertical axis." width="340" height="288" loading="lazy"><figcaption><strong>Yaw rotation</strong><span>Turn about the vertical axis.</span></figcaption></figure>
       </div>
       <section class="speed-explainer" aria-labelledby="speed-heading">
         <h3 id="speed-heading">How controller input changes speed</h3>
         <p>The controller sets a target speed. LongRecon accelerates and brakes toward that target, yielding continuous speed transitions.</p>
         <div class="illustration-grid speed-grid">
-          <figure class="illustration"><img src="./assets/benchmark/motion-instant-speed.svg" alt="Speed jumps between four nonzero levels as the player changes how far the controller is pressed." width="520" height="218" loading="lazy"><figcaption><div><strong>Direct speed control</strong><span>Speed changes in steps.</span></div><svg class="speed-mark speed-mark-negative" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9m0-9-9 9"/></svg></figcaption></figure>
-          <figure class="illustration"><img src="./assets/benchmark/motion-smooth-speed.svg" alt="Speed moves smoothly between the same four levels and stays above zero after the last input change." width="520" height="218" loading="lazy"><figcaption><div><strong>LongRecon speed control</strong><span>Speed changes through acceleration and braking.</span></div><svg class="speed-mark speed-mark-positive" viewBox="0 0 18 18" aria-hidden="true"><path d="m3.5 9 3.7 3.7 7.4-7.4"/></svg></figcaption></figure>
+          <figure class="illustration"><img draggable="false" src="./assets/benchmark/motion-instant-speed.svg" alt="Speed jumps between four nonzero levels as the player changes how far the controller is pressed." width="520" height="218" loading="lazy"><figcaption><div><strong>Direct speed control</strong><span>Speed changes in steps.</span></div><svg class="speed-mark speed-mark-negative" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9m0-9-9 9"/></svg></figcaption></figure>
+          <figure class="illustration"><img draggable="false" src="./assets/benchmark/motion-smooth-speed.svg" alt="Speed moves smoothly between the same four levels and stays above zero after the last input change." width="520" height="218" loading="lazy"><figcaption><div><strong>LongRecon speed control</strong><span>Speed changes through acceleration and braking.</span></div><svg class="speed-mark speed-mark-positive" viewBox="0 0 18 18" aria-hidden="true"><path d="m3.5 9 3.7 3.7 7.4-7.4"/></svg></figcaption></figure>
         </div>
       </section>
 
@@ -268,12 +268,12 @@
         <p>The operator can aim the camera independently of its direction of travel. These six schematics show how that changes what the camera sees.</p>
       </div>
       <div class="illustration-grid trajectory-grid">
-          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-kitti">KITTI</li><li class="cg-vbr-vehicle">VBR</li><li class="cg-oxford">Oxford</li><li class="cg-longrecon">LongRecon</li></ul><img src="./assets/benchmark/trajectory-forward.svg" alt="A curved path at a constant altitude, seen in three dimensions. Each camera faces the direction of travel along the path." width="300" height="246" loading="lazy"><figcaption><strong>Forward-facing</strong><span>Follow the path tangent.</span></figcaption></figure>
-          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img src="./assets/benchmark/trajectory-zigzag.svg" alt="The camera climbs in a zigzag in a vertical plane. Its viewing direction is normal to the plane and parallel to the ground." width="300" height="246" loading="lazy"><figcaption><strong>Zigzag ascent</strong><span>Look across the ascent plane.</span></figcaption></figure>
-          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img src="./assets/benchmark/trajectory-orbit.svg" alt="A rising orbit around a tower continues over its top and down the far side. Each camera points toward the same target on the tower." width="300" height="246" loading="lazy"><figcaption><strong>Orbit and overfly</strong><span>Keep the tower in view.</span></figcaption></figure>
-          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img src="./assets/benchmark/trajectory-flyby.svg" alt="The camera flies along a building in a plaza while looking sideways toward its facade." width="300" height="246" loading="lazy"><figcaption><strong>Side-looking flyby</strong><span>Track a facade from the side.</span></figcaption></figure>
-          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img src="./assets/benchmark/trajectory-stationary.svg" alt="A camera pans from a fixed point above the ground. A solid view frustum and two dashed alternate views share the same camera position." width="300" height="246" loading="lazy"><figcaption><strong>Stationary scan</strong><span>Pan from a fixed position.</span></figcaption></figure>
-          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img src="./assets/benchmark/trajectory-downward.svg" alt="The camera faces the direction of travel and tilts down. Dashed footprints show the ground seen ahead of each camera position." width="300" height="246" loading="lazy"><figcaption><strong>Oblique aerial survey</strong><span>Look forward and down in flight.</span></figcaption></figure>
+          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-kitti">KITTI</li><li class="cg-vbr-vehicle">VBR</li><li class="cg-oxford">Oxford</li><li class="cg-longrecon">LongRecon</li></ul><img draggable="false" src="./assets/benchmark/trajectory-forward.svg" alt="A curved path at a constant altitude, seen in three dimensions. Each camera faces the direction of travel along the path." width="300" height="246" loading="lazy"><figcaption><strong>Forward-facing</strong><span>Follow the path tangent.</span></figcaption></figure>
+          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img draggable="false" src="./assets/benchmark/trajectory-zigzag.svg" alt="The camera climbs in a zigzag in a vertical plane. Its viewing direction is normal to the plane and parallel to the ground." width="300" height="246" loading="lazy"><figcaption><strong>Zigzag ascent</strong><span>Look across the ascent plane.</span></figcaption></figure>
+          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img draggable="false" src="./assets/benchmark/trajectory-orbit.svg" alt="A rising orbit around a tower continues over its top and down the far side. Each camera points toward the same target on the tower." width="300" height="246" loading="lazy"><figcaption><strong>Orbit and overfly</strong><span>Keep the tower in view.</span></figcaption></figure>
+          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img draggable="false" src="./assets/benchmark/trajectory-flyby.svg" alt="The camera flies along a building in a plaza while looking sideways toward its facade." width="300" height="246" loading="lazy"><figcaption><strong>Side-looking flyby</strong><span>Track a facade from the side.</span></figcaption></figure>
+          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img draggable="false" src="./assets/benchmark/trajectory-stationary.svg" alt="A camera pans from a fixed point above the ground. A solid view frustum and two dashed alternate views share the same camera position." width="300" height="246" loading="lazy"><figcaption><strong>Stationary scan</strong><span>Pan from a fixed position.</span></figcaption></figure>
+          <figure class="illustration"><ul class="trajectory-benchmarks" aria-label="Benchmarks" role="list"><li class="cg-longrecon">LongRecon</li></ul><img draggable="false" src="./assets/benchmark/trajectory-downward.svg" alt="The camera faces the direction of travel and tilts down. Dashed footprints show the ground seen ahead of each camera position." width="300" height="246" loading="lazy"><figcaption><strong>Oblique aerial survey</strong><span>Look forward and down in flight.</span></figcaption></figure>
       </div>
       <p class="diagram-key"><span class="path-key">Flight path</span><span class="view-key">Camera view</span></p>
 
@@ -630,8 +630,8 @@
 
   <footer class="shell footer">
     <a class="wordmark" href="#top">LongRecon</a>
-    <a href="https://github.com/DengKaiCQ/LongRecon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code ↗</a>
-    <a href="https://huggingface.co/datasets/DengKaiCQ/LongRecon"><img class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset ↗</a>
+    <a href="https://github.com/DengKaiCQ/LongRecon" target="_blank" rel="noopener" draggable="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code ↗</a>
+    <a href="https://huggingface.co/datasets/DengKaiCQ/LongRecon" target="_blank" rel="noopener" draggable="false"><img draggable="false" class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset ↗</a>
     <a class="back-top" href="#top">Back to top ↑</a>
   </footer>
   <script type="application/json" id="scene-catalog">
