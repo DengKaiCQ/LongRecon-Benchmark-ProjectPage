@@ -75,10 +75,11 @@ h1, h2, h3 { font-family: var(--display); }
 .hero h1 { font-size: clamp(1.2rem, 8.3vw, 7.15rem); line-height: .95; letter-spacing: -.02em; margin: 0; font-weight: 720; white-space: nowrap; }
 .paper-title { margin: 1.35rem 0; font-size: clamp(1rem, 2.15vw, 1.85rem); letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
 .paper-title span { display: block; margin-top: .3rem; color: var(--accent); font-size: .76em; font-weight: 620; }
-.authors, .affiliations { display: flex; gap: .2rem 1.05rem; flex-wrap: wrap; margin: .5rem 0 0; }
+.authors { display: flex; gap: .2rem 1.05rem; flex-wrap: wrap; margin: .5rem 0 0; }
 .authors a { text-decoration: underline; text-decoration-color: #7d8967; text-underline-offset: .24em; }
 .authors a:hover { color: var(--accent); text-decoration-color: currentColor; }
-.affiliations { color: var(--muted); font-size: .82rem; }
+.affiliations { display: grid; gap: .22rem; margin: .5rem 0 0; color: var(--muted); font-size: .82rem; }
+.affiliations span { display: grid; grid-template-columns: auto 1fr; gap: .28rem; }
 .authors sup, .affiliations sup { padding-left: .1em; color: var(--accent); }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; margin-top: 1.6rem; }
 .button {
