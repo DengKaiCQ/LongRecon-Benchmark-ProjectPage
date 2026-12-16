@@ -6,12 +6,12 @@
   <meta name="description" content="LongRecon is a benchmark for evaluating camera trajectories and scene geometry over continuous, kilometer-scale aerial recordings.">
   <title>LongRecon Benchmark</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./assets/site.css?v=674e51f9dd">
+  <link rel="stylesheet" href="./assets/site.css?v=9df3003f36">
   <script defer src="./assets/viewer.js?v=f7dfbff377"></script>
   <script defer src="./assets/dmpe.js"></script>
   <script defer src="./assets/dmpe-reduction.js"></script>
   <script defer src="./assets/trajectory-complexity.js"></script>
-  <script defer src="./assets/sequence-count.js"></script>
+  <script defer src="./assets/sequence-count.js?v=7ab6e6a4ab"></script>
   <script defer src="./assets/scroll-motion.js"></script>
   <script defer src="./assets/chapter-nav.js?v=ad2344e184"></script>
   <script defer src="./assets/dataset-downloads.js"></script>
@@ -50,6 +50,8 @@
           <p class="paper-title">Are We Ready for Long-Sequence 3D Reconstruction? <span>The LongRecon Benchmark Suite</span></p>
           <p class="authors">
             <span><a href="https://scholar.google.com/citations?user=ZH9MilgAAAAJ&amp;hl=en" target="_blank" rel="noopener">Kai Deng</a><sup>1</sup></span>
+            <span>Rui Xu<sup>1</sup></span>
+            <span>Siyuan Gao<sup>1</sup></span>
             <span><a href="https://scholar.google.com/citations?user=I1BKs78AAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener">Ze-Xin Yin</a><sup>2</sup></span>
             <span><a href="https://scholar.google.com/citations?user=Q7QqJPEAAAAJ&amp;hl=en&amp;oi=sra" target="_blank" rel="noopener">Jin Xie</a><sup>1</sup></span>
           </p>
@@ -1052,7 +1054,7 @@
               <div class="evaluation-example-methods">
                 <div class="evaluation-example-method">
                   <p class="evaluation-example-label">Nearest-neighbor matching</p>
-                  <p>Each predicted point coincides with a reference point from the opposite camera. The nearest-neighbor distance is 0 m.</p>
+                  <p class="evaluation-example-method-copy">Each predicted point coincides with a reference point from the opposite camera. The nearest-neighbor distance is 0 m.</p>
                   <dl class="evaluation-example-scores">
                     <div><dt>Mean Acc.</dt><dd>0 m</dd></div>
                     <div><dt>Mean Comp.</dt><dd>0 m</dd></div>
@@ -1061,7 +1063,7 @@
                 </div>
                 <div class="evaluation-example-method evaluation-example-dmpe">
                   <p class="evaluation-example-label">Dense Matched-Point Error</p>
-                  <p>For the same camera and pixel, the reference and predicted points lie on opposite faces, 10 m apart.</p>
+                  <p class="evaluation-example-method-copy">For the same camera and pixel, the reference and predicted points lie on opposite faces, 10 m apart.</p>
                   <dl class="evaluation-example-scores">
                     <div><dt>RMSE</dt><dd>10 m</dd></div>
                     <div><dt>δ₁</dt><dd>0%</dd></div>

@@ -141,6 +141,10 @@
     createGroup(container, [...container.querySelectorAll(".count-value")].map(prepare).filter(Boolean));
   });
 
+  document.querySelectorAll(".evaluation-example-scores").forEach((scores) => {
+    createGroup(scores, [...scores.querySelectorAll("dd")].map(prepare).filter(Boolean));
+  });
+
   const sequenceTable = document.querySelector(".sequence-table");
   if (sequenceTable) {
     createGroup(

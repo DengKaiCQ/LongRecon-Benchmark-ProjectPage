@@ -520,9 +520,12 @@ h1, h2, h3 { font-family: var(--display); }
   .evaluation-example-scores > div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 .3rem; }
   .evaluation-example-scores dt, .evaluation-example-scores dd { margin: 0; font-size: .73rem; }
   @supports (grid-template-rows: subgrid) {
-    .evaluation-example { grid-row: span 6; grid-template-rows: subgrid; }
+    .evaluation-example { grid-row: span 9; grid-template-rows: subgrid; }
     .evaluation-example-views, .evaluation-example-view { grid-row: span 3; grid-template-rows: subgrid; }
     .evaluation-example-views:has(> .evaluation-example-note) > .evaluation-example-view { grid-row: span 2; grid-template-rows: subgrid; }
+    .evaluation-example-methods, .evaluation-example-method { grid-row: span 4; grid-template-rows: subgrid; }
+    .evaluation-example-method-copy { grid-row: 2 / span 2; }
+    .evaluation-example-scores { grid-row: 4; }
   }
 }
 @media (width < 768px) {
