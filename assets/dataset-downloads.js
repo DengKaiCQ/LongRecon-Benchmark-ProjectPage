@@ -12,7 +12,7 @@
     if (!response.ok) return;
     const {downloadsAllTime} = await response.json();
     if (Number.isSafeInteger(downloadsAllTime) && downloadsAllTime >= 0) {
-      count.textContent = `${downloadsAllTime.toLocaleString("en-US")} downloads`;
+      count.textContent = `${downloadsAllTime.toLocaleString("en-US")} total downloads`;
       count.hidden = false;
     }
   } catch {
