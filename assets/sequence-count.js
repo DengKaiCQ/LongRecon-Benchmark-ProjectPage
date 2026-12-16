@@ -30,6 +30,8 @@
     }
     if (cursor < text.length) pieces.push({text: text.slice(cursor)});
 
+    if (element.classList.contains("count-value")) return {text, pieces, span: element};
+
     const span = document.createElement("span");
     span.className = "count-value";
     span.textContent = text;
@@ -134,6 +136,10 @@
       },
     });
   }
+
+  document.querySelectorAll(".quick-stats, .evaluation-cost-card").forEach((container) => {
+    createGroup(container, [...container.querySelectorAll(".count-value")].map(prepare).filter(Boolean));
+  });
 
   const sequenceTable = document.querySelector(".sequence-table");
   if (sequenceTable) {

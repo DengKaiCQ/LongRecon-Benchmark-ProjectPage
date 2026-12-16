@@ -36,13 +36,18 @@ const fallbackCanvas = $("cloud-fallback");
 const trajectoryCanvas = $("trajectory-canvas");
 const trajectoryContext = trajectoryCanvas.getContext("2d");
 const viewport = $("viewport");
+const surfaces = $("viewer-surfaces");
 const layerMode = $("layer-mode");
 const status = $("viewer-status");
 const retry = $("retry");
 const reset = $("reset-view");
 const fullscreen = $("fullscreen");
 const pointSizeSlider = $("point-size");
+const sceneSummary = $("scene-summary");
+const sequenceStrip = $("sequence-strip");
+const sequenceSelection = $("sequence-selection");
 const sceneButtons = [...document.querySelectorAll("[data-sequence]")];
+const sequenceButtons = sceneButtons.filter((button) => sequenceStrip.contains(button));
 const dataRoot = new URL("../40000x_down_pcd/", scriptUrl);
 let gl;
 try { gl = canvas.getContext("webgl2", {alpha: false, antialias: false}); }
@@ -430,6 +435,10 @@ let renderer;
 let activeScene;
 let view;
 let commandPending = false;
+let zoomOnReveal = false;
+let revealZoom;
+let summaryAnimation;
+const revealTiming = {duration: 520, easing: "cubic-bezier(.2, .65, .3, 1)"};
 
 function showStatus(message = "") {
   status.textContent = message;
@@ -444,13 +453,33 @@ function hasVisibleGeometry() {
   return selectedLayers().some((layer) => layer.geometry);
 }
 
+function revealLayer(layer, surface) {
+  if (!layer.reveal || !layer.geometry) return;
+  layer.reveal = false;
+  if (reducedMotion.matches) return;
+
+  // Zoom the shared surface so the points and trajectory stay aligned.
+  if (zoomOnReveal) {
+    zoomOnReveal = false;
+    revealZoom = surfaces.animate([{transform: "scale(1.045)"}, {transform: "scale(1)"}], revealTiming);
+  }
+  layer.revealAnimation = surface.animate([{opacity: 0}, {opacity: 1}], revealTiming);
+}
+
 function drawNext() {
   if (commandPending || !renderer) return;
   commandPending = true;
   requestAnimationFrame(() => {
     commandPending = false;
-    renderer?.draw(layerMode.value !== "trajectory" ? layers.cloud.geometry : null);
-    if (layerMode.value !== "cloud") drawTrajectory(layers.trajectory.geometry);
+    if (!renderer) return;
+    if (layerMode.value !== "trajectory") {
+      renderer.draw(layers.cloud.geometry);
+      revealLayer(layers.cloud, renderer.supportsPointSize ? canvas : fallbackCanvas);
+    }
+    if (layerMode.value !== "cloud") {
+      drawTrajectory(layers.trajectory.geometry);
+      revealLayer(layers.trajectory, trajectoryCanvas);
+    }
   });
 }
 
@@ -479,11 +508,9 @@ function updatePointSizeControls() {
 }
 
 function updateViewer() {
-  const hasGeometry = hasVisibleGeometry();
-  viewport.classList.toggle("has-geometry", hasGeometry);
   viewport.classList.toggle("has-points", layerMode.value !== "trajectory" && Boolean(layers.cloud.geometry));
-  trajectoryCanvas.hidden = layerMode.value === "cloud" || !layers.trajectory.geometry;
-  reset.disabled = !hasGeometry;
+  viewport.classList.toggle("has-trajectory", layerMode.value !== "cloud" && Boolean(layers.trajectory.geometry));
+  reset.disabled = !hasVisibleGeometry();
   updatePointSizeControls();
   updateLoadStatus();
   drawNext();
@@ -505,7 +532,22 @@ function cancelLayer(layer) {
   layer.progress = "";
 }
 
+function cancelReveal(layer) {
+  layer.reveal = false;
+  layer.revealAnimation?.cancel();
+  layer.revealAnimation = undefined;
+}
+
+function cancelSceneReveal() {
+  revealZoom?.cancel();
+  revealZoom = undefined;
+  zoomOnReveal = false;
+  for (const layer of Object.values(layers)) cancelReveal(layer);
+}
+
 function clearLayers() {
+  cancelSceneReveal();
+  viewport.classList.remove("layer-transition");
   renderer?.remove(layers.cloud.geometry);
   for (const layer of Object.values(layers)) {
     cancelLayer(layer);
@@ -514,7 +556,19 @@ function clearLayers() {
   }
 }
 
+function updateSequenceSelection() {
+  const button = sequenceButtons.find((item) => item.getAttribute("aria-pressed") === "true");
+  if (!button) return;
+  const {width, height} = button.getBoundingClientRect();
+  sequenceSelection.style.width = `${width}px`;
+  sequenceSelection.style.height = `${height}px`;
+  sequenceSelection.style.transform = `translate(${button.offsetLeft}px, ${button.offsetTop}px)`;
+  sequenceSelection.hidden = false;
+  sequenceStrip.classList.add("has-selection");
+}
+
 function selectScene(scene) {
+  const animateSwitch = Boolean(activeScene && scene !== activeScene && !reducedMotion.matches);
   activeScene = scene;
   $("scene-number").textContent = `SEQ ${scene.id}`;
   $("scene-name").textContent = scene.name;
@@ -522,9 +576,18 @@ function selectScene(scene) {
   $("scene-length").textContent = `${scene.length.toFixed(3)} km`;
   $("scene-duration").textContent = scene.duration;
   sceneButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.sequence === scene.id)));
+  updateSequenceSelection();
+  summaryAnimation?.cancel();
+  if (animateSwitch) {
+    summaryAnimation = sceneSummary.animate([
+      {opacity: 0, transform: "translateY(6px)"},
+      {opacity: 1, transform: "translateY(0)"},
+    ], {duration: 620, easing: "cubic-bezier(.3, .65, .3, 1)"});
+  }
   if (!renderer) return;
 
   clearLayers();
+  zoomOnReveal = animateSwitch;
   layerMode.disabled = false;
   restoreView();
   updateLayers();
@@ -562,9 +625,13 @@ async function loadLayer(layer) {
 function updateLayers(retryFailures = false) {
   if (!renderer || !activeScene) return;
   const selected = selectedLayers();
+  if (zoomOnReveal) {
+    for (const layer of selected) layer.reveal = true;
+  }
   for (const layer of Object.values(layers)) {
     if (!selected.includes(layer)) {
       cancelLayer(layer);
+      cancelReveal(layer);
     } else if (!layer.geometry && !layer.request && (!layer.error || retryFailures)) {
       void loadLayer(layer);
     }
@@ -764,7 +831,19 @@ viewport.addEventListener("keydown", (event) => {
   event.preventDefault();
 });
 new ResizeObserver(drawNext).observe(viewport);
-layerMode.addEventListener("change", () => updateLayers());
+const sequenceResizeObserver = new ResizeObserver(updateSequenceSelection);
+sequenceResizeObserver.observe(sequenceStrip);
+for (const button of sequenceButtons) sequenceResizeObserver.observe(button);
+reducedMotion.addEventListener("change", () => {
+  if (!reducedMotion.matches) return;
+  cancelSceneReveal();
+  summaryAnimation?.cancel();
+});
+layerMode.addEventListener("change", () => {
+  cancelSceneReveal();
+  viewport.classList.add("layer-transition");
+  updateLayers();
+});
 pointSizeSlider.addEventListener("input", () => {
   pointSize = Number(pointSizeSlider.value);
   updatePointSizeSlider();
@@ -789,8 +868,7 @@ canvas.addEventListener("webglcontextlost", (event) => {
   event.preventDefault();
   renderer = undefined;
   clearLayers();
-  viewport.classList.remove("has-geometry", "has-points");
-  trajectoryCanvas.hidden = true;
+  viewport.classList.remove("has-points", "has-trajectory");
   showStatus("The 3D renderer paused.");
   reset.disabled = true;
   layerMode.disabled = true;

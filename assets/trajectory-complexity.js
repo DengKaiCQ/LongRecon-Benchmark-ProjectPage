@@ -80,18 +80,18 @@
     cdfValues.append(item);
   }
   cdfTip.append(heading, cdfValues);
-  let angleIndex = -1;
+  let activeAngle = -1;
 
-  function showCDF(index, y) {
+  function showCDF(angle, y) {
+    const degrees = Math.max(0, Math.min(plot.maxAngle, Math.round(angle)));
     const points = curves[0].points;
-    const bounded = Math.max(0, Math.min(points.length - 1, index));
-    const [x] = points[bounded];
-    if (angleIndex !== bounded) {
-      angleIndex = bounded;
-      const angle = bounded * plot.maxAngle / (points.length - 1);
-      heading.textContent = `${angle.toFixed(angle % 1 ? 1 : 0)}° · cumulative share`;
+    const index = Math.round(degrees * (points.length - 1) / plot.maxAngle);
+    const [x] = points[index];
+    if (activeAngle !== degrees) {
+      activeAngle = degrees;
+      heading.textContent = `${degrees}° · cumulative share`;
       for (const curve of curves) {
-        const share = 100 * (plot.bottom - curve.points[bounded][1]) / (plot.bottom - plot.top);
+        const share = 100 * (plot.bottom - curve.points[index][1]) / (plot.bottom - plot.top);
         curve.value.textContent = `${Math.min(100, Math.max(0, share)).toFixed(1)}%`;
       }
       crosshair.setAttribute("x1", x);
@@ -116,7 +116,7 @@
       return;
     }
     const proportion = (point.x - plot.left) / (plot.right - plot.left);
-    showCDF(Math.round(proportion * (curves[0].points.length - 1)), point.y);
+    showCDF(proportion * plot.maxAngle, point.y);
   }
 
   const samples = Array.from(scatter.querySelectorAll(".complexity-sequence"), (marker) => {
@@ -195,8 +195,7 @@
   }
 
   bindInspection(cdf, cdfTip, inspectCDF, hideCDF, (step) => {
-    const index = angleIndex < 0 ? Math.round(20 * (curves[0].points.length - 1) / plot.maxAngle) : angleIndex + step;
-    showCDF(index, 90);
+    showCDF(activeAngle < 0 ? 20 : activeAngle + step, 90);
   });
   bindInspection(scatter, scatterTip, inspectScatter, hideSample, (step) => {
     showSample(Math.max(0, Math.min(samples.length - 1, activeSample < 0 ? 0 : activeSample + step)));

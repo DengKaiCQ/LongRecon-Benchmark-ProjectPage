@@ -12,6 +12,7 @@
   <script defer src="./assets/dmpe-reduction.js"></script>
   <script defer src="./assets/trajectory-complexity.js"></script>
   <script defer src="./assets/sequence-count.js"></script>
+  <script defer src="./assets/scroll-motion.js"></script>
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -20,7 +21,7 @@
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="topbar">
     <a class="wordmark" href="#top">LongRecon Benchmark</a>
-    <nav aria-label="Project sections">
+    <nav class="chapter-nav" aria-label="Project sections">
       <a href="#sequences">Sequences</a><a href="#benchmark">Benchmark</a><a href="#capture">Capture</a><a href="#dmpe">DMPE</a><a href="#citation">Citation</a>
     </nav>
     <div class="top-links">
@@ -36,7 +37,7 @@
         <div class="hero-copy">
           <p class="eyebrow">A benchmark for long-sequence 3D reconstruction</p>
           <h1 id="title">LongRecon Benchmark</h1>
-          <p class="paper-title">Are We Ready for Long-Sequence 3D Reconstruction?</p>
+          <p class="paper-title">Are We Ready for Long-Sequence 3D Reconstruction? <span>The LongRecon Benchmark Suite</span></p>
           <p class="authors">
             <span><a href="https://scholar.google.com/citations?user=ZH9MilgAAAAJ&amp;hl=en">Kai Deng</a><sup>1</sup></span>
             <span><a href="https://scholar.google.com/citations?user=I1BKs78AAAAJ&amp;hl=zh-CN">Ze-Xin Yin</a><sup>2</sup></span>
@@ -44,16 +45,15 @@
           </p>
           <p class="affiliations"><span><sup>1</sup> Nanjing University</span> <span><sup>2</sup> Nankai University</span></p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#sequences">Explore sequences <span aria-hidden="true">↓</span></a>
-            <a class="button button-secondary" href="https://github.com/DengKaiCQ/LongRecon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code ↗</a>
-            <a class="button button-secondary" href="https://huggingface.co/datasets/DengKaiCQ/LongRecon"><img class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset ↗</a>
+            <a class="button button-primary" href="#sequences">Explore sequences <span class="button-arrow" aria-hidden="true"><span>↓</span></span></a>
+            <a class="button button-secondary" href="https://github.com/DengKaiCQ/LongRecon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code <span class="button-arrow" aria-hidden="true"><span>↗</span></span></a>
+            <a class="button button-secondary" href="https://huggingface.co/datasets/DengKaiCQ/LongRecon"><img class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset <span class="button-arrow" aria-hidden="true"><span>↗</span></span></a>
           </div>
         </div>
         <dl class="quick-stats">
-          <div><dt>Sequences</dt><dd>8</dd></div>
-          <div><dt>RGB &amp; Depth frames</dt><dd>336,328<small>42,041 per seq.</small></dd></div>
-          <div><dt>Camera travel</dt><dd>64.7 <span>km</span><small>8.09 km per seq.</small></dd></div>
-          <div><dt>Duration</dt><dd>186.8 <span>min</span><small>23.4 min per seq.</small></dd></div>
+          <div><dt>RGB &amp; Depth frames</dt><dd><span class="count-value">336,328</span><small><span class="count-value">42,041</span> per seq.</small></dd></div>
+          <div><dt>Camera travel</dt><dd><span class="count-value">64.7</span> <span class="quick-stat-unit">km</span><small><span class="count-value">8.09</span> km per seq.</small></dd></div>
+          <div><dt>Duration</dt><dd><span class="count-value">186.8</span> <span class="quick-stat-unit">min</span><small><span class="count-value">23.4</span> min per seq.</small></dd></div>
         </dl>
       </div>
     </section>
@@ -65,9 +65,11 @@
       </div>
       <div class="explorer">
         <div id="viewport" class="viewport" tabindex="0" aria-label="Interactive RGB point cloud and camera trajectory" aria-describedby="viewer-help">
-          <canvas id="cloud-canvas" class="point-canvas" aria-hidden="true"></canvas>
-          <canvas id="cloud-fallback" class="point-canvas" aria-hidden="true" hidden></canvas>
-          <canvas id="trajectory-canvas" aria-hidden="true"></canvas>
+          <div id="viewer-surfaces" class="viewer-surfaces">
+            <canvas id="cloud-canvas" class="point-canvas" aria-hidden="true"></canvas>
+            <canvas id="cloud-fallback" class="point-canvas" aria-hidden="true" hidden></canvas>
+            <canvas id="trajectory-canvas" aria-hidden="true"></canvas>
+          </div>
           <p id="viewer-status" class="viewer-status" role="status" hidden></p>
           <button id="retry" class="button button-primary retry" type="button" hidden>Retry loading</button>
           <div class="viewer-label" id="scene-number">SEQ 04</div>
@@ -88,11 +90,13 @@
           </div>
         </div>
         <div class="viewer-details">
-          <h3 id="scene-name">Castle</h3>
-          <dl id="scene-stats"><div><dt>Frames</dt><dd id="scene-frames">52,322</dd></div><div><dt>Travel</dt><dd id="scene-length">11.666 km</dd></div><div><dt>Duration</dt><dd id="scene-duration">29:04</dd></div></dl>
+          <div id="scene-summary" class="scene-summary">
+            <h3 id="scene-name">Castle</h3>
+            <dl id="scene-stats"><div><dt>Frames</dt><dd id="scene-frames">52,322</dd></div><div><dt>Travel</dt><dd id="scene-length">11.666 km</dd></div><div><dt>Duration</dt><dd id="scene-duration">29:04</dd></div></dl>
+          </div>
           <p id="viewer-help">Drag to orbit · Shift + drag to pan · Ctrl/⌘ + scroll to zoom. Use arrow keys and +/− when the viewer is focused.</p>
         </div>
-        <div class="sequence-strip" aria-label="Select a sequence">
+        <div id="sequence-strip" class="sequence-strip" aria-label="Select a sequence">
           <button type="button" data-sequence="01" aria-pressed="false"><img src="./assets/scenes/01-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>01</small> Park</span></button>
           <button type="button" data-sequence="02" aria-pressed="false"><img src="./assets/scenes/02-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>02</small> Paris</span></button>
           <button type="button" data-sequence="03" aria-pressed="false"><img src="./assets/scenes/03-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>03</small> Rome</span></button>
@@ -101,6 +105,7 @@
           <button type="button" data-sequence="06" aria-pressed="false"><img src="./assets/scenes/06-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>06</small> Venice</span></button>
           <button type="button" data-sequence="07" aria-pressed="false"><img src="./assets/scenes/07-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>07</small> Tower</span></button>
           <button type="button" data-sequence="08" aria-pressed="false"><img src="./assets/scenes/08-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>08</small> Toskov</span></button>
+          <span id="sequence-selection" class="sequence-selection" aria-hidden="true" hidden></span>
         </div>
       </div>
       <p class="cloud-note">Web previews use <strong><u>40,000× downsampled</u></strong> point clouds to load faster and use less data. The colored camera trajectory connects camera centers sampled every 5 frames.</p>
@@ -400,6 +405,34 @@
       </section>
     </section>
 
+
+    <section class="section shell" id="evaluation-cost" aria-labelledby="evaluation-cost-heading">
+      <div class="section-head">
+        <h2 id="evaluation-cost-heading">Dense evaluation at long-sequence scale</h2>
+        <p>Accuracy (Acc.) measures distances from predicted points to their nearest reference points. Completeness (Comp.) reverses the direction, and Chamfer distance (CD) combines both scores.</p>
+      </div>
+      <div class="evaluation-cost-grid">
+        <article class="evaluation-cost-card">
+          <h3>Nearest-neighbor metrics (Acc. Comp. CD)</h3>
+          <p>Retaining every point from 40,000 frames (approximately the LongRecon average) at 518 × 294 (VGGT resolution) yields about 6.1 billion points per cloud. The Float XYZ coordinates alone exceed 128 GB of RAM. Most bidirectional implementations build one k-d tree for each cloud.</p>
+          <dl class="evaluation-cost-stats">
+            <div><dt>Pointcloud in Memory</dt><dd><span class="count-value">~146</span> <span class="evaluation-cost-unit">GB</span></dd></div>
+            <div><dt>k-d tree construction</dt><dd><span class="evaluation-cost-status">Required</span></dd></div>
+            <div><dt>Nearest-neighbor queries</dt><dd><span class="count-value">~12.2</span> <span class="evaluation-cost-unit">billion</span></dd></div>
+          </dl>
+        </article>
+        <article class="evaluation-cost-card evaluation-cost-dmpe">
+          <h3>Dense Matched-Point Error (DMPE)</h3>
+          <p>DMPE compares aligned 3D points from the same frame and pixel in fixed-size batches. These direct correspondences eliminate the need to fuse point clouds, build k-d trees, or search for nearest neighbors in 3D.</p>
+          <dl class="evaluation-cost-stats">
+            <div><dt>Host + GPU memory budget</dt><dd><span class="count-value">~1.5</span> <span class="evaluation-cost-unit">GB</span></dd></div>
+            <div><dt>k-d tree construction</dt><dd><span class="evaluation-cost-status">Not required</span></dd></div>
+            <div><dt>Evaluation throughput</dt><dd><span class="count-value">~120</span> <span class="evaluation-cost-unit">fps</span></dd></div>
+          </dl>
+        </article>
+      </div>
+      <p class="footnote">DMPE was timed at 518 × 294 on all 39,409 frames of LongRecon Seq-01 (Park) with simulated predictions, using an Intel Core i5-12400, an NVIDIA RTX 3060 Ti, and a CUDA batch size of 16. End-to-end throughput was 117.98 fps, including data loading and scoring. The peak host working set and peak reserved GPU memory summed to 1.33 GB.</p>
+    </section>
 
     <section class="section shell" id="dmpe" aria-labelledby="dmpe-heading">
       <div class="section-head">
