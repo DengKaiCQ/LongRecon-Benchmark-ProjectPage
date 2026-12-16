@@ -6,13 +6,14 @@
   <meta name="description" content="LongRecon is a benchmark for evaluating camera trajectories and scene geometry over continuous, kilometer-scale aerial recordings.">
   <title>LongRecon Benchmark</title>
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
-  <link rel="stylesheet" href="./assets/site.css?v=7cef014caa">
+  <link rel="stylesheet" href="./assets/site.css?v=d133823419">
   <script defer src="./assets/viewer.js"></script>
   <script defer src="./assets/dmpe.js"></script>
   <script defer src="./assets/dmpe-reduction.js"></script>
   <script defer src="./assets/trajectory-complexity.js"></script>
   <script defer src="./assets/sequence-count.js"></script>
   <script defer src="./assets/scroll-motion.js"></script>
+  <script defer src="./assets/chapter-nav.js"></script>
   <script defer src="./assets/dataset-downloads.js"></script>
 </head>
 <body>
@@ -20,16 +21,23 @@
     <symbol id="icon-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
   </svg>
   <a class="skip-link" href="#content">Skip to content</a>
-  <header class="topbar">
-    <a class="wordmark" href="#top">LongRecon Benchmark</a>
-    <nav class="chapter-nav" aria-label="Project sections">
-      <a href="#sequences">Sequences</a><a href="#benchmark">Benchmark</a><a href="#capture">Capture</a><a href="#dmpe">DMPE</a><a href="#citation">Citation</a>
+  <aside class="chapter-sidebar">
+    <button class="button button-secondary chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-nav">Menu</button>
+    <nav id="chapter-nav" class="chapter-nav" aria-label="Project navigation">
+      <a class="chapter-home" href="#top"><span class="chapter-symbol" aria-hidden="true">LR</span><span class="chapter-label">LongRecon</span></a>
+      <div class="chapter-group">
+        <a href="#sequences"><span class="chapter-symbol" aria-hidden="true">01</span><span class="chapter-label">Sequences</span></a>
+        <a href="#benchmark"><span class="chapter-symbol" aria-hidden="true">02</span><span class="chapter-label">Benchmark</span></a>
+        <a href="#capture"><span class="chapter-symbol" aria-hidden="true">03</span><span class="chapter-label">Capture</span></a>
+        <a href="#dmpe" data-chapter-start="evaluation-cost"><span class="chapter-symbol" aria-hidden="true">04</span><span class="chapter-label">DMPE</span></a>
+        <a href="#citation"><span class="chapter-symbol" aria-hidden="true">05</span><span class="chapter-label">Citation</span></a>
+      </div>
+      <div class="chapter-group">
+        <a href="https://github.com/DengKaiCQ/LongRecon" target="_blank" rel="noopener" draggable="false"><span class="chapter-symbol" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-github"></use></svg></span><span class="chapter-label">GitHub ↗</span></a>
+        <a href="https://huggingface.co/datasets/DengKaiCQ/LongRecon" target="_blank" rel="noopener" draggable="false"><span class="chapter-symbol" aria-hidden="true"><img draggable="false" class="icon" src="./assets/icons/huggingface.svg" alt=""></span><span class="chapter-label">Dataset ↗</span></a>
+      </div>
     </nav>
-    <div class="top-links">
-      <a href="https://github.com/DengKaiCQ/LongRecon" target="_blank" rel="noopener" draggable="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>Code ↗</a>
-      <a class="top-dataset" href="https://huggingface.co/datasets/DengKaiCQ/LongRecon" target="_blank" rel="noopener" draggable="false"><img draggable="false" class="icon" src="./assets/icons/huggingface.svg" alt="">Dataset ↗</a>
-    </div>
-  </header>
+  </aside>
 
   <main id="content">
     <section class="hero" id="top" aria-labelledby="title">
