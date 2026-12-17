@@ -369,4 +369,123 @@
       startPlayback();
     }
   });
+
+  // Native range inputs jump to the clicked value. Intercept that first change
+  // and ease the value to the target so the thumb and both DMPE diagrams glide.
+  const sliders = [...document.querySelectorAll(".dmpe-controls input[type=range]")];
+  const sliderStates = new Map();
+  const sliderDuration = 220;
+  const sliderDragThreshold = 3;
+  let activeSlider = null;
+
+  for (const input of sliders) {
+    const state = {
+      pointerId: null,
+      moved: false,
+      startX: 0,
+      startY: 0,
+      current: input.valueAsNumber,
+      frame: 0,
+    };
+    sliderStates.set(input, state);
+    input.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      stopSliderAnimation(state);
+      state.pointerId = event.pointerId;
+      state.moved = false;
+      state.startX = event.clientX;
+      state.startY = event.clientY;
+      state.current = input.valueAsNumber;
+      activeSlider = input;
+    });
+  }
+
+  function sliderValue(input, value) {
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const clamped = Math.min(max, Math.max(min, value));
+    if (input.step === "any") return clamped;
+    const step = Number(input.step);
+    if (!step) return clamped;
+    const decimals = input.step.includes(".") ? input.step.split(".")[1].length : 0;
+    const snapped = min + Math.round((clamped - min) / step) * step;
+    return Number(snapped.toFixed(decimals));
+  }
+
+  function emitSliderValue(input, value) {
+    if (input.valueAsNumber === value) return;
+    input.value = String(value);
+    input.dispatchEvent(new Event("input", {bubbles: true}));
+  }
+
+  function stopSliderAnimation(state) {
+    if (state.frame) cancelAnimationFrame(state.frame);
+    state.frame = 0;
+  }
+
+  function animateSlider(input, state, from, target) {
+    stopSliderAnimation(state);
+    if (reducedMotion.matches) {
+      emitSliderValue(input, target);
+      state.current = target;
+      return;
+    }
+    let started = 0;
+    const tick = (now) => {
+      if (!started) started = now;
+      const progress = Math.min(1, (now - started) / sliderDuration);
+      const eased = 1 - (1 - progress) ** 3;
+      const value = sliderValue(input, from + (target - from) * eased);
+      emitSliderValue(input, value);
+      state.current = value;
+      if (progress < 1) {
+        state.frame = requestAnimationFrame(tick);
+      } else {
+        state.frame = 0;
+        emitSliderValue(input, target);
+        state.current = target;
+      }
+    };
+    state.frame = requestAnimationFrame(tick);
+  }
+
+  window.addEventListener("pointermove", (event) => {
+    if (!activeSlider) return;
+    const state = sliderStates.get(activeSlider);
+    if (!state || state.pointerId !== event.pointerId || state.moved) return;
+    if (Math.hypot(event.clientX - state.startX, event.clientY - state.startY) <= sliderDragThreshold) return;
+    state.moved = true;
+    stopSliderAnimation(state);
+  }, {passive: true});
+
+  function releaseSlider(event) {
+    if (!activeSlider) return;
+    const state = sliderStates.get(activeSlider);
+    if (state && state.pointerId !== event.pointerId) return;
+    if (state) {
+      state.pointerId = null;
+      state.moved = false;
+    }
+    activeSlider = null;
+  }
+  window.addEventListener("pointerup", releaseSlider, {passive: true});
+  window.addEventListener("pointercancel", releaseSlider, {passive: true});
+
+  document.addEventListener("input", (event) => {
+    const input = event.target;
+    const state = sliderStates.get(input);
+    if (!state || !event.isTrusted) return;
+    if (state.pointerId === null || state.moved) {
+      stopSliderAnimation(state);
+      state.current = input.valueAsNumber;
+      return;
+    }
+    const target = input.valueAsNumber;
+    const from = state.current;
+    if (target === from) return;
+    event.stopImmediatePropagation();
+    input.value = String(from);
+    animateSlider(input, state, from, target);
+  }, true);
 })();
