@@ -6,10 +6,10 @@
   <meta name="description" content="LongRecon is a benchmark for evaluating camera trajectories and scene geometry over continuous, kilometer-scale aerial recordings.">
   <title>LongRecon Benchmark</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./assets/site.css?v=5e3c227b51">
+  <link rel="stylesheet" href="./assets/site.css?v=b487513ab9">
   <script defer src="./assets/viewer.js?v=8897ef0167"></script>
-  <script defer src="./assets/dmpe.js"></script>
-  <script defer src="./assets/dmpe-reduction.js"></script>
+  <script defer src="./assets/dmpe.js?v=5fc7f62e48"></script>
+  <script defer src="./assets/dmpe-reduction.js?v=d814d0ad49"></script>
   <script defer src="./assets/trajectory-complexity.js"></script>
   <script defer src="./assets/sequence-count.js?v=bec85300cb"></script>
   <script defer src="./assets/scroll-motion.js"></script>
@@ -495,7 +495,7 @@
           </dl>
         </article>
       </div>
-      <p class="footnote">DMPE was timed at 518 × 294 on all 39,409 frames of LongRecon Seq-01 (Park) with simulated predictions, using an Intel Core i5-12400, an NVIDIA RTX 3060 Ti, and a CUDA batch size of 16. End-to-end throughput was 117.98 fps, including data loading and scoring. The peak host working set and peak reserved GPU memory summed to 1.33 GB.</p>
+      <p class="footnote">DMPE was timed at 518 × 294 on all 39,409 frames of LongRecon Seq-01 (Park) with simulated predictions. The test system used an Intel Core i5-12400, an NVIDIA GeForce RTX 3060 Ti, a Samsung SSD 980, and DDR4 memory running at 3,600 MT/s. With a CUDA batch size of 16, end-to-end throughput was 117.98 fps, including data loading and scoring. The peak host working set and peak reserved GPU memory summed to 1.33 GB.</p>
 
       <section class="evaluation-examples" aria-labelledby="evaluation-examples-heading">
         <div class="section-head subsection">
@@ -1127,7 +1127,7 @@
         <p>After a single trajectory-based similarity alignment, DMPE compares the 3D points assigned to the same frame and pixel by the reference and the prediction.</p>
       </div>
 
-      <div class="dmpe-demo">
+      <div class="dmpe-demo dmpe-interactive">
         <div class="dmpe-main">
           <div class="dmpe-demo-heading">
             <div>
@@ -1139,71 +1139,89 @@
 
           <fieldset class="dmpe-pixel-select">
             <legend>Choose a pixel to edit</legend>
-            <label><input type="radio" name="dmpe-pixel" value="0" checked aria-label="Pixel A, 20 metres, Fail"><span class="dmpe-pixel-id" aria-hidden="true">Pixel A</span><span class="dmpe-pixel-verdict" data-pixel-result="0" data-result="fail">Fail</span></label>
-            <label><input type="radio" name="dmpe-pixel" value="1" aria-label="Pixel B, 40 metres, Pass"><span class="dmpe-pixel-id" aria-hidden="true">Pixel B</span><span class="dmpe-pixel-verdict" data-pixel-result="1" data-result="pass">Pass</span></label>
-            <label><input type="radio" name="dmpe-pixel" value="2" aria-label="Pixel C, 60 metres, Pass"><span class="dmpe-pixel-id" aria-hidden="true">Pixel C</span><span class="dmpe-pixel-verdict" data-pixel-result="2" data-result="pass">Pass</span></label>
+            <label><input type="radio" name="dmpe-pixel" value="0" checked aria-label="Pixel A, 40 metres, Pass"><span class="dmpe-pixel-id" aria-hidden="true">Pixel A</span><span class="dmpe-pixel-verdict" data-pixel-result="0" data-result="pass">Pass</span></label>
+            <label><input type="radio" name="dmpe-pixel" value="1" aria-label="Pixel B, 60 metres, Pass"><span class="dmpe-pixel-id" aria-hidden="true">Pixel B</span><span class="dmpe-pixel-verdict" data-pixel-result="1" data-result="pass">Pass</span></label>
+            <label><input type="radio" name="dmpe-pixel" value="2" aria-label="Pixel C, 80 metres, Pass"><span class="dmpe-pixel-id" aria-hidden="true">Pixel C</span><span class="dmpe-pixel-verdict" data-pixel-result="2" data-result="pass">Pass</span></label>
           </fieldset>
 
-          <svg class="dmpe-figure" id="dmpe-figure" viewBox="0 0 530 270" role="img" aria-labelledby="dmpe-diagram-title dmpe-diagram-desc">
+          <svg class="dmpe-figure" id="dmpe-figure" viewBox="34 0 496 270" role="img" aria-labelledby="dmpe-diagram-title dmpe-diagram-desc">
             <title id="dmpe-diagram-title">DMPE geometry in the reference camera frame</title>
             <desc id="dmpe-diagram-desc">The green and dashed red lines show the two ranges from the GT camera. The solid red line shows the 3D error.</desc>
             <rect class="dmpe-plot-bg" width="530" height="270" rx="8"/>
-            <path class="dmpe-grid-line" fill="none" d="M54 44H510M54 84H510M54 124H510M54 164H510M54 204H510"/>
-            <path id="dmpe-grid-vertical" class="dmpe-grid-line" fill="none" d="M168 12V218M282 12V218M396 12V218M510 12V218"/>
+            <path class="dmpe-grid-line" fill="none" d="M54 35H510M54 75H510M54 115H510M54 155H510M54 195H510"/>
+            <path class="dmpe-grid-line" fill="none" d="M111 12V218M168 12V218M225 12V218M282 12V218M339 12V218M396 12V218M453 12V218M510 12V218"/>
             <path class="dmpe-axis" d="M54 12V218H510"/>
-            <path id="dmpe-tick-marks" class="dmpe-axis" d="M54 218v5M168 218v5M282 218v5M396 218v5M510 218v5"/>
-            <g id="dmpe-tick-labels" class="dmpe-axis-label" text-anchor="middle">
-              <text x="54" y="238">0</text><text x="168" y="238">20</text><text x="282" y="238">40</text>
-              <text x="396" y="238">60</text><text x="510" y="238">80</text>
+            <path class="dmpe-axis" d="M54 218v5M111 218v5M168 218v5M225 218v5M282 218v5M339 218v5M396 218v5M453 218v5M510 218v5"/>
+            <g class="dmpe-axis-label" text-anchor="middle">
+              <text x="54" y="238">−20</text><text x="111" y="238">0</text><text x="168" y="238">20</text><text x="225" y="238">40</text>
+              <text x="282" y="238">60</text><text x="339" y="238">80</text><text x="396" y="238">100</text><text x="453" y="238">120</text><text x="510" y="238">140</text>
             </g>
-            <text class="dmpe-axis-label" x="282" y="261" text-anchor="middle">Distance along the reference ray (m)</text>
-            <text class="dmpe-axis-label" x="43" y="121" text-anchor="end"><tspan x="43">GT</tspan><tspan x="43" dy="13">camera</tspan></text>
+            <text class="dmpe-axis-label" x="282" y="261" text-anchor="middle">Position along the reference ray (m)</text>
+            <text class="dmpe-axis-label dmpe-camera-label" x="60" y="103">GT camera</text>
 
-            <circle id="dmpe-tolerance" class="dmpe-tolerance" cx="168" cy="124" r="28.5"/>
-            <line id="dmpe-gt-range" class="dmpe-ray-reference" x1="54" y1="124" x2="168" y2="124"/>
-            <line id="dmpe-pred-range" class="dmpe-ray-prediction" x1="54" y1="124" x2="196.5" y2="112.6"/>
-            <line id="dmpe-residual" class="dmpe-residual" x1="168" y1="124" x2="196.5" y2="112.6"/>
-            <circle class="dmpe-camera-point" cx="54" cy="124" r="4"/>
-            <circle id="dmpe-gt-point" class="dmpe-reference-point" cx="168" cy="124" r="5"/>
-            <rect id="dmpe-pred-point" class="dmpe-prediction-point" x="191.5" y="107.6" width="10" height="10" rx="1"/>
+            <circle id="dmpe-tolerance" class="dmpe-tolerance" cx="225" cy="115" r="28.5"/>
+            <g class="dmpe-camera-overlay" aria-hidden="true">
+              <line id="dmpe-camera-offset" class="dmpe-camera-guide" x1="111" y1="115"/>
+              <line id="dmpe-camera-ray" class="dmpe-camera-guide"/>
+            </g>
+            <line id="dmpe-gt-range" class="dmpe-ray-reference" x1="111" y1="115" x2="225" y2="115"/>
+            <line id="dmpe-pred-range" class="dmpe-ray-prediction" x1="111" y1="115" x2="239.25" y2="109.3"/>
+            <line id="dmpe-residual" class="dmpe-residual" x1="225" y1="115" x2="239.25" y2="109.3"/>
+            <circle class="dmpe-camera-point" cx="111" cy="115" r="4"/>
+            <g class="dmpe-camera-overlay" aria-hidden="true">
+              <line id="dmpe-pred-camera-leader" class="dmpe-camera-leader"/>
+              <circle id="dmpe-pred-camera" class="dmpe-predicted-camera" r="4"/>
+              <text id="dmpe-pred-camera-label" class="dmpe-axis-label dmpe-camera-label" text-anchor="middle">Pred. camera</text>
+            </g>
+            <circle id="dmpe-gt-point" class="dmpe-reference-point" cx="225" cy="115" r="5"/>
+            <rect id="dmpe-pred-point" class="dmpe-prediction-point" x="234.25" y="104.3" width="10" height="10" rx="1"/>
             <g aria-hidden="true" text-anchor="middle">
-              <line id="dmpe-gt-leader" class="dmpe-label-leader dmpe-green-leader" x1="111" y1="124" x2="116" y2="137"/>
-              <line id="dmpe-pred-leader" class="dmpe-label-leader" x1="132.38" y1="117.73" x2="132.38" y2="107.73"/>
-              <line id="dmpe-error-leader" class="dmpe-label-leader" x1="182.25" y1="118.3" x2="182.25" y2="97.3"/>
-              <text id="dmpe-gt-label" class="dmpe-line-label dmpe-reference-label" x="116" y="146">r<tspan baseline-shift="sub">ref</tspan></text>
-              <text id="dmpe-pred-label" class="dmpe-line-label dmpe-red-label" x="132.38" y="103.73">r<tspan baseline-shift="sub">pred</tspan></text>
-              <text id="dmpe-error-label" class="dmpe-line-label dmpe-red-label" x="182.25" y="93.3">e<tspan baseline-shift="sub">i</tspan></text>
+              <line id="dmpe-gt-leader" class="dmpe-label-leader dmpe-green-leader" x1="225" y1="115" x2="225" y2="128"/>
+              <line id="dmpe-pred-leader" class="dmpe-label-leader" x1="239.25" y1="109.3" x2="217.25" y2="97.3"/>
+              <line id="dmpe-error-leader" class="dmpe-label-leader" x1="232.13" y1="112.15" x2="271.25" y2="91.15"/>
+              <text id="dmpe-gt-label" class="dmpe-line-label dmpe-point-label dmpe-reference-label" x="225" y="137">GT Pointcloud</text>
+              <text id="dmpe-pred-label" class="dmpe-line-label dmpe-point-label dmpe-red-label" x="217.25" y="93.3">Pred. Pointcloud</text>
+              <text id="dmpe-error-label" class="dmpe-line-label dmpe-red-label" x="271.25" y="87.15">e<tspan baseline-shift="sub">i</tspan></text>
             </g>
           </svg>
 
           <ul class="dmpe-legend" aria-label="DMPE diagram legend">
-            <li class="reference-key"><strong>Reference range</strong> · GT camera to reference point</li>
-            <li class="prediction-key"><strong>Predicted range</strong> · GT camera to aligned prediction</li>
-            <li class="residual-key"><strong>3D error</strong> · reference point to aligned prediction</li>
+            <li class="reference-key"><strong>Reference range</strong><span class="dmpe-key-detail"> · GT camera to reference point</span></li>
+            <li class="prediction-key"><strong>Predicted range</strong><span class="dmpe-key-detail"> · GT camera to aligned prediction</span></li>
+            <li class="residual-key"><strong>3D error</strong><span class="dmpe-key-detail"> · reference point to aligned prediction</span></li>
             <li class="tolerance-key"><strong>Current δ₁ limit</strong></li>
+            <li class="camera-key"><strong>Predicted camera</strong><span class="dmpe-key-detail"> · shown when translated</span></li>
           </ul>
           <div class="dmpe-controls">
-            <label for="dmpe-range">Reference distance <output id="dmpe-range-value" for="dmpe-range">20 m</output></label>
-            <input id="dmpe-range" type="range" min="1" max="75" step="1" value="20">
+            <label for="dmpe-range">Reference distance <output id="dmpe-range-value" for="dmpe-range">40 m</output></label>
+            <input id="dmpe-range" type="range" min="1" max="100" step="1" value="40">
             <label for="dmpe-depth">Shift along the ray <output id="dmpe-depth-value" for="dmpe-depth">+5.00 m</output></label>
-            <input id="dmpe-depth" type="range" min="-19.75" max="24" step="0.05" value="5">
-            <label for="dmpe-drift">Shift sideways <output id="dmpe-drift-value" for="dmpe-drift">2.00 m</output></label>
-            <input id="dmpe-drift" type="range" min="0" max="18" step="0.05" value="2">
+            <input id="dmpe-depth" type="range" min="-24" max="24" step="0.05" value="5">
+            <label for="dmpe-drift">Shift sideways <output id="dmpe-drift-value" for="dmpe-drift">+2.00 m</output></label>
+            <input id="dmpe-drift" type="range" min="-18" max="18" step="0.05" value="2">
+            <fieldset class="dmpe-camera-controls">
+              <legend>Predicted camera translation</legend>
+              <p>Moves all three predicted points. The GT camera stays fixed.</p>
+              <label for="dmpe-camera-along">Along the ray <output id="dmpe-camera-along-value" for="dmpe-camera-along">0.00 m</output></label>
+              <input id="dmpe-camera-along" type="range" min="-10" max="10" step="0.05" value="0">
+              <label for="dmpe-camera-side">Sideways <output id="dmpe-camera-side-value" for="dmpe-camera-side">0.00 m</output></label>
+              <input id="dmpe-camera-side" type="range" min="-10" max="10" step="0.05" value="0">
+            </fieldset>
           </div>
-          <p class="dmpe-selected" id="dmpe-selected" data-result="fail">Pixel A · 3D error 5.39 m · δ₁ limit 5.00 m · Fail</p>
+          <p class="dmpe-selected" id="dmpe-selected" data-result="pass">Pixel A · 3D error 5.39 m · δ₁ limit 10.00 m · Pass</p>
         </div>
 
         <div class="dmpe-score-panel">
           <div class="dmpe-scores" aria-live="polite">
             <div><span>DMPE RMSE</span><strong id="dmpe-rmse">6.38 m</strong><small>Root mean squared 3D error</small></div>
-            <div><span>DMPE δ₁</span><strong id="dmpe-delta">66.7%</strong><small id="dmpe-count">2 of 3 matched pixels pass</small></div>
+            <div><span>DMPE δ₁</span><strong id="dmpe-delta">100.0%</strong><small id="dmpe-count">3 of 3 matched pixels pass</small></div>
           </div>
           <table class="dmpe-pairs">
             <thead><tr><th scope="col">Pixel</th><th scope="col">Error</th><th scope="col">Error²</th><th scope="col">δ₁ limit</th><th scope="col">δ₁</th></tr></thead>
             <tbody>
-              <tr data-pair="0" class="is-selected"><th scope="row">Pixel A</th><td>5.39 m</td><td>29.00 m²</td><td>5.00 m</td><td data-result="fail">Fail</td></tr>
-              <tr data-pair="1"><th scope="row">Pixel B</th><td>6.32 m</td><td>40.00 m²</td><td>10.00 m</td><td data-result="pass">Pass</td></tr>
-              <tr data-pair="2"><th scope="row">Pixel C</th><td>7.28 m</td><td>53.00 m²</td><td>15.00 m</td><td data-result="pass">Pass</td></tr>
+              <tr data-pair="0" class="is-selected"><th scope="row">Pixel A</th><td>5.39 m</td><td>29.00 m²</td><td>10.00 m</td><td data-result="pass">Pass</td></tr>
+              <tr data-pair="1"><th scope="row">Pixel B</th><td>6.32 m</td><td>40.00 m²</td><td>15.00 m</td><td data-result="pass">Pass</td></tr>
+              <tr data-pair="2"><th scope="row">Pixel C</th><td>7.28 m</td><td>53.00 m²</td><td>20.00 m</td><td data-result="pass">Pass</td></tr>
             </tbody>
           </table>
           <div class="dmpe-formulas">
@@ -1228,6 +1246,23 @@
               </math>
               <p>Both ranges are measured from the GT camera. The indicator is 1 when the error is strictly below the limit and 0 otherwise.</p>
             </div>
+            <section class="dmpe-equation dmpe-principles" aria-labelledby="dmpe-principles-heading">
+              <h4 id="dmpe-principles-heading">How DMPE forms a point pair</h4>
+              <dl>
+                <div>
+                  <dt>Same frame and pixel</dt>
+                  <dd>Each depth is back-projected using its camera intrinsics and pose. The two resulting 3D points retain their shared frame and pixel index.</dd>
+                </div>
+                <div>
+                  <dt>One alignment per sequence</dt>
+                  <dd>A Sim(3) transform fitted to matched camera centers brings predictions into the reference world frame. The sliders model errors that remain after this alignment.</dd>
+                </div>
+                <div>
+                  <dt>Pose and depth both matter</dt>
+                  <dd>Moving the predicted camera translates all three predicted points. A depth shift in the opposite direction can partly cancel a camera translation along the ray.</dd>
+                </div>
+              </dl>
+            </section>
             <p class="dmpe-equation-note"><i>N</i> counts valid matched pixels across frames. Missing predictions affect coverage. This illustration uses three valid pairs in a planar slice of the 3D camera frame.</p>
           </div>
         </div>
@@ -1260,12 +1295,12 @@
           </ul>
           <div class="dmpe-controls reduction-controls">
             <div>
-              <label for="reduction-ref">Reference distance <output id="reduction-ref-value" for="reduction-ref">10 m</output></label>
-              <input id="reduction-ref" type="range" min="1" max="75" step="0.1" value="10">
+              <label for="reduction-ref">Reference distance <output id="reduction-ref-value" for="reduction-ref">53 m</output></label>
+              <input id="reduction-ref" type="range" min="1" max="75" step="0.1" value="53">
             </div>
             <div>
-              <label for="reduction-pred">Prediction distance <output id="reduction-pred-value" for="reduction-pred">12 m</output></label>
-              <input id="reduction-pred" type="range" min="1" max="75" step="0.1" value="12">
+              <label for="reduction-pred">Prediction distance <output id="reduction-pred-value" for="reduction-pred">45 m</output></label>
+              <input id="reduction-pred" type="range" min="1" max="75" step="0.1" value="45">
             </div>
             <div>
               <label for="reduction-angle">Angle between rays <output id="reduction-angle-value" for="reduction-angle">12°</output></label>
@@ -1275,11 +1310,11 @@
         </div>
         <div class="dmpe-score-panel">
           <div class="dmpe-scores reduction-scores" aria-live="polite">
-            <div><span>DMPE δ₁ test</span><strong id="reduction-dmpe-score" data-result="fail">1.304</strong><small id="reduction-dmpe-pass" data-result="fail">Fail</small></div>
-            <div><span>Depth δ₁ test</span><strong id="reduction-depth-score" data-result="pass">1.174</strong><small id="reduction-depth-pass" data-result="pass">Pass</small></div>
+            <div><span>DMPE δ₁ test</span><strong id="reduction-dmpe-score" data-result="fail">1.288</strong><small id="reduction-dmpe-pass" data-result="fail">Fail · 1.25 or above</small></div>
+            <div><span>Depth δ₁ test</span><strong id="reduction-depth-score" data-result="pass">1.204</strong><small id="reduction-depth-pass" data-result="pass">Pass · below 1.25</small></div>
           </div>
           <p id="reduction-state" class="reduction-state">The rays differ. The 3D error includes a sideways component.</p>
-          <p class="reduction-depths" id="reduction-depths">Reference depth: 8.66 m · prediction depth: 10.17 m</p>
+          <p class="reduction-depths" id="reduction-depths">Reference depth: 45.90 m · prediction depth: 38.12 m</p>
           <div class="dmpe-formulas">
             <div class="dmpe-equation">
               <p><strong>On the same ray</strong>, the 3D error is the absolute difference in the two ranges.</p>

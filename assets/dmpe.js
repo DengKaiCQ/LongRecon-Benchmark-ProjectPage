@@ -5,16 +5,23 @@
   const controls = [...document.querySelectorAll('input[name="dmpe-pixel"]')];
   const rows = [...document.querySelectorAll(".dmpe-pairs tbody tr")];
   const pixelResults = [...document.querySelectorAll("[data-pixel-result]")];
+  const figure = byId("dmpe-figure");
   const range = byId("dmpe-range");
   const shift = byId("dmpe-depth");
   const drift = byId("dmpe-drift");
-  const plot = {x: 54, y: 124, width: 456, top: 12, bottom: 218};
+  const cameraAlong = byId("dmpe-camera-along");
+  const cameraSide = byId("dmpe-camera-side");
+  const cameraOffset = {along: 0, side: 0};
+  // The diagram covers −20 to 140 m along the reference ray.
+  const scale = 456 / 160;
+  const cameraX = 54 + 20 * scale;
+  const cameraY = 115;
   const initialShifts = [
     {along: 5, side: 2},
     {along: 6, side: 2},
     {along: 7, side: 2},
   ];
-  const initialRanges = [20, 40, 60];
+  const initialRanges = [40, 60, 80];
   const points = [
     {name: "Pixel A"},
     {name: "Pixel B"},
@@ -25,15 +32,22 @@
   let playback = null;
   let playbackFrame = 0;
   let idleTimer = 0;
+  const renderedPositions = new Map();
+  let diagramTargets = new Map();
+  let diagramFrame = 0;
   const demo = document.querySelector(".dmpe-demo:not(.dmpe-reduction)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function score(point) {
     // Both points are expressed in the GT camera frame, after alignment.
-    const predictedRangeSquared = (point.range + point.along) ** 2 + point.side ** 2;
-    const errorSquared = point.along ** 2 + point.side ** 2;
+    const along = cameraOffset.along + point.along;
+    const side = cameraOffset.side + point.side;
+    const predictedRangeSquared = (point.range + along) ** 2 + side ** 2;
+    const errorSquared = along ** 2 + side ** 2;
     const limitSquared = Math.min(point.range ** 2, predictedRangeSquared) * 0.25 ** 2;
     return {
+      along,
+      side,
       errorSquared,
       error: Math.sqrt(errorSquared),
       limit: Math.sqrt(limitSquared),
@@ -45,76 +59,132 @@
     for (const [key, value] of Object.entries(coords)) element.setAttribute(key, String(value));
   }
 
-  let axisDomain = 0;
-  let axisCount = 0;
-  function scalePlot() {
-    const span = 100;
-    const targetStep = span / 5;
-    const decade = 10 ** Math.floor(Math.log10(targetStep));
-    const step = decade * [1, 2, 2.5, 5, 10].find((unit) => unit * decade >= targetStep);
-    const count = Math.ceil(span / step);
-    const end = count * step;
-    if (end !== axisDomain || count !== axisCount) {
-      const labels = [];
-      const grid = [];
-      const ticks = [];
-      for (let i = 0; i <= count; i++) {
-        const x = plot.x + i * plot.width / count;
-        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        setPosition(label, {x, y: 238});
-        label.textContent = String(i * step);
-        labels.push(label);
-        if (i) grid.push(`M${x} ${plot.top}V${plot.bottom}`);
-        ticks.push(`M${x} ${plot.bottom}v5`);
+  function paintDiagram(blend) {
+    let moving = false;
+    for (const [id, target] of diagramTargets) {
+      const previous = renderedPositions.get(id) ?? target;
+      const position = {};
+      for (const [coordinate, value] of Object.entries(target)) {
+        const delta = value - previous[coordinate];
+        const next = blend < 1 && Math.abs(delta) > .12 ? previous[coordinate] + delta * blend : value;
+        position[coordinate] = next;
+        if (next !== value) moving = true;
       }
-      byId("dmpe-tick-labels").replaceChildren(...labels);
-      setPosition(byId("dmpe-grid-vertical"), {d: grid.join("")});
-      setPosition(byId("dmpe-tick-marks"), {d: ticks.join("")});
-      axisDomain = end;
-      axisCount = count;
+      setPosition(byId(id), position);
+      renderedPositions.set(id, position);
     }
-    return plot.width / end;
+    return moving;
+  }
+
+  function updateDiagram(targets) {
+    diagramTargets = new Map(targets);
+    for (const id of renderedPositions.keys()) {
+      if (!diagramTargets.has(id)) renderedPositions.delete(id);
+    }
+    for (const [id, target] of diagramTargets) {
+      if (renderedPositions.has(id)) continue;
+      setPosition(byId(id), target);
+      renderedPositions.set(id, target);
+    }
+    const largeMove = targets.some(([id, target]) => {
+      const previous = renderedPositions.get(id);
+      return previous && Object.entries(target).some(([key, value]) => Math.abs(value - previous[key]) >= 10);
+    });
+    if (reducedMotion.matches || (!diagramFrame && !largeMove)) {
+      if (diagramFrame) cancelAnimationFrame(diagramFrame);
+      diagramFrame = 0;
+      paintDiagram(1);
+      return;
+    }
+    if (diagramFrame) return;
+
+    let previousTime = performance.now();
+    const step = (now) => {
+      const elapsed = Math.max(0, Math.min(48, now - previousTime));
+      const blend = reducedMotion.matches ? 1 : 1 - Math.exp(-elapsed / 48);
+      previousTime = now;
+      diagramFrame = paintDiagram(blend) ? requestAnimationFrame(step) : 0;
+    };
+    diagramFrame = requestAnimationFrame(step);
+  }
+
+  function placeCameraLabel(x, y, occupied) {
+    const offsets = [[-25, 29], [-25, -22], [44, 29], [44, -22], [-47, 9], [0, 49], [0, -44]];
+    const halfWidth = 34;
+    for (const [dx, dy] of offsets) {
+      const labelX = Math.max(70, Math.min(488, x + dx));
+      const labelY = Math.max(28, Math.min(206, y + dy));
+      const isClear = occupied.every(([otherX, otherY, otherHalfWidth]) =>
+        Math.abs(labelX - otherX) > halfWidth + otherHalfWidth || Math.abs(labelY - otherY) > 17);
+      if (isClear) return {x: labelX, y: labelY};
+    }
+    return {x: 70, y: 204};
   }
 
   function display() {
     const point = points[selected];
     const scores = points.map(score);
     const pair = scores[selected];
-    const scale = scalePlot();
-    const gtX = plot.x + point.range * scale;
-    const predX = gtX + point.along * scale;
-    const predY = plot.y - point.side * scale;
-    setPosition(byId("dmpe-gt-point"), {cx: gtX});
-    setPosition(byId("dmpe-gt-range"), {x2: gtX});
-    setPosition(byId("dmpe-pred-point"), {x: predX - 5, y: predY - 5});
-    setPosition(byId("dmpe-pred-range"), {x2: predX, y2: predY});
-    setPosition(byId("dmpe-residual"), {x1: gtX, x2: predX, y2: predY});
-    setPosition(byId("dmpe-tolerance"), {cx: gtX, r: pair.limit * scale});
-    const gtMid = [(plot.x + gtX) / 2, plot.y];
-    const predMid = [plot.x + (predX - plot.x) * .55, plot.y + (predY - plot.y) * .55];
-    const errorMid = [(gtX + predX) / 2, (plot.y + predY) / 2];
-    const gtLabel = [Math.max(116, gtMid[0]), 146];
-    const predLabel = [Math.max(116, predMid[0]), predMid[1] - 14];
-    const errorLabel = [Math.min(502, Math.max(predLabel[0] + 46, errorMid[0])), errorMid[1] - 25];
-    for (const [id, midpoint, label] of [
-      ["gt", gtMid, gtLabel], ["pred", predMid, predLabel], ["error", errorMid, errorLabel],
+    const gtX = cameraX + point.range * scale;
+    const predX = gtX + pair.along * scale;
+    const predY = cameraY - pair.side * scale;
+    const positions = [
+      ["dmpe-gt-point", {cx: gtX}],
+      ["dmpe-gt-range", {x2: gtX}],
+      ["dmpe-pred-point", {x: predX - 5, y: predY - 5}],
+      ["dmpe-pred-range", {x2: predX, y2: predY}],
+      ["dmpe-residual", {x1: gtX, x2: predX, y2: predY}],
+      ["dmpe-tolerance", {cx: gtX, r: pair.limit * scale}],
+    ];
+    const errorMid = [(gtX + predX) / 2, (cameraY + predY) / 2];
+    const belowRay = pair.side < 0;
+    const gtLabel = [gtX, cameraY + (belowRay ? -22 : 22)];
+    const predLabel = [Math.max(104, Math.min(456, predX - 22)), predY + (belowRay ? 20 : -16)];
+    const errorLabel = [Math.min(510, Math.max(predLabel[0] + 54, errorMid[0])), errorMid[1] + (belowRay ? 25 : -25)];
+    const refLeader = belowRay ? 4 : -9;
+    const predLeader = belowRay ? -9 : 4;
+    for (const [id, midpoint, label, leader] of [
+      ["gt", [gtX, cameraY], gtLabel, refLeader], ["pred", [predX, predY], predLabel, predLeader], ["error", errorMid, errorLabel, predLeader],
     ]) {
-      setPosition(byId(`dmpe-${id}-label`), {x: label[0], y: label[1]});
-      setPosition(byId(`dmpe-${id}-leader`), {
-        x1: midpoint[0], y1: midpoint[1], x2: label[0], y2: label[1] + (id === "gt" ? -9 : 4),
-      });
+      positions.push([`dmpe-${id}-label`, {x: label[0], y: label[1]}]);
+      positions.push([`dmpe-${id}-leader`, {
+        x1: midpoint[0], y1: midpoint[1], x2: label[0], y2: label[1] + leader,
+      }]);
     }
 
+    const predCamX = cameraX + cameraOffset.along * scale;
+    const predCamY = cameraY - cameraOffset.side * scale;
+    const cameraMoved = cameraOffset.along !== 0 || cameraOffset.side !== 0;
+    if (cameraMoved) {
+      const cameraLabel = placeCameraLabel(predCamX, predCamY, [
+        [80, 103, 27], [cameraX, cameraY + 4, 8], [...gtLabel, 36], [...predLabel, 40], [...errorLabel, 13],
+        [gtX, cameraY + 5, 9], [predX, predY + 5, 9],
+      ]);
+      const leaderEnd = cameraLabel.y + (cameraLabel.y < predCamY ? 4 : -11);
+      positions.push(
+        ["dmpe-camera-offset", {x2: predCamX, y2: predCamY}],
+        ["dmpe-camera-ray", {x1: predCamX, y1: predCamY, x2: predX, y2: predY}],
+        ["dmpe-pred-camera-leader", {x1: predCamX, y1: predCamY, x2: cameraLabel.x, y2: leaderEnd}],
+        ["dmpe-pred-camera", {cx: predCamX, cy: predCamY}],
+        ["dmpe-pred-camera-label", cameraLabel],
+      );
+    }
+    updateDiagram(positions);
+    figure.classList.toggle("has-pred-camera", cameraMoved);
+
     const m = (value) => `${value.toFixed(2)} m`;
-    const sign = point.along > 0 ? "+" : "";
+    const signedMetres = (value) => `${value > 0 ? "+" : ""}${m(value)}`;
     byId("dmpe-range-value").value = `${point.range} m`;
-    byId("dmpe-depth-value").value = `${sign}${m(point.along)}`;
-    byId("dmpe-drift-value").value = m(point.side);
+    byId("dmpe-depth-value").value = signedMetres(point.along);
+    byId("dmpe-drift-value").value = signedMetres(point.side);
+    byId("dmpe-camera-along-value").value = signedMetres(cameraOffset.along);
+    byId("dmpe-camera-side-value").value = signedMetres(cameraOffset.side);
     const result = pair.passed ? "Pass" : "Fail";
     byId("dmpe-selected").textContent = `${point.name} · 3D error ${m(pair.error)} · δ₁ limit ${m(pair.limit)} · ${result}`;
     byId("dmpe-selected").dataset.result = pair.passed ? "pass" : "fail";
     byId("dmpe-diagram-desc").textContent =
-      `${point.name}, reference at ${point.range} metres. The green line is the reference range and the dashed red line is the aligned prediction range. ` +
+      `${point.name}, reference at ${point.range} metres. The green circle marks the reference point and the red square marks the aligned prediction. ` +
+      (cameraMoved ? `The predicted camera is translated ${signedMetres(cameraOffset.along)} along the ray and ${signedMetres(cameraOffset.side)} sideways. ` : "") +
       `The solid red line is the 3D error: ${m(pair.error)}. The current δ₁ limit is ${m(pair.limit)}. ${result}.`;
 
     const sum = scores.reduce((total, item) => total + item.errorSquared, 0);
@@ -131,11 +201,12 @@
       pixelResults[index].dataset.result = item.passed ? "pass" : "fail";
       controls[index].setAttribute("aria-label", `${pixel.name}, ${pixel.range} metres, ${verdict}`);
       row.classList.toggle("is-selected", index === selected);
-      row.cells[1].textContent = m(item.error);
-      row.cells[2].textContent = `${item.errorSquared.toFixed(2)} m²`;
-      row.cells[3].textContent = m(item.limit);
-      row.cells[4].textContent = item.passed ? "Pass" : "Fail";
-      row.cells[4].dataset.result = item.passed ? "pass" : "fail";
+      const [, error, squaredError, limit, decision] = row.cells;
+      error.textContent = m(item.error);
+      squaredError.textContent = `${item.errorSquared.toFixed(2)} m²`;
+      limit.textContent = m(item.limit);
+      decision.textContent = verdict;
+      decision.dataset.result = item.passed ? "pass" : "fail";
     });
   }
 
@@ -216,6 +287,10 @@
   function reset() {
     points.forEach((point, i) => Object.assign(point, initialShifts[i], {range: initialRanges[i]}));
     selected = 0;
+    cameraOffset.along = 0;
+    cameraOffset.side = 0;
+    cameraAlong.value = "0";
+    cameraSide.value = "0";
     controls[0].checked = true;
     updateControls();
   }
@@ -238,6 +313,14 @@
     display();
     scheduleIdlePlayback();
   });
+  for (const [control, direction] of [[cameraAlong, "along"], [cameraSide, "side"]]) {
+    control.addEventListener("input", () => {
+      stopPlayback(true);
+      cameraOffset[direction] = control.valueAsNumber;
+      display();
+      scheduleIdlePlayback();
+    });
+  }
   controls.forEach((input) => {
     input.addEventListener("change", () => {
       stopPlayback(true);

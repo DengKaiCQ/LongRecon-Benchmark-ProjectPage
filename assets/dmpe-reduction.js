@@ -7,40 +7,41 @@
   const rayAngle = $("reduction-angle");
   let viewAngle = 60;
   const geometry = $("reduction-geometry");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ns = "http://www.w3.org/2000/svg";
   const radians = (degrees) => degrees * Math.PI / 180;
   const camera = [0, 0, 0];
   const theta = radians(30);
   const referenceRay = [Math.sin(theta), 0, Math.cos(theta)];
   const rangeFormat = new Intl.NumberFormat("en-US", {maximumFractionDigits: 1});
+  const maxRange = Math.max(Number(reference.max), Number(prediction.max));
+  const extent = 1.1 * maxRange;
+  const left = -.30 * extent;
+  const right = .66 * extent;
+  const cameraTip = .11 * extent;
+  const half = .045 * extent;
+  const maxY = maxRange * Math.sin(radians(Number(rayAngle.max)));
+  const center = [(left + right) / 2, (maxY - half) / 2, extent / 2];
+  const cp = Math.cos(radians(20)), sp = Math.sin(radians(20));
+  // Fit the fixed world bounds at every angle of the automatic rotation.
+  const horizontalSpan = Math.hypot(right - left, extent);
+  const verticalSpan = sp * horizontalSpan + cp * (maxY + half);
+  const scale = Math.min(504 / horizontalSpan, 234 / verticalSpan);
+  let displayedPoints;
+  let pointFrame = 0;
 
-  function element(tag, attrs, text) {
+  function element(tag, attrs) {
     const node = document.createElementNS(ns, tag);
     for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
-    if (text) node.textContent = text;
     return node;
   }
 
-  function drawScene(refPoint, predPoint, extent, angle) {
+  function drawScene(refPoint, predPoint, angle) {
     const yaw = radians(angle);
-    const pitch = radians(20);
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
-    const cp = Math.cos(pitch), sp = Math.sin(pitch);
-    function planeCoordinates([x, y, z]) {
-      return [cy * x + sy * z, -sp * sy * x - cp * y + sp * cy * z];
-    }
-    const left = -.30 * extent;
-    const right = .66 * extent;
-    const end = 1.18 * extent;
-    const bounds = [
-      [left, 0, 0], [right, 0, 0], [left, 0, end], [right, 0, end],
-      [0, .54 * extent, 0], refPoint, predPoint,
-    ].map(planeCoordinates);
-    const lo = [Math.min(...bounds.map(([x]) => x)), Math.min(...bounds.map(([, y]) => y))];
-    const hi = [Math.max(...bounds.map(([x]) => x)), Math.max(...bounds.map(([, y]) => y))];
-    const scale = Math.min(464 / (hi[0] - lo[0]), 196 / (hi[1] - lo[1]));
-    function project(point) {
-      return planeCoordinates(point).map((value, i) => (i ? 142 : 275) + scale * (value - (lo[i] + hi[i]) / 2));
+    function project([x, y, z]) {
+      const dx = x - center[0], dy = y - center[1], dz = z - center[2];
+      return [275 + scale * (cy * dx + sy * dz), 142 + scale * (-sp * sy * dx - cp * dy + sp * cy * dz)];
     }
 
     const elements = [];
@@ -49,18 +50,13 @@
       const [x2, y2] = project(finish);
       elements.push(element("line", {x1, y1, x2, y2, class: style}));
     }
-    function label([x, y], text, style, anchor = "middle") {
-      elements.push(element("text", {x, y, class: style, "text-anchor": anchor}, text));
-    }
 
     for (let i = 0; i <= 6; i++) {
       const x = left + (right - left) * i / 6;
-      const z = end * i / 6;
-      line([x, 0, 0], [x, 0, end], "reduction-grid");
+      const z = extent * i / 6;
+      line([x, 0, 0], [x, 0, extent], "reduction-grid");
       line([left, 0, z], [right, 0, z], "reduction-grid");
     }
-    const cameraTip = .11 * extent;
-    const half = .045 * extent;
     const nearPlane = [[-half, -half, cameraTip], [half, -half, cameraTip],
       [half, half, cameraTip], [-half, half, cameraTip]];
     nearPlane.forEach((corner, i) => {
@@ -68,7 +64,7 @@
       line(corner, nearPlane[(i + 1) % nearPlane.length], "reduction-axis");
     });
 
-    line(camera, [0, 0, end], "reduction-axis");
+    line(camera, [0, 0, extent], "reduction-axis");
     line(refPoint, [0, 0, refPoint[2]], "reduction-projection");
     line(predPoint, [0, 0, predPoint[2]], "reduction-projection");
     line(camera, refPoint, "dmpe-ray-reference");
@@ -78,21 +74,38 @@
     const [camX, camY] = project(camera);
     const [gtX, gtY] = project(refPoint);
     const [prX, prY] = project(predPoint);
-    const [axisX, axisY] = project([0, 0, end]);
     elements.push(
       element("circle", {cx: camX, cy: camY, r: 4, class: "dmpe-camera-point"}),
       element("circle", {cx: gtX, cy: gtY, r: 5, class: "dmpe-reference-point"}),
       element("rect", {x: prX - 5, y: prY - 5, width: 10, height: 10, rx: 1, class: "dmpe-prediction-point"}),
     );
-    label([camX - 8, camY + 21], "GT camera", "dmpe-axis-label");
-    label([axisX + 5, axisY + 20], "Optical axis", "dmpe-axis-label");
-    if (Math.hypot(gtX - prX, gtY - prY) < 15) {
-      label([prX, prY - 13], "Reference / prediction", "dmpe-line-label dmpe-reference-label");
-    } else {
-      label([gtX - 7, gtY + 21], "Reference", "dmpe-line-label dmpe-reference-label");
-      label([prX, prY - 13], "Prediction", "dmpe-line-label dmpe-red-label");
-    }
     geometry.replaceChildren(...elements);
+  }
+
+  function showPoints(refPoint, predPoint, animate) {
+    const target = [refPoint, predPoint];
+    const previous = displayedPoints;
+    if (pointFrame) cancelAnimationFrame(pointFrame);
+    pointFrame = 0;
+
+    if (!animate || !previous || reducedMotion.matches) {
+      displayedPoints = target;
+      drawScene(...displayedPoints, viewAngle);
+      return;
+    }
+
+    const started = performance.now();
+    const step = (now) => {
+      const progress = Math.min(1, (now - started) / 230);
+      const ease = 1 - (1 - progress) ** 3;
+      displayedPoints = target.map((point, index) => point.map((value, axis) => {
+        const from = previous[index][axis];
+        return from + (value - from) * ease;
+      }));
+      drawScene(...displayedPoints, viewAngle);
+      pointFrame = progress < 1 ? requestAnimationFrame(step) : 0;
+    };
+    pointFrame = requestAnimationFrame(step);
   }
 
   function showResult(prefix, ratio, passes) {
@@ -104,7 +117,7 @@
     status.dataset.result = passes ? "pass" : "fail";
   }
 
-  function update() {
+  function update(animate = false) {
     const r = reference.valueAsNumber;
     const predictedRange = prediction.valueAsNumber;
     const angleBetween = rayAngle.valueAsNumber;
@@ -137,17 +150,16 @@
       `Reference depth: ${refPoint[2].toFixed(2)} m · prediction depth: ${predPoint[2].toFixed(2)} m`;
     $("reduction-desc").textContent =
       `The rays differ by ${angleBetween} degrees. The DMPE ratio is ${dmpeRatio.toFixed(3)} and the depth ratio is ${depthRatio.toFixed(3)}.`;
-    drawScene(refPoint, predPoint, Math.max(r, predictedRange, 4), viewAngle);
+    showPoints(refPoint, predPoint, animate);
   }
 
-  [reference, prediction, rayAngle].forEach((control) => control.addEventListener("input", update));
+  [reference, prediction, rayAngle].forEach((control) => control.addEventListener("input", () => update()));
   $("reduction-align").addEventListener("click", () => {
     rayAngle.value = "0";
-    update();
+    update(true);
   });
 
   const demo = document.querySelector(".dmpe-reduction");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const minAngle = 45;
   const maxAngle = 90;
   const period = 30000;
@@ -162,7 +174,7 @@
       const phase = ((now - startTime) % period) / period;
       viewAngle = (minAngle + maxAngle) / 2
         - (maxAngle - minAngle) / 2 * Math.cos(2 * Math.PI * phase);
-      update();
+      if (!pointFrame) drawScene(...displayedPoints, viewAngle);
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);

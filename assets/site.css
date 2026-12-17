@@ -540,6 +540,7 @@ h1, h2, h3 { font-family: var(--display); }
 }
 
 .dmpe-demo { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.dmpe-interactive { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dmpe-main, .dmpe-score-panel { min-width: 0; padding: clamp(.8rem,2.6vw,2rem); }
 .dmpe-score-panel { border-left: 1px solid var(--line); background: rgba(247, 241, 228, .72); }
 .dmpe-demo-heading { display: flex; gap: .7rem; justify-content: space-between; align-items: flex-start; }
@@ -559,28 +560,41 @@ h1, h2, h3 { font-family: var(--display); }
 .dmpe-grid-line { stroke: #e9e0c8; }
 .dmpe-axis { stroke: #a69c7c; fill: none; }
 .dmpe-axis-label { fill: #635b48; font: 11px var(--sans); }
+.dmpe-camera-label { font-size: 10px; }
 .dmpe-tolerance { fill: #a8bc76; fill-opacity: .22; stroke: #6e8847; stroke-dasharray: 3 3; }
 .dmpe-ray-reference { stroke: #587344; stroke-width: 2; }
 .dmpe-ray-prediction { stroke: #a44c29; stroke-width: 1.65; stroke-dasharray: 4 4; }
 .dmpe-camera-point { fill: #514936; }
+.dmpe-camera-guide { stroke: #91642e; stroke-width: 1.2; stroke-dasharray: 2 3; }
+.dmpe-camera-leader { stroke: #91642e; stroke-width: .75; opacity: .72; }
+.dmpe-camera-overlay { opacity: 0; visibility: hidden; transition: opacity .24s ease, visibility 0s .24s; }
+.dmpe-figure.has-pred-camera .dmpe-camera-overlay { opacity: 1; visibility: visible; transition-delay: 0s; }
+.dmpe-predicted-camera { fill: #91642e; stroke: #fffcf4; stroke-width: 1.2; }
 .dmpe-reference-point { fill: #4c6a37; stroke: #fffcf4; stroke-width: 1.5; }
 .dmpe-prediction-point { fill: #a44c29; stroke: #fffcf4; stroke-width: 1.2; }
 .dmpe-residual { stroke: #a44c29; stroke-width: 3; }
 .dmpe-line-label { font: italic 12px var(--sans); paint-order: stroke; stroke: #fcf8ed; stroke-width: 3; stroke-linejoin: round; }
 .dmpe-line-label tspan { font-size: .73em; }
+.dmpe-point-label { font-size: 10px; font-style: normal; }
 .dmpe-reference-label { fill: #4c6a37; }
 .dmpe-red-label { fill: #973e26; }
 .dmpe-legend { display: grid; gap: .28rem; margin: .66rem 0 .95rem; padding: 0; list-style: none; font-size: .75rem; color: var(--muted); }
+.dmpe-interactive .dmpe-legend { grid-template-columns: minmax(0, 1fr); gap: .26rem; font-size: .7rem; line-height: 1.35; }
+.dmpe-interactive .dmpe-legend li { white-space: nowrap; }
 .dmpe-legend li::before { content: ""; display: inline-block; width: .95rem; margin-right: .38rem; vertical-align: .19em; }
 .dmpe-legend strong { color: var(--ink); font-weight: 620; }
 .dmpe-legend .reference-key::before { border-top: 2px solid #587344; }
 .dmpe-legend .prediction-key::before { border-top: 2px dashed #a44c29; }
 .dmpe-legend .residual-key::before { border-top: 3px solid #a44c29; }
 .dmpe-legend .tolerance-key::before { width: .65rem; height: .65rem; margin-inline: .15rem .53rem; vertical-align: -.025em; border: 1px dashed #6e8847; border-radius: 50%; background: #dce5c2; }
+.dmpe-legend .camera-key::before { border-top: 2px dotted #91642e; }
 .dmpe-controls { display: grid; grid-template-columns: 1fr; gap: .23rem; }
 .dmpe-controls label { display: flex; justify-content: space-between; font-size: .85rem; }
 .dmpe-controls input { width: 100%; margin: 0 0 .45rem; accent-color: var(--accent); min-height: 24px; }
 .dmpe-controls output { color: #3d5125; font-variant-numeric: tabular-nums; font-weight: 630; }
+.dmpe-camera-controls { display: grid; gap: .23rem; min-width: 0; margin: .4rem 0; padding: .5rem .65rem .15rem; border: 1px solid var(--line); border-radius: 7px; }
+.dmpe-camera-controls legend { padding-inline: .24rem; color: var(--accent); font-size: .79rem; font-weight: 650; }
+.dmpe-camera-controls p { margin: 0 0 .35rem; color: var(--muted); font-size: .75rem; }
 .dmpe-selected { margin: .3rem 0 0; font-size: .79rem; font-variant-numeric: tabular-nums; }
 [data-result="pass"] { color: #48602f; }
 [data-result="fail"] { color: #973e26; }
@@ -591,12 +605,22 @@ h1, h2, h3 { font-family: var(--display); }
 .dmpe-scores small { color: var(--muted); font-size: .72rem; line-height: 1.3; }
 .dmpe-pairs th, .dmpe-pairs td { text-align: left; padding: .48rem .22rem; border-bottom: 1px solid var(--line); font-size: clamp(.67rem,1.18vw,.81rem); }
 .dmpe-pairs thead th { color: var(--muted); font-weight: 600; }
+.dmpe-pairs tbody tr { transition: background-color .22s ease; }
 .dmpe-pairs .is-selected { background: #edf0dc; }
 .dmpe-formulas { display: grid; gap: .65rem; margin-top: 1rem; color: var(--muted); font-size: .82rem; line-height: 1.54; }
 .dmpe-equation { min-width: 0; padding: .65rem .8rem; background: var(--panel); border: 1px solid var(--line); border-radius: 7px; }
 .dmpe-equation math { margin: .12rem 0 .42rem; color: var(--ink); font-size: clamp(1.03rem, 2vw, 1.28rem); }
 .dmpe-equation .dmpe-equation-limit { margin: .27rem 0 .55rem; font-size: 1.02rem; }
 .dmpe-equation p, .dmpe-equation-note { margin: 0; }
+.dmpe-principles h4 { margin: 0 0 .45rem; color: var(--ink); font-size: .92rem; }
+.dmpe-principles dl { display: grid; gap: .48rem; margin: 0; }
+.dmpe-principles dt { color: var(--ink); font-weight: 650; }
+.dmpe-principles dd { margin: .08rem 0 0; }
+@media (width > 870px) {
+  .dmpe-interactive .dmpe-main, .dmpe-interactive .dmpe-score-panel { display: flex; flex-direction: column; }
+  .dmpe-interactive .dmpe-selected { margin-top: auto; padding-top: .3rem; }
+  .dmpe-interactive .dmpe-formulas { flex: 1; align-content: space-between; }
+}
 @media (max-width: 870px) {
   .comparison, .dmpe-demo { grid-template-columns: 1fr; }
   .dmpe-score-panel { border-left: 0; border-top: 1px solid var(--line); }
@@ -605,6 +629,9 @@ h1, h2, h3 { font-family: var(--display); }
   .comparison-table { padding-inline: .48rem; }
   .comparison-table th, .comparison-table td { font-size: .74rem; }
   .comparison-table thead th { font-size: .67rem; }
+}
+@media (max-width: 420px) {
+  .dmpe-interactive .dmpe-legend .dmpe-key-detail { display: none; }
 }
 
 .dmpe-reduction-heading { margin-top: clamp(2.2rem, 5vw, 3.8rem); }
