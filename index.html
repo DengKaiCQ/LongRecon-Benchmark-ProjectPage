@@ -1226,8 +1226,8 @@
           </table>
           <div class="dmpe-formulas">
             <div class="dmpe-equation">
-              <math display="block" aria-label="RMSE is the square root of the mean squared 3D error">
-                <mtext>RMSE</mtext><mo>=</mo><msqrt><mfrac><mn>1</mn><mi>N</mi></mfrac>
+              <math display="block" aria-label="DMPE RMSE is the square root of the mean squared 3D error">
+                <mtext>DMPE RMSE</mtext><mo>=</mo><msqrt><mfrac><mn>1</mn><mi>N</mi></mfrac>
                   <msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup>
                   <msup><msub><mi>e</mi><mi>i</mi></msub><mn>2</mn></msup>
                 </msqrt>
@@ -1235,16 +1235,16 @@
               <p><i>e</i><sub>i</sub> is the Euclidean distance between the reference point and its aligned prediction.</p>
             </div>
             <div class="dmpe-equation">
-              <math display="block" aria-label="Delta one is the fraction of matched pixels with error strictly below their tolerance">
-                <msub><mi>δ</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac>
+              <math display="block" aria-label="DMPE delta one is the fraction of matched pixels with error strictly below their tolerance">
+                <mtext>DMPE</mtext><mspace width="0.2em"/><msub><mi>δ</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac>
                 <msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup>
                 <mi mathvariant="double-struck">I</mi><mo>[</mo><msub><mi>e</mi><mi>i</mi></msub><mo>&lt;</mo><msub><mi>τ</mi><mi>i</mi></msub><mo>]</mo>
               </math>
-              <math display="block" class="dmpe-equation-limit" aria-label="The tolerance is one quarter of the shorter range from the reference camera">
+              <math display="block" class="dmpe-equation-limit" aria-label="The tolerance is one quarter of the shorter range from the reference camera, following the Depth delta-one threshold">
                 <msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><mn>0.25</mn><mo>×</mo><mi>min</mi><mo>(</mo>
                 <msub><mi>r</mi><mtext>ref, i</mtext></msub><mo>,</mo><msub><mi>r</mi><mtext>pred, i</mtext></msub><mo>)</mo>
               </math>
-              <p>Both ranges are measured from the GT camera. The indicator is 1 when the error is strictly below the limit and 0 otherwise.</p>
+              <p>Both ranges are measured from the GT camera. The indicator is 1 when the error is strictly below the limit and 0 otherwise. The 0.25 factor comes from the standard Depth δ₁ criterion in depth estimation, which accepts a relative depth error strictly below 25% (a depth ratio below 1.25).</p>
             </div>
             <section class="dmpe-equation dmpe-principles" aria-labelledby="dmpe-principles-heading">
               <h4 id="dmpe-principles-heading">How DMPE forms a point pair</h4>
