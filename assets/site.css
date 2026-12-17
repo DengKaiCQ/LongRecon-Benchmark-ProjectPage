@@ -287,6 +287,7 @@ h1, h2, h3 { font-family: var(--display); }
 .complexity-card figcaption strong { font: 660 1.02rem var(--display); }
 .complexity-card figcaption span { color: var(--muted); font-size: .79rem; }
 .complexity-card svg { display: block; width: 100%; height: auto; overflow: visible; }
+.complexity-card svg:focus:not(:focus-visible) { outline: none; }
 .complexity-plot { position: relative; }
 .complexity-cdf-band { fill: var(--accent); fill-opacity: .1; pointer-events: none; }
 .complexity-crosshair { stroke: #71694f; stroke-width: 1.1; vector-effect: non-scaling-stroke; pointer-events: none; }
