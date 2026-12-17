@@ -145,13 +145,9 @@
     createGroup(scores, [...scores.querySelectorAll("dd")].map(prepare).filter(Boolean));
   });
 
-  const sequenceTable = document.querySelector(".sequence-table");
-  if (sequenceTable) {
-    createGroup(
-      sequenceTable.closest(".sequence-table-wrap") || sequenceTable,
-      [...sequenceTable.querySelectorAll("td")].map(prepare).filter(Boolean)
-    );
-  }
+  document.querySelectorAll(".sequence-table tbody").forEach((section) => {
+    createGroup(section, [...section.querySelectorAll("td")].map(prepare).filter(Boolean));
+  });
 
   document.querySelectorAll(".comparison-table").forEach((table) => {
     createGroup(

@@ -47,8 +47,7 @@ const pointSizeSlider = $("point-size");
 const sceneSummary = $("scene-summary");
 const sequenceStrip = $("sequence-strip");
 const sequenceSelection = $("sequence-selection");
-const sceneButtons = [...document.querySelectorAll("[data-sequence]")];
-const sequenceButtons = sceneButtons.filter((button) => sequenceStrip.contains(button));
+const sequenceButtons = [...sequenceStrip.querySelectorAll("button[data-sequence]")];
 const dataRoot = new URL("../40000x_down_pcd/", scriptUrl);
 let gl;
 try { gl = canvas.getContext("webgl2", {alpha: false, antialias: false}); }
@@ -578,7 +577,7 @@ function selectScene(scene) {
   $("scene-frames").textContent = formatInteger.format(scene.frames);
   $("scene-length").textContent = `${scene.length.toFixed(3)} km`;
   $("scene-duration").textContent = scene.duration;
-  sceneButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.sequence === scene.id)));
+  sequenceButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.sequence === scene.id)));
   updateSequenceSelection();
   summaryAnimation?.cancel();
   if (animateSwitch) {
@@ -602,7 +601,8 @@ async function loadLayer(layer) {
   layer.error = false;
   try {
     const expectedTotal = Number(activeScene[layer.sizeKey]) || 0;
-    const buffer = await readAsset(`${activeScene.id}/${layer.file}`, request.signal, (progress) => {
+    const file = layer === layers.cloud ? activeScene.cloudFile ?? layer.file : layer.file;
+    const buffer = await readAsset(`${activeScene.id}/${file}`, request.signal, (progress) => {
       if (layer.request === request) {
         layer.progress = progress;
         updateLoadStatus();
@@ -922,7 +922,7 @@ async function start() {
     else stopAutoRotate();
   }, {threshold: .1});
   autoRotateObserver.observe(viewport);
-  for (const button of sceneButtons) {
+  for (const button of sequenceButtons) {
     button.addEventListener("click", () => {
       const scene = scenes.find((item) => item.id === button.dataset.sequence);
       if (scene && scene !== activeScene) void selectScene(scene);

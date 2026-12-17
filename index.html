@@ -6,12 +6,12 @@
   <meta name="description" content="LongRecon is a benchmark for evaluating camera trajectories and scene geometry over continuous, kilometer-scale aerial recordings.">
   <title>LongRecon Benchmark</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./assets/site.css?v=9df3003f36">
-  <script defer src="./assets/viewer.js?v=f7dfbff377"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=5e3c227b51">
+  <script defer src="./assets/viewer.js?v=8897ef0167"></script>
   <script defer src="./assets/dmpe.js"></script>
   <script defer src="./assets/dmpe-reduction.js"></script>
   <script defer src="./assets/trajectory-complexity.js"></script>
-  <script defer src="./assets/sequence-count.js?v=7ab6e6a4ab"></script>
+  <script defer src="./assets/sequence-count.js?v=bec85300cb"></script>
   <script defer src="./assets/scroll-motion.js"></script>
   <script defer src="./assets/chapter-nav.js?v=ad2344e184"></script>
   <script defer src="./assets/dataset-downloads.js"></script>
@@ -70,9 +70,9 @@
           </div>
         </div>
         <dl class="quick-stats">
-          <div><dt>RGB &amp; Depth frames</dt><dd><span class="count-value">336,328</span><small><span class="count-value">42,041</span> per seq.</small></dd></div>
-          <div><dt>Camera travel</dt><dd><span class="count-value">64.7</span> <span class="quick-stat-unit">km</span><small><span class="count-value">8.09</span> km per seq.</small></dd></div>
-          <div><dt>Duration</dt><dd><span class="count-value">186.8</span> <span class="quick-stat-unit">min</span><small><span class="count-value">23.4</span> min per seq.</small></dd></div>
+          <div><dt>RGB &amp; Depth frames</dt><dd><span class="count-value">444,264</span><small><span class="count-value">44,426</span> per seq.</small></dd></div>
+          <div><dt>Camera travel</dt><dd><span class="count-value">101.6</span> <span class="quick-stat-unit">km</span><small><span class="count-value">10.16</span> km per seq.</small></dd></div>
+          <div><dt>Duration</dt><dd><span class="count-value">246.8</span> <span class="quick-stat-unit">min</span><small><span class="count-value">24.7</span> min per seq.</small></dd></div>
         </dl>
       </div>
     </section>
@@ -80,7 +80,7 @@
     <section class="section shell" id="sequences" aria-labelledby="sequences-heading">
       <div class="section-head">
         <h2 id="sequences-heading">Explore the sequences</h2>
-        <p>Eight human-piloted aerial recordings with synchronized RGB, metric depth, camera intrinsics, and reference poses.</p>
+        <p>Ten human-piloted aerial recordings with synchronized RGB, metric depth, camera intrinsics, and reference poses.</p>
       </div>
       <div class="explorer">
         <div id="viewport" class="viewport" tabindex="0" aria-label="Interactive RGB point cloud and camera trajectory" aria-describedby="viewer-help">
@@ -126,10 +126,12 @@
           <button type="button" data-sequence="06" aria-pressed="false"><img draggable="false" src="./assets/scenes/06-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>06</small> Venice</span></button>
           <button type="button" data-sequence="07" aria-pressed="false"><img draggable="false" src="./assets/scenes/07-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>07</small> Tower</span></button>
           <button type="button" data-sequence="08" aria-pressed="false"><img draggable="false" src="./assets/scenes/08-thumb.jpg" alt="" width="320" height="193" loading="lazy"><span><small>08</small> Toskov</span></button>
+          <button type="button" data-sequence="09" aria-pressed="false" aria-label="Seq 09, Warzone point cloud preview"><img draggable="false" src="./assets/scenes/09-thumb.jpg?v=c34b59d98f" alt="" width="320" height="193" loading="lazy"><span><small>09</small> Warzone</span></button>
+          <button type="button" data-sequence="10" aria-pressed="false" aria-label="Seq 10, Forest point cloud preview"><img draggable="false" src="./assets/scenes/10-thumb.jpg?v=18fa52dcc8" alt="" width="320" height="193" loading="lazy"><span><small>10</small> Forest</span></button>
           <span id="sequence-selection" class="sequence-selection" aria-hidden="true" hidden></span>
         </div>
       </div>
-      <p class="cloud-note">Web previews use <strong><u>40,000× downsampled</u></strong> point clouds to load faster and use less data. The colored camera trajectory connects camera centers sampled every 5 frames.</p>
+      <p class="cloud-note">Web previews use <strong><u>40,000× downsampled</u></strong> point clouds for Seq 01–09 and <strong><u>20,000× downsampled</u></strong> point clouds for Seq 10 to load faster and use less data. The colored camera trajectory connects camera centers sampled every 5 frames.</p>
       <noscript><p class="muted">Open this page in a browser with JavaScript to rotate the point clouds and switch sequences.</p></noscript>
     </section>
 
@@ -144,24 +146,24 @@
             <thead><tr><th scope="col">Dataset</th><th scope="col">Travel</th><th scope="col">Duration</th><th scope="col">RGB &amp; Depth frames</th></tr></thead>
             <tbody>
               <tr class="ours"><th scope="row">LongRecon</th>
-                <td><span>64.72 km</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-                <td><span>186.8 min</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-                <td><span>336,328</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>101.59 km</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>246.8 min</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>444,264</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
               </tr>
               <tr><th scope="row">KITTI Odometry</th>
-                <td><span>22.18 km</span><div class="bar-track" aria-hidden="true"><div style="--share:34.27%"></div></div></td>
-                <td><span>38.7 min</span><div class="bar-track" aria-hidden="true"><div style="--share:20.72%"></div></div></td>
-                <td><span>23,201</span><div class="bar-track" aria-hidden="true"><div style="--share:6.90%"></div></div></td>
+                <td><span>22.18 km</span><div class="bar-track" aria-hidden="true"><div style="--share:21.83%"></div></div></td>
+                <td><span>38.7 min</span><div class="bar-track" aria-hidden="true"><div style="--share:15.67%"></div></div></td>
+                <td><span>23,201</span><div class="bar-track" aria-hidden="true"><div style="--share:5.22%"></div></div></td>
               </tr>
               <tr><th scope="row">VBR</th>
-                <td><span>16.19 km</span><div class="bar-track" aria-hidden="true"><div style="--share:25.02%"></div></div></td>
-                <td><span>60.0 min</span><div class="bar-track" aria-hidden="true"><div style="--share:32.12%"></div></div></td>
-                <td><span>86,678</span><div class="bar-track" aria-hidden="true"><div style="--share:25.77%"></div></div></td>
+                <td><span>16.19 km</span><div class="bar-track" aria-hidden="true"><div style="--share:15.94%"></div></div></td>
+                <td><span>60.0 min</span><div class="bar-track" aria-hidden="true"><div style="--share:24.30%"></div></div></td>
+                <td><span>86,678</span><div class="bar-track" aria-hidden="true"><div style="--share:19.51%"></div></div></td>
               </tr>
               <tr><th scope="row">Oxford Spires</th>
-                <td><span>3.14 km</span><div class="bar-track" aria-hidden="true"><div style="--share:4.85%"></div></div></td>
-                <td><span>32.0 min</span><div class="bar-track" aria-hidden="true"><div style="--share:17.13%"></div></div></td>
-                <td><span>38,380</span><div class="bar-track" aria-hidden="true"><div style="--share:11.41%"></div></div></td>
+                <td><span>3.14 km</span><div class="bar-track" aria-hidden="true"><div style="--share:3.09%"></div></div></td>
+                <td><span>32.0 min</span><div class="bar-track" aria-hidden="true"><div style="--share:12.96%"></div></div></td>
+                <td><span>38,380</span><div class="bar-track" aria-hidden="true"><div style="--share:8.64%"></div></div></td>
               </tr>
             </tbody>
           </table></div>
@@ -170,90 +172,127 @@
             <thead><tr><th scope="col">Dataset</th><th scope="col">Travel</th><th scope="col">Duration</th><th scope="col">RGB &amp; Depth frames</th></tr></thead>
             <tbody>
               <tr class="ours"><th scope="row">LongRecon</th>
-                <td><span>8.09 km</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-                <td><span>23.4 min</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
-                <td><span>42,041</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>10.16 km</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>24.7 min</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
+                <td><span>44,426</span><div class="bar-track" aria-hidden="true"><div style="--share:100.00%"></div></div></td>
               </tr>
               <tr><th scope="row">KITTI Odometry</th>
-                <td><span>2.02 km</span><div class="bar-track" aria-hidden="true"><div style="--share:24.97%"></div></div></td>
-                <td><span>3.5 min</span><div class="bar-track" aria-hidden="true"><div style="--share:14.96%"></div></div></td>
-                <td><span>2,109</span><div class="bar-track" aria-hidden="true"><div style="--share:5.02%"></div></div></td>
+                <td><span>2.02 km</span><div class="bar-track" aria-hidden="true"><div style="--share:19.85%"></div></div></td>
+                <td><span>3.5 min</span><div class="bar-track" aria-hidden="true"><div style="--share:14.24%"></div></div></td>
+                <td><span>2,109</span><div class="bar-track" aria-hidden="true"><div style="--share:4.75%"></div></div></td>
               </tr>
               <tr><th scope="row">VBR</th>
-                <td><span>2.31 km</span><div class="bar-track" aria-hidden="true"><div style="--share:28.55%"></div></div></td>
-                <td><span>8.6 min</span><div class="bar-track" aria-hidden="true"><div style="--share:36.75%"></div></div></td>
-                <td><span>12,383</span><div class="bar-track" aria-hidden="true"><div style="--share:29.45%"></div></div></td>
+                <td><span>2.31 km</span><div class="bar-track" aria-hidden="true"><div style="--share:22.77%"></div></div></td>
+                <td><span>8.6 min</span><div class="bar-track" aria-hidden="true"><div style="--share:34.71%"></div></div></td>
+                <td><span>12,383</span><div class="bar-track" aria-hidden="true"><div style="--share:27.87%"></div></div></td>
               </tr>
               <tr><th scope="row">Oxford Spires</th>
-                <td><span>0.31 km</span><div class="bar-track" aria-hidden="true"><div style="--share:3.83%"></div></div></td>
-                <td><span>3.2 min</span><div class="bar-track" aria-hidden="true"><div style="--share:13.68%"></div></div></td>
-                <td><span>3,838</span><div class="bar-track" aria-hidden="true"><div style="--share:9.13%"></div></div></td>
+                <td><span>0.31 km</span><div class="bar-track" aria-hidden="true"><div style="--share:3.09%"></div></div></td>
+                <td><span>3.2 min</span><div class="bar-track" aria-hidden="true"><div style="--share:12.96%"></div></div></td>
+                <td><span>3,838</span><div class="bar-track" aria-hidden="true"><div style="--share:8.64%"></div></div></td>
               </tr>
             </tbody>
           </table></div>
       </div>
-      <p class="footnote">Selected sequences: KITTI Odometry (11), VBR (7), Oxford Spires (10), and LongRecon (8). Oxford uses RGB-aligned reference poses. Durations use nominal frame rates: KITTI 10 FPS, VBR 20/30 FPS for vehicle/handheld sequences, Oxford 20 FPS, and LongRecon 30 FPS.</p>
+      <p class="footnote">Selected sequences: KITTI Odometry (11), VBR (7), Oxford Spires (10), and LongRecon (10). Oxford uses RGB-aligned reference poses. Durations use nominal frame rates: KITTI 10 FPS, VBR 20/30 FPS for vehicle/handheld sequences, Oxford 20 FPS, and LongRecon 30 FPS.</p>
 
       <div class="section-head sequence-details-block">
         <h3 id="sequence-details-heading" class="sequence-details-title">Sequence Details</h3>
-        <p>Per-sequence frame counts, trajectory lengths, and durations.</p>
       </div>
       <div class="sequence-table-wrap">
-        <table class="sequence-table">
-          <thead>
-            <tr>
-              <th scope="col"></th>
-              <th scope="col">Seq-01-Park</th>
-              <th scope="col">Seq-02-Paris</th>
-              <th scope="col">Seq-03-Rome</th>
-              <th scope="col">Seq-04-Castle</th>
-              <th scope="col">Seq-05-Hillside</th>
-              <th scope="col">Seq-06-Venice</th>
-              <th scope="col">Seq-07-Tower</th>
-              <th scope="col">Seq-08-Toskov</th>
-              <th scope="col" class="total">Total</th>
-              <th scope="col" class="average">Average</th>
-            </tr>
-          </thead>
+        <table class="sequence-table" aria-labelledby="sequence-details-heading">
           <tbody>
-            <tr>
-              <th scope="row">Frames</th>
-              <td>39,409</td>
-              <td>31,394</td>
-              <td>36,689</td>
-              <td>52,322</td>
-              <td>47,633</td>
-              <td>37,144</td>
-              <td>33,733</td>
-              <td>58,004</td>
-              <td class="total">336,328</td>
-              <td class="average">42,041</td>
+            <tr class="sequence-table-heading">
+              <th scope="col"></th>
+              <th id="sequence-details-seq-01" scope="col">Seq-01-Park</th>
+              <th id="sequence-details-seq-02" scope="col">Seq-02-Paris</th>
+              <th id="sequence-details-seq-03" scope="col">Seq-03-Rome</th>
+              <th id="sequence-details-seq-04" scope="col">Seq-04-Castle</th>
+              <th id="sequence-details-seq-05" scope="col">Seq-05-Hillside</th>
+              <th id="sequence-details-seq-06" scope="col">Seq-06-Venice</th>
             </tr>
             <tr>
-              <th scope="row">Length</th>
-              <td>9.666 km</td>
-              <td>2.894 km</td>
-              <td>4.405 km</td>
-              <td>11.666 km</td>
-              <td>18.569 km</td>
-              <td>3.841 km</td>
-              <td>3.363 km</td>
-              <td>10.314 km</td>
-              <td class="total">64.718 km</td>
-              <td class="average">8.090 km</td>
+              <th id="sequence-details-1-frames" scope="row">Frames</th>
+              <td headers="sequence-details-1-frames sequence-details-seq-01">39,409</td>
+              <td headers="sequence-details-1-frames sequence-details-seq-02">31,394</td>
+              <td headers="sequence-details-1-frames sequence-details-seq-03">36,689</td>
+              <td headers="sequence-details-1-frames sequence-details-seq-04">52,322</td>
+              <td headers="sequence-details-1-frames sequence-details-seq-05">47,633</td>
+              <td headers="sequence-details-1-frames sequence-details-seq-06">37,144</td>
             </tr>
             <tr>
-              <th scope="row">Duration</th>
-              <td>21 min 54 sec</td>
-              <td>17 min 26 sec</td>
-              <td>20 min 23 sec</td>
-              <td>29 min 04 sec</td>
-              <td>26 min 28 sec</td>
-              <td>20 min 38 sec</td>
-              <td>18 min 44 sec</td>
-              <td>32 min 13 sec</td>
-              <td class="total">186 min 51 sec</td>
-              <td class="average">23 min 21 sec</td>
+              <th id="sequence-details-1-length" scope="row">Length</th>
+              <td headers="sequence-details-1-length sequence-details-seq-01">9.666 km</td>
+              <td headers="sequence-details-1-length sequence-details-seq-02">2.894 km</td>
+              <td headers="sequence-details-1-length sequence-details-seq-03">4.405 km</td>
+              <td headers="sequence-details-1-length sequence-details-seq-04">11.666 km</td>
+              <td headers="sequence-details-1-length sequence-details-seq-05">18.569 km</td>
+              <td headers="sequence-details-1-length sequence-details-seq-06">3.841 km</td>
+            </tr>
+            <tr>
+              <th id="sequence-details-1-speed" scope="row">Avg. Speed</th>
+              <td headers="sequence-details-1-speed sequence-details-seq-01">7.36 m/s</td>
+              <td headers="sequence-details-1-speed sequence-details-seq-02">2.77 m/s</td>
+              <td headers="sequence-details-1-speed sequence-details-seq-03">3.60 m/s</td>
+              <td headers="sequence-details-1-speed sequence-details-seq-04">6.69 m/s</td>
+              <td headers="sequence-details-1-speed sequence-details-seq-05">11.70 m/s</td>
+              <td headers="sequence-details-1-speed sequence-details-seq-06">3.10 m/s</td>
+            </tr>
+            <tr>
+              <th id="sequence-details-1-duration" scope="row">Duration</th>
+              <td headers="sequence-details-1-duration sequence-details-seq-01">21 min 54 sec</td>
+              <td headers="sequence-details-1-duration sequence-details-seq-02">17 min 26 sec</td>
+              <td headers="sequence-details-1-duration sequence-details-seq-03">20 min 23 sec</td>
+              <td headers="sequence-details-1-duration sequence-details-seq-04">29 min 04 sec</td>
+              <td headers="sequence-details-1-duration sequence-details-seq-05">26 min 28 sec</td>
+              <td headers="sequence-details-1-duration sequence-details-seq-06">20 min 38 sec</td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr class="sequence-table-heading">
+              <th scope="col"></th>
+              <th id="sequence-details-seq-07" scope="col">Seq-07-Tower</th>
+              <th id="sequence-details-seq-08" scope="col">Seq-08-Toskov</th>
+              <th id="sequence-details-seq-09" scope="col">Seq-09-Warzone</th>
+              <th id="sequence-details-seq-10" scope="col">Seq-10-Forest</th>
+              <th id="sequence-details-total" scope="col" class="total">Total</th>
+              <th id="sequence-details-mean" scope="col" class="average">Mean</th>
+            </tr>
+            <tr>
+              <th id="sequence-details-2-frames" scope="row">Frames</th>
+              <td headers="sequence-details-2-frames sequence-details-seq-07">33,733</td>
+              <td headers="sequence-details-2-frames sequence-details-seq-08">58,004</td>
+              <td headers="sequence-details-2-frames sequence-details-seq-09">52,534</td>
+              <td headers="sequence-details-2-frames sequence-details-seq-10">55,402</td>
+              <td headers="sequence-details-2-frames sequence-details-total" class="total">444,264</td>
+              <td headers="sequence-details-2-frames sequence-details-mean" class="average">44,426</td>
+            </tr>
+            <tr>
+              <th id="sequence-details-2-length" scope="row">Length</th>
+              <td headers="sequence-details-2-length sequence-details-seq-07">3.363 km</td>
+              <td headers="sequence-details-2-length sequence-details-seq-08">10.314 km</td>
+              <td headers="sequence-details-2-length sequence-details-seq-09">8.285 km</td>
+              <td headers="sequence-details-2-length sequence-details-seq-10">28.587 km</td>
+              <td headers="sequence-details-2-length sequence-details-total" class="total">101.589 km</td>
+              <td headers="sequence-details-2-length sequence-details-mean" class="average">10.159 km</td>
+            </tr>
+            <tr>
+              <th id="sequence-details-2-speed" scope="row">Avg. Speed</th>
+              <td headers="sequence-details-2-speed sequence-details-seq-07">2.99 m/s</td>
+              <td headers="sequence-details-2-speed sequence-details-seq-08">5.33 m/s</td>
+              <td headers="sequence-details-2-speed sequence-details-seq-09">4.73 m/s</td>
+              <td headers="sequence-details-2-speed sequence-details-seq-10">15.48 m/s</td>
+              <td headers="sequence-details-2-speed sequence-details-total" class="total" title="Total distance divided by total duration">6.86 m/s</td>
+              <td headers="sequence-details-2-speed sequence-details-mean" class="average" title="Arithmetic mean of the sequence speeds">6.37 m/s</td>
+            </tr>
+            <tr>
+              <th id="sequence-details-2-duration" scope="row">Duration</th>
+              <td headers="sequence-details-2-duration sequence-details-seq-07">18 min 44 sec</td>
+              <td headers="sequence-details-2-duration sequence-details-seq-08">32 min 13 sec</td>
+              <td headers="sequence-details-2-duration sequence-details-seq-09">29 min 11 sec</td>
+              <td headers="sequence-details-2-duration sequence-details-seq-10">30 min 47 sec</td>
+              <td headers="sequence-details-2-duration sequence-details-total" class="total">246 min 49 sec</td>
+              <td headers="sequence-details-2-duration sequence-details-mean" class="average">24 min 41 sec</td>
             </tr>
           </tbody>
         </table>
@@ -296,7 +335,7 @@
       <section class="trajectory-complexity" id="trajectory-complexity" aria-labelledby="complexity-heading">
         <div class="section-head subsection">
           <h3 id="complexity-heading">Trajectory complexity</h3>
-          <p>Across LongRecon sequences, the median elevation span is <strong>53.3 m</strong> and the median share of travel looking more than 20° off-axis is <strong>81.5%</strong>.</p>
+          <p>Across LongRecon sequences, the median elevation span is <strong>53.3 m</strong> and the median share of travel looking more than 20° off-axis is <strong>78.8%</strong>.</p>
         </div>
         <div class="complexity-grid">
           <figure class="complexity-card">
@@ -338,7 +377,7 @@
 <polyline class="complexity-curve cg-vbr-vehicle" points="60.00,216.00 61.33,214.02 62.66,208.65 63.99,195.22 65.32,128.98 66.65,64.49 67.98,54.39 69.31,50.61 70.64,47.84 71.97,45.47 73.30,42.96 74.63,40.87 75.96,39.11 77.29,37.18 78.62,35.39 79.95,33.82 81.28,32.57 82.61,31.46 83.94,30.42 85.27,29.24 86.60,28.14 87.93,27.14 89.26,26.24 90.59,25.34 91.92,24.79 93.25,24.22 94.58,23.83 95.91,23.43 97.24,23.21 98.57,23.05 99.90,22.82 101.23,22.60 102.56,22.49 103.89,22.36 105.22,22.29 106.55,22.26 107.88,22.26 109.21,22.22 110.54,22.20 111.87,22.17 113.20,22.17 114.53,22.17 115.86,22.17 117.19,22.16 118.52,22.14 119.85,22.12 121.18,22.12 122.51,22.12 123.84,22.12 125.17,22.12 126.50,22.11 127.83,22.11 129.16,22.11 130.49,22.09 131.82,22.09 133.15,22.09 134.48,22.09 135.81,22.09 137.14,22.09 138.47,22.09 139.80,22.09 141.13,22.09 142.46,22.09 143.79,22.09 145.12,22.09 146.45,22.09 147.78,22.07 149.11,22.07 150.44,22.07 151.77,22.07 153.10,22.07 154.43,22.07 155.76,22.07 157.09,22.07 158.42,22.07 159.75,22.07 161.08,22.07 162.41,22.07 163.74,22.07 165.07,22.07 166.40,22.06 167.73,22.06 169.06,22.06 170.39,22.06 171.72,22.06 173.05,22.06 174.38,22.06 175.71,22.06 177.04,22.06 178.37,22.06 179.70,22.06 181.03,22.06 182.36,22.06 183.69,22.06 185.02,22.06 186.35,22.06 187.68,22.06 189.01,22.06 190.34,22.06 191.67,22.06 193.00,22.06 194.33,22.06 195.66,22.06 196.99,22.06 198.32,22.06 199.65,22.06 200.98,22.06 202.31,22.06 203.64,22.06 204.97,22.06 206.30,22.06 207.63,22.06 208.96,22.06 210.29,22.06 211.62,22.06 212.95,22.06 214.28,22.06 215.61,22.06 216.94,22.06 218.27,22.06 219.60,22.06 220.93,22.06 222.26,22.06 223.59,22.06 224.92,22.06 226.25,22.06 227.58,22.06 228.91,22.06 230.24,22.06 231.57,22.06 232.90,22.06 234.23,22.06 235.56,22.06 236.89,22.06 238.22,22.06 239.55,22.06 240.88,22.06 242.21,22.06 243.54,22.06 244.87,22.06 246.20,22.06 247.53,22.06 248.86,22.06 250.19,22.06 251.52,22.06 252.85,22.06 254.18,22.06 255.51,22.06 256.84,22.06 258.17,22.06 259.50,22.06 260.83,22.06 262.16,22.06 263.49,22.06 264.82,22.06 266.15,22.06 267.48,22.06 268.81,22.06 270.14,22.06 271.47,22.06 272.80,22.06 274.13,22.06 275.46,22.06 276.79,22.06 278.12,22.06 279.45,22.06 280.78,22.06 282.11,22.06 283.44,22.06 284.77,22.06 286.10,22.06 287.43,22.06 288.76,22.06 290.09,22.06 291.42,22.06 292.75,22.06 294.08,22.06 295.41,22.06 296.74,22.06 298.07,22.06 299.40,22.06 300.73,22.06 302.06,22.06 303.39,22.06 304.72,22.06 306.05,22.06 307.38,22.06 308.71,22.06 310.04,22.06 311.37,22.06 312.70,22.06 314.03,22.06 315.36,22.06 316.69,22.06 318.02,22.06 319.35,22.06 320.68,22.06 322.01,22.06 323.34,22.06 324.67,22.06 326.00,22.06 327.33,22.06 328.66,22.06 329.99,22.06 331.32,22.06 332.65,22.06 333.98,22.06 335.31,22.06 336.64,22.06 337.97,22.06 339.30,22.06 340.63,22.06 341.96,22.06 343.29,22.06 344.62,22.06 345.95,22.06 347.28,22.06 348.61,22.06 349.94,22.06 351.27,22.06 352.60,22.06 353.93,22.06 355.26,22.06 356.59,22.06 357.92,22.06 359.25,22.06 360.58,22.06 361.91,22.06 363.24,22.06 364.57,22.06 365.90,22.06 367.23,22.06 368.56,22.06 369.89,22.06 371.22,22.06 372.55,22.06 373.88,22.06 375.21,22.06 376.54,22.06 377.87,22.06 379.20,22.06 380.53,22.06 381.86,22.06 383.19,22.06 384.52,22.06 385.85,22.06 387.18,22.06 388.51,22.06 389.84,22.06 391.17,22.06 392.50,22.05 393.83,22.05 395.16,22.05 396.49,22.05 397.82,22.05 399.15,22.05 400.48,22.05 401.81,22.05 403.14,22.05 404.47,22.05 405.80,22.05 407.13,22.05 408.46,22.05 409.79,22.05 411.12,22.05 412.45,22.05 413.78,22.05 415.11,22.05 416.44,22.05 417.77,22.05 419.10,22.05 420.43,22.05 421.76,22.05 423.09,22.05 424.42,22.05 425.75,22.05 427.08,22.05 428.41,22.05 429.74,22.05 431.07,22.05 432.40,22.05 433.73,22.05 435.06,22.05 436.39,22.05 437.72,22.05 439.05,22.05 440.38,22.05 441.71,22.05 443.04,22.05 444.37,22.05 445.70,22.05 447.03,22.05 448.36,22.05 449.69,22.05 451.02,22.05 452.35,22.05 453.68,22.05 455.01,22.05 456.34,22.05 457.67,22.05 459.00,22.05"/>
 <polyline class="complexity-curve cg-vbr-handheld" points="60.00,216.00 61.33,215.18 62.66,212.98 63.99,209.06 65.32,203.83 66.65,197.41 67.98,190.29 69.31,181.35 70.64,172.46 71.97,163.62 73.30,154.07 74.63,144.39 75.96,135.55 77.29,126.76 78.62,119.24 79.95,112.45 81.28,105.53 82.61,98.50 83.94,92.23 85.27,86.16 86.60,80.88 87.93,76.07 89.26,72.11 90.59,67.84 91.92,64.24 93.25,61.68 94.58,58.25 95.91,55.91 97.24,53.49 98.57,51.90 99.90,49.42 101.23,47.59 102.56,46.28 103.89,45.06 105.22,44.06 106.55,43.13 107.88,42.08 109.21,41.31 110.54,40.64 111.87,39.78 113.20,39.44 114.53,38.94 115.86,38.67 117.19,38.33 118.52,37.99 119.85,37.56 121.18,37.20 122.51,36.73 123.84,36.47 125.17,36.25 126.50,36.00 127.83,35.64 129.16,35.25 130.49,35.05 131.82,34.93 133.15,34.82 134.48,34.72 135.81,34.38 137.14,34.06 138.47,33.69 139.80,33.45 141.13,33.18 142.46,33.13 143.79,32.98 145.12,32.74 146.45,32.57 147.78,32.44 149.11,32.27 150.44,32.09 151.77,32.04 153.10,32.01 154.43,31.92 155.76,31.87 157.09,31.76 158.42,31.64 159.75,31.60 161.08,31.50 162.41,31.46 163.74,31.46 165.07,31.38 166.40,31.26 167.73,31.22 169.06,31.15 170.39,31.05 171.72,31.05 173.05,31.01 174.38,30.95 175.71,30.91 177.04,30.78 178.37,30.73 179.70,30.64 181.03,30.57 182.36,30.57 183.69,30.57 185.02,30.54 186.35,30.46 187.68,30.43 189.01,30.38 190.34,30.38 191.67,30.30 193.00,30.19 194.33,30.10 195.66,30.03 196.99,29.96 198.32,29.96 199.65,29.72 200.98,29.72 202.31,29.68 203.64,29.60 204.97,29.60 206.30,29.53 207.63,29.49 208.96,29.39 210.29,29.35 211.62,29.23 212.95,29.18 214.28,29.11 215.61,29.08 216.94,29.04 218.27,29.04 219.60,28.98 220.93,28.98 222.26,28.94 223.59,28.94 224.92,28.86 226.25,28.86 227.58,28.82 228.91,28.82 230.24,28.74 231.57,28.70 232.90,28.70 234.23,28.67 235.56,28.64 236.89,28.64 238.22,28.64 239.55,28.54 240.88,28.54 242.21,28.51 243.54,28.46 244.87,28.46 246.20,28.46 247.53,28.43 248.86,28.37 250.19,28.24 251.52,28.15 252.85,28.15 254.18,27.98 255.51,27.95 256.84,27.95 258.17,27.85 259.50,27.82 260.83,27.78 262.16,27.75 263.49,27.75 264.82,27.69 266.15,27.62 267.48,27.59 268.81,27.50 270.14,27.50 271.47,27.40 272.80,27.37 274.13,27.34 275.46,27.28 276.79,27.22 278.12,27.19 279.45,27.05 280.78,27.02 282.11,26.87 283.44,26.74 284.77,26.53 286.10,26.34 287.43,26.21 288.76,26.03 290.09,25.90 291.42,25.81 292.75,25.62 294.08,25.49 295.41,25.30 296.74,25.15 298.07,24.87 299.40,24.71 300.73,24.53 302.06,24.36 303.39,24.30 304.72,24.18 306.05,24.05 307.38,23.80 308.71,23.61 310.04,23.35 311.37,23.13 312.70,23.01 314.03,22.85 315.36,22.85 316.69,22.67 318.02,22.64 319.35,22.51 320.68,22.45 322.01,22.39 323.34,22.39 324.67,22.39 326.00,22.33 327.33,22.33 328.66,22.29 329.99,22.26 331.32,22.26 332.65,22.26 333.98,22.23 335.31,22.20 336.64,22.14 337.97,22.14 339.30,22.11 340.63,22.11 341.96,22.07 343.29,22.04 344.62,22.04 345.95,22.04 347.28,22.04 348.61,22.04 349.94,22.04 351.27,22.04 352.60,22.00 353.93,22.00 355.26,22.00 356.59,22.00 357.92,22.00 359.25,22.00 360.58,22.00 361.91,22.00 363.24,22.00 364.57,22.00 365.90,22.00 367.23,22.00 368.56,22.00 369.89,22.00 371.22,22.00 372.55,22.00 373.88,22.00 375.21,22.00 376.54,22.00 377.87,22.00 379.20,22.00 380.53,22.00 381.86,22.00 383.19,22.00 384.52,22.00 385.85,22.00 387.18,22.00 388.51,22.00 389.84,22.00 391.17,22.00 392.50,22.00 393.83,22.00 395.16,22.00 396.49,22.00 397.82,22.00 399.15,22.00 400.48,22.00 401.81,22.00 403.14,22.00 404.47,22.00 405.80,22.00 407.13,22.00 408.46,22.00 409.79,22.00 411.12,22.00 412.45,22.00 413.78,22.00 415.11,22.00 416.44,22.00 417.77,22.00 419.10,22.00 420.43,22.00 421.76,22.00 423.09,22.00 424.42,22.00 425.75,22.00 427.08,22.00 428.41,22.00 429.74,22.00 431.07,22.00 432.40,22.00 433.73,22.00 435.06,22.00 436.39,22.00 437.72,22.00 439.05,22.00 440.38,22.00 441.71,22.00 443.04,22.00 444.37,22.00 445.70,22.00 447.03,22.00 448.36,22.00 449.69,22.00 451.02,22.00 452.35,22.00 453.68,22.00 455.01,22.00 456.34,22.00 457.67,22.00 459.00,22.00"/>
 <polyline class="complexity-curve cg-oxford" points="60.00,216.00 61.33,215.93 62.66,214.31 63.99,213.14 65.32,210.66 66.65,205.67 67.98,201.97 69.31,197.03 70.64,189.37 71.97,182.68 73.30,175.25 74.63,168.92 75.96,159.80 77.29,150.86 78.62,142.21 79.95,132.30 81.28,123.06 82.61,114.12 83.94,105.33 85.27,97.37 86.60,90.54 87.93,84.60 89.26,80.05 90.59,73.63 91.92,68.92 93.25,64.70 94.58,60.71 95.91,57.40 97.24,54.54 98.57,52.03 99.90,49.79 101.23,47.47 102.56,45.53 103.89,43.94 105.22,42.61 106.55,41.34 107.88,40.11 109.21,38.89 110.54,37.75 111.87,36.53 113.20,35.99 114.53,35.17 115.86,34.51 117.19,33.60 118.52,33.13 119.85,32.10 121.18,31.23 122.51,31.03 123.84,30.19 125.17,29.87 126.50,29.45 127.83,29.25 129.16,28.31 130.49,27.99 131.82,27.73 133.15,27.62 134.48,27.46 135.81,27.22 137.14,26.91 138.47,26.45 139.80,26.26 141.13,26.21 142.46,26.09 143.79,25.98 145.12,25.57 146.45,25.35 147.78,24.93 149.11,24.81 150.44,24.78 151.77,24.53 153.10,24.41 154.43,24.18 155.76,24.09 157.09,23.97 158.42,23.86 159.75,23.67 161.08,23.56 162.41,23.46 163.74,23.46 165.07,23.35 166.40,23.35 167.73,23.35 169.06,23.35 170.39,23.24 171.72,23.24 173.05,23.24 174.38,23.14 175.71,23.03 177.04,22.94 178.37,22.84 179.70,22.84 181.03,22.73 182.36,22.73 183.69,22.73 185.02,22.73 186.35,22.73 187.68,22.73 189.01,22.73 190.34,22.73 191.67,22.73 193.00,22.73 194.33,22.73 195.66,22.73 196.99,22.62 198.32,22.62 199.65,22.62 200.98,22.62 202.31,22.62 203.64,22.55 204.97,22.55 206.30,22.55 207.63,22.55 208.96,22.55 210.29,22.55 211.62,22.55 212.95,22.55 214.28,22.55 215.61,22.55 216.94,22.43 218.27,22.43 219.60,22.43 220.93,22.43 222.26,22.43 223.59,22.32 224.92,22.32 226.25,22.32 227.58,22.32 228.91,22.32 230.24,22.32 231.57,22.32 232.90,22.25 234.23,22.25 235.56,22.25 236.89,22.25 238.22,22.25 239.55,22.25 240.88,22.25 242.21,22.23 243.54,22.23 244.87,22.23 246.20,22.23 247.53,22.23 248.86,22.23 250.19,22.23 251.52,22.23 252.85,22.23 254.18,22.23 255.51,22.23 256.84,22.23 258.17,22.23 259.50,22.11 260.83,22.11 262.16,22.11 263.49,22.11 264.82,22.11 266.15,22.11 267.48,22.11 268.81,22.11 270.14,22.11 271.47,22.11 272.80,22.11 274.13,22.11 275.46,22.11 276.79,22.11 278.12,22.11 279.45,22.11 280.78,22.11 282.11,22.11 283.44,22.11 284.77,22.11 286.10,22.11 287.43,22.11 288.76,22.11 290.09,22.11 291.42,22.11 292.75,22.11 294.08,22.11 295.41,22.11 296.74,22.11 298.07,22.11 299.40,22.11 300.73,22.11 302.06,22.11 303.39,22.11 304.72,22.11 306.05,22.11 307.38,22.11 308.71,22.11 310.04,22.11 311.37,22.11 312.70,22.11 314.03,22.11 315.36,22.11 316.69,22.11 318.02,22.11 319.35,22.11 320.68,22.11 322.01,22.11 323.34,22.11 324.67,22.11 326.00,22.11 327.33,22.11 328.66,22.11 329.99,22.11 331.32,22.11 332.65,22.11 333.98,22.11 335.31,22.11 336.64,22.11 337.97,22.11 339.30,22.11 340.63,22.11 341.96,22.11 343.29,22.11 344.62,22.11 345.95,22.11 347.28,22.11 348.61,22.11 349.94,22.11 351.27,22.11 352.60,22.11 353.93,22.11 355.26,22.11 356.59,22.11 357.92,22.11 359.25,22.11 360.58,22.11 361.91,22.11 363.24,22.11 364.57,22.11 365.90,22.11 367.23,22.11 368.56,22.11 369.89,22.11 371.22,22.11 372.55,22.11 373.88,22.11 375.21,22.11 376.54,22.11 377.87,22.11 379.20,22.11 380.53,22.11 381.86,22.11 383.19,22.11 384.52,22.11 385.85,22.11 387.18,22.11 388.51,22.11 389.84,22.11 391.17,22.11 392.50,22.11 393.83,22.11 395.16,22.11 396.49,22.11 397.82,22.11 399.15,22.11 400.48,22.11 401.81,22.11 403.14,22.11 404.47,22.11 405.80,22.11 407.13,22.11 408.46,22.11 409.79,22.11 411.12,22.11 412.45,22.11 413.78,22.11 415.11,22.11 416.44,22.11 417.77,22.11 419.10,22.11 420.43,22.11 421.76,22.11 423.09,22.00 424.42,22.00 425.75,22.00 427.08,22.00 428.41,22.00 429.74,22.00 431.07,22.00 432.40,22.00 433.73,22.00 435.06,22.00 436.39,22.00 437.72,22.00 439.05,22.00 440.38,22.00 441.71,22.00 443.04,22.00 444.37,22.00 445.70,22.00 447.03,22.00 448.36,22.00 449.69,22.00 451.02,22.00 452.35,22.00 453.68,22.00 455.01,22.00 456.34,22.00 457.67,22.00 459.00,22.00"/>
-<polyline class="complexity-curve cg-longrecon" points="60.00,216.00 61.33,215.96 62.66,215.80 63.99,215.60 65.32,215.28 66.65,214.92 67.98,214.44 69.31,213.62 70.64,212.95 71.97,212.16 73.30,211.23 74.63,210.30 75.96,209.09 77.29,208.16 78.62,206.95 79.95,205.81 81.28,204.74 82.61,203.78 83.94,202.93 85.27,202.04 86.60,201.22 87.93,200.30 89.26,199.33 90.59,198.35 91.92,197.33 93.25,196.34 94.58,195.26 95.91,194.15 97.24,193.18 98.57,192.09 99.90,191.04 101.23,189.80 102.56,188.79 103.89,187.71 105.22,186.67 106.55,185.62 107.88,184.49 109.21,183.57 110.54,182.62 111.87,181.69 113.20,180.65 114.53,179.55 115.86,178.55 117.19,177.36 118.52,176.06 119.85,174.67 121.18,173.47 122.51,172.30 123.84,171.06 125.17,169.79 126.50,168.56 127.83,167.38 129.16,166.16 130.49,165.07 131.82,164.11 133.15,163.08 134.48,161.99 135.81,160.84 137.14,159.67 138.47,158.56 139.80,157.46 141.13,156.33 142.46,155.22 143.79,153.86 145.12,152.85 146.45,151.85 147.78,150.64 149.11,149.60 150.44,148.55 151.77,147.45 153.10,146.13 154.43,144.98 155.76,144.05 157.09,142.88 158.42,141.90 159.75,140.84 161.08,139.76 162.41,138.70 163.74,137.57 165.07,136.72 166.40,135.75 167.73,134.78 169.06,133.78 170.39,132.86 171.72,131.84 173.05,130.89 174.38,129.86 175.71,128.90 177.04,127.93 178.37,126.92 179.70,125.98 181.03,125.17 182.36,124.25 183.69,123.26 185.02,122.42 186.35,121.50 187.68,120.57 189.01,119.68 190.34,118.78 191.67,117.76 193.00,116.78 194.33,115.86 195.66,114.92 196.99,113.79 198.32,112.66 199.65,111.53 200.98,110.63 202.31,109.53 203.64,108.46 204.97,107.31 206.30,106.30 207.63,105.12 208.96,104.01 210.29,102.96 211.62,102.08 212.95,101.14 214.28,100.17 215.61,99.24 216.94,98.28 218.27,97.39 219.60,96.24 220.93,95.16 222.26,94.05 223.59,92.87 224.92,91.44 226.25,90.34 227.58,89.21 228.91,88.10 230.24,87.04 231.57,85.81 232.90,84.56 234.23,83.33 235.56,82.20 236.89,80.73 238.22,79.40 239.55,78.19 240.88,77.28 242.21,76.26 243.54,74.98 244.87,73.72 246.20,72.27 247.53,71.05 248.86,70.05 250.19,68.87 251.52,67.81 252.85,66.76 254.18,65.56 255.51,64.42 256.84,63.38 258.17,62.16 259.50,61.26 260.83,60.24 262.16,59.26 263.49,58.30 264.82,57.45 266.15,56.66 267.48,55.82 268.81,55.02 270.14,54.09 271.47,53.31 272.80,52.43 274.13,51.27 275.46,50.18 276.79,49.25 278.12,47.70 279.45,46.11 280.78,44.66 282.11,43.26 283.44,42.37 284.77,41.46 286.10,40.73 287.43,40.21 288.76,39.60 290.09,38.81 291.42,38.19 292.75,37.58 294.08,37.10 295.41,36.67 296.74,36.20 298.07,35.58 299.40,35.07 300.73,34.53 302.06,34.05 303.39,33.67 304.72,33.29 306.05,33.00 307.38,32.65 308.71,32.33 310.04,31.96 311.37,31.63 312.70,31.29 314.03,31.02 315.36,30.77 316.69,30.54 318.02,30.30 319.35,30.01 320.68,29.72 322.01,29.54 323.34,29.31 324.67,29.00 326.00,28.80 327.33,28.60 328.66,28.42 329.99,28.21 331.32,28.00 332.65,27.84 333.98,27.69 335.31,27.57 336.64,27.45 337.97,27.34 339.30,27.18 340.63,27.07 341.96,26.94 343.29,26.82 344.62,26.68 345.95,26.59 347.28,26.46 348.61,26.33 349.94,26.18 351.27,26.04 352.60,25.94 353.93,25.84 355.26,25.74 356.59,25.59 357.92,25.52 359.25,25.39 360.58,25.33 361.91,25.25 363.24,25.14 364.57,25.05 365.90,24.95 367.23,24.82 368.56,24.71 369.89,24.61 371.22,24.52 372.55,24.41 373.88,24.35 375.21,24.28 376.54,24.22 377.87,24.13 379.20,24.04 380.53,23.95 381.86,23.87 383.19,23.82 384.52,23.76 385.85,23.69 387.18,23.61 388.51,23.55 389.84,23.50 391.17,23.48 392.50,23.45 393.83,23.40 395.16,23.38 396.49,23.34 397.82,23.29 399.15,23.26 400.48,23.24 401.81,23.22 403.14,23.20 404.47,23.17 405.80,23.14 407.13,23.12 408.46,23.09 409.79,23.07 411.12,23.06 412.45,23.03 413.78,23.02 415.11,23.00 416.44,22.98 417.77,22.96 419.10,22.94 420.43,22.93 421.76,22.90 423.09,22.90 424.42,22.88 425.75,22.85 427.08,22.84 428.41,22.81 429.74,22.81 431.07,22.79 432.40,22.78 433.73,22.76 435.06,22.74 436.39,22.72 437.72,22.71 439.05,22.69 440.38,22.67 441.71,22.65 443.04,22.64 444.37,22.63 445.70,22.62 447.03,22.60 448.36,22.60 449.69,22.59 451.02,22.58 452.35,22.57 453.68,22.57 455.01,22.55 456.34,22.55 457.67,22.53 459.00,22.50"/>
+<polyline class="complexity-curve cg-longrecon" points="60.00,216.00 61.33,215.91 62.66,215.62 63.99,215.14 65.32,214.73 66.65,214.11 67.98,213.34 69.31,212.29 70.64,211.35 71.97,210.41 73.30,209.39 74.63,208.29 75.96,207.08 77.29,206.10 78.62,204.83 79.95,203.66 81.28,202.51 82.61,201.45 83.94,200.44 85.27,199.40 86.60,198.50 87.93,197.41 89.26,196.37 90.59,195.33 91.92,194.23 93.25,193.16 94.58,191.94 95.91,190.72 97.24,189.66 98.57,188.46 99.90,187.25 101.23,185.89 102.56,184.86 103.89,183.75 105.22,182.69 106.55,181.67 107.88,180.61 109.21,179.74 110.54,178.81 111.87,177.93 113.20,176.96 114.53,175.92 115.86,174.99 117.19,173.87 118.52,172.71 119.85,171.40 121.18,170.18 122.51,168.88 123.84,167.61 125.17,166.29 126.50,164.93 127.83,163.74 129.16,162.45 130.49,161.19 131.82,160.11 133.15,159.02 134.48,157.82 135.81,156.53 137.14,155.24 138.47,153.90 139.80,152.77 141.13,151.55 142.46,150.04 143.79,148.31 145.12,147.08 146.45,145.73 147.78,144.35 149.11,143.19 150.44,142.08 151.77,140.90 153.10,139.60 154.43,138.44 155.76,137.24 157.09,135.99 158.42,134.91 159.75,133.75 161.08,132.61 162.41,131.49 163.74,130.19 165.07,129.19 166.40,128.05 167.73,127.01 169.06,125.79 170.39,124.74 171.72,123.66 173.05,122.60 174.38,121.37 175.71,120.18 177.04,119.03 178.37,117.93 179.70,116.87 181.03,115.96 182.36,115.01 183.69,113.99 185.02,113.06 186.35,112.09 187.68,111.14 189.01,110.17 190.34,109.22 191.67,108.19 193.00,107.17 194.33,106.21 195.66,105.25 196.99,104.13 198.32,103.03 199.65,101.97 200.98,101.06 202.31,99.93 203.64,98.90 204.97,97.77 206.30,96.81 207.63,95.68 208.96,94.60 210.29,93.64 211.62,92.79 212.95,91.90 214.28,91.00 215.61,90.14 216.94,89.25 218.27,88.42 219.60,87.37 220.93,86.35 222.26,85.33 223.59,84.23 224.92,82.99 226.25,82.03 227.58,80.98 228.91,79.92 230.24,78.91 231.57,77.82 232.90,76.76 234.23,75.70 235.56,74.70 236.89,73.41 238.22,72.24 239.55,71.15 240.88,70.31 242.21,69.40 243.54,68.16 244.87,67.04 246.20,65.79 247.53,64.65 248.86,63.78 250.19,62.72 251.52,61.78 252.85,60.87 254.18,59.82 255.51,58.80 256.84,57.90 258.17,56.87 259.50,56.09 260.83,55.20 262.16,54.34 263.49,53.52 264.82,52.79 266.15,52.11 267.48,51.37 268.81,50.66 270.14,49.87 271.47,49.19 272.80,48.42 274.13,47.45 275.46,46.45 276.79,45.62 278.12,44.32 279.45,43.01 280.78,41.81 282.11,40.64 283.44,39.88 284.77,39.10 286.10,38.47 287.43,37.95 288.76,37.36 290.09,36.65 291.42,36.08 292.75,35.49 294.08,35.05 295.41,34.64 296.74,34.21 298.07,33.69 299.40,33.23 300.73,32.76 302.06,32.36 303.39,32.03 304.72,31.71 306.05,31.45 307.38,31.14 308.71,30.86 310.04,30.54 311.37,30.25 312.70,29.94 314.03,29.71 315.36,29.49 316.69,29.27 318.02,29.06 319.35,28.81 320.68,28.55 322.01,28.38 323.34,28.17 324.67,27.91 326.00,27.74 327.33,27.56 328.66,27.40 329.99,27.21 331.32,27.02 332.65,26.87 333.98,26.74 335.31,26.65 336.64,26.54 337.97,26.45 339.30,26.31 340.63,26.22 341.96,26.10 343.29,25.99 344.62,25.88 345.95,25.80 347.28,25.69 348.61,25.58 349.94,25.45 351.27,25.34 352.60,25.26 353.93,25.18 355.26,25.09 356.59,24.98 357.92,24.92 359.25,24.81 360.58,24.75 361.91,24.68 363.24,24.59 364.57,24.52 365.90,24.44 367.23,24.34 368.56,24.24 369.89,24.16 371.22,24.08 372.55,23.99 373.88,23.94 375.21,23.88 376.54,23.84 377.87,23.75 379.20,23.68 380.53,23.61 381.86,23.54 383.19,23.50 384.52,23.45 385.85,23.39 387.18,23.33 388.51,23.28 389.84,23.24 391.17,23.22 392.50,23.19 393.83,23.16 395.16,23.14 396.49,23.10 397.82,23.06 399.15,23.04 400.48,23.02 401.81,23.00 403.14,22.99 404.47,22.96 405.80,22.93 407.13,22.92 408.46,22.89 409.79,22.88 411.12,22.86 412.45,22.84 413.78,22.83 415.11,22.82 416.44,22.80 417.77,22.79 419.10,22.77 420.43,22.76 421.76,22.74 423.09,22.73 424.42,22.72 425.75,22.69 427.08,22.68 428.41,22.66 429.74,22.66 431.07,22.64 432.40,22.64 433.73,22.62 435.06,22.60 436.39,22.59 437.72,22.58 439.05,22.56 440.38,22.54 441.71,22.53 443.04,22.52 444.37,22.51 445.70,22.50 447.03,22.49 448.36,22.49 449.69,22.48 451.02,22.47 452.35,22.47 453.68,22.46 455.01,22.45 456.34,22.44 457.67,22.43 459.00,22.41"/>
 </svg>
               <div class="complexity-tooltip" id="complexity-cdf-tooltip" role="tooltip" hidden></div>
             </div>
@@ -360,55 +399,59 @@
 <text class="complexity-tick" x="51" y="26.00" text-anchor="end">100</text>
 <path class="complexity-axis" d="M60.00 216v5"/>
 <text class="complexity-tick" x="60.00" y="236" text-anchor="middle">0</text>
-<path class="complexity-axis" d="M139.80 216v5"/>
-<text class="complexity-tick" x="139.80" y="236" text-anchor="middle">50</text>
-<path class="complexity-axis" d="M219.60 216v5"/>
-<text class="complexity-tick" x="219.60" y="236" text-anchor="middle">100</text>
-<path class="complexity-axis" d="M299.40 216v5"/>
-<text class="complexity-tick" x="299.40" y="236" text-anchor="middle">150</text>
-<path class="complexity-axis" d="M379.20 216v5"/>
-<text class="complexity-tick" x="379.20" y="236" text-anchor="middle">200</text>
+<path class="complexity-axis" d="M126.50 216v5"/>
+<text class="complexity-tick" x="126.50" y="236" text-anchor="middle">50</text>
+<path class="complexity-axis" d="M193.00 216v5"/>
+<text class="complexity-tick" x="193.00" y="236" text-anchor="middle">100</text>
+<path class="complexity-axis" d="M259.50 216v5"/>
+<text class="complexity-tick" x="259.50" y="236" text-anchor="middle">150</text>
+<path class="complexity-axis" d="M326.00 216v5"/>
+<text class="complexity-tick" x="326.00" y="236" text-anchor="middle">200</text>
+<path class="complexity-axis" d="M392.50 216v5"/>
+<text class="complexity-tick" x="392.50" y="236" text-anchor="middle">250</text>
 <path class="complexity-axis" d="M459.00 216v5"/>
-<text class="complexity-tick" x="459.00" y="236" text-anchor="middle">250</text>
+<text class="complexity-tick" x="459.00" y="236" text-anchor="middle">300</text>
 <path class="complexity-axis" d="M60 22V216H459"/>
 <text class="complexity-axis-label" x="259.5" y="259" text-anchor="middle">Elevation span (m)</text>
 <text class="complexity-axis-label" transform="translate(16 119.0) rotate(-90)" text-anchor="middle">Travel at >20° (%)</text>
-<g class="complexity-sequence" data-sequence="00" transform="translate(65.87 215.84)"><title>KITTI · 00 · 3.7 m elevation span · 0.1% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
-<g class="complexity-sequence" data-sequence="01" transform="translate(114.30 216.00)"><title>KITTI · 01 · 34.0 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
-<g class="complexity-sequence" data-sequence="02" transform="translate(161.85 216.00)"><title>KITTI · 02 · 63.8 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
-<g class="complexity-sequence" data-sequence="03" transform="translate(69.96 216.00)"><title>KITTI · 03 · 6.2 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
-<g class="complexity-sequence" data-sequence="04" transform="translate(72.94 216.00)"><title>KITTI · 04 · 8.1 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
-<g class="complexity-sequence" data-sequence="05" transform="translate(71.46 216.00)"><title>KITTI · 05 · 7.2 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
-<g class="complexity-sequence" data-sequence="06" transform="translate(72.31 216.00)"><title>KITTI · 06 · 7.7 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
-<g class="complexity-sequence" data-sequence="07" transform="translate(64.18 216.00)"><title>KITTI · 07 · 2.6 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
-<g class="complexity-sequence" data-sequence="08" transform="translate(87.47 214.85)"><title>KITTI · 08 · 17.2 m elevation span · 0.6% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
-<g class="complexity-sequence" data-sequence="09" transform="translate(120.05 216.00)"><title>KITTI · 09 · 37.6 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
-<g class="complexity-sequence" data-sequence="10" transform="translate(91.56 216.00)"><title>KITTI · 10 · 19.8 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
-<g class="complexity-sequence" data-sequence="campus_train0" transform="translate(81.75 216.00)"><title>VBR vehicle · campus_train0 · 13.6 m elevation span · 0.0% at &gt;20°</title><rect class="complexity-point cg-vbr-vehicle" x="-4" y="-4" width="8" height="8" rx=".5"/></g>
-<g class="complexity-sequence" data-sequence="campus_train1" transform="translate(68.50 216.00)"><title>VBR vehicle · campus_train1 · 5.3 m elevation span · 0.0% at &gt;20°</title><rect class="complexity-point cg-vbr-vehicle" x="-4" y="-4" width="8" height="8" rx=".5"/></g>
-<g class="complexity-sequence" data-sequence="ciampino_train1" transform="translate(100.99 215.48)"><title>VBR vehicle · ciampino_train1 · 25.7 m elevation span · 0.3% at &gt;20°</title><rect class="complexity-point cg-vbr-vehicle" x="-4" y="-4" width="8" height="8" rx=".5"/></g>
-<g class="complexity-sequence" data-sequence="colosseo_train0" transform="translate(68.18 208.89)"><title>VBR handheld · colosseo_train0 · 5.1 m elevation span · 3.7% at &gt;20°</title><path class="complexity-point cg-vbr-handheld" d="M0 -4.8 4.6 3.8H-4.6Z"/></g>
-<g class="complexity-sequence" data-sequence="diag_train0" transform="translate(87.72 196.01)"><title>VBR handheld · diag_train0 · 17.4 m elevation span · 10.3% at &gt;20°</title><path class="complexity-point cg-vbr-handheld" d="M0 -4.8 4.6 3.8H-4.6Z"/></g>
-<g class="complexity-sequence" data-sequence="pincio_train0" transform="translate(86.27 206.07)"><title>VBR handheld · pincio_train0 · 16.5 m elevation span · 5.1% at &gt;20°</title><path class="complexity-point cg-vbr-handheld" d="M0 -4.8 4.6 3.8H-4.6Z"/></g>
-<g class="complexity-sequence" data-sequence="spagna_train0" transform="translate(113.94 183.25)"><title>VBR handheld · spagna_train0 · 33.8 m elevation span · 16.9% at &gt;20°</title><path class="complexity-point cg-vbr-handheld" d="M0 -4.8 4.6 3.8H-4.6Z"/></g>
-<g class="complexity-sequence" data-sequence="bodleian-library-02" transform="translate(63.43 198.82)"><title>Oxford Spires · bodleian-library-02 · 2.1 m elevation span · 8.9% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g class="complexity-sequence" data-sequence="christ-church-02" transform="translate(61.14 213.67)"><title>Oxford Spires · christ-church-02 · 0.7 m elevation span · 1.2% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g class="complexity-sequence" data-sequence="christ-church-03" transform="translate(61.38 201.83)"><title>Oxford Spires · christ-church-03 · 0.9 m elevation span · 7.3% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g class="complexity-sequence" data-sequence="christ-church-05" transform="translate(70.17 198.45)"><title>Oxford Spires · christ-church-05 · 6.4 m elevation span · 9.0% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g class="complexity-sequence" data-sequence="keble-college-02" transform="translate(67.60 204.30)"><title>Oxford Spires · keble-college-02 · 4.8 m elevation span · 6.0% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g class="complexity-sequence" data-sequence="keble-college-03" transform="translate(67.44 178.78)"><title>Oxford Spires · keble-college-03 · 4.7 m elevation span · 19.2% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g class="complexity-sequence" data-sequence="keble-college-04" transform="translate(60.50 216.00)"><title>Oxford Spires · keble-college-04 · 0.3 m elevation span · 0.0% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g class="complexity-sequence" data-sequence="keble-college-05" transform="translate(69.15 184.14)"><title>Oxford Spires · keble-college-05 · 5.7 m elevation span · 16.4% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g class="complexity-sequence" data-sequence="observatory-quarter-01" transform="translate(61.72 213.07)"><title>Oxford Spires · observatory-quarter-01 · 1.1 m elevation span · 1.5% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g class="complexity-sequence" data-sequence="observatory-quarter-02" transform="translate(61.62 211.01)"><title>Oxford Spires · observatory-quarter-02 · 1.0 m elevation span · 2.6% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g class="complexity-sequence" data-sequence="Seq-01" transform="translate(125.43 68.45)"><title>LongRecon · Seq-01 · 41.0 m elevation span · 76.1% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
-<g class="complexity-sequence" data-sequence="Seq-02" transform="translate(123.51 55.37)"><title>LongRecon · Seq-02 · 39.8 m elevation span · 82.8% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
-<g class="complexity-sequence" data-sequence="Seq-03" transform="translate(114.77 71.77)"><title>LongRecon · Seq-03 · 34.3 m elevation span · 74.3% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
-<g class="complexity-sequence" data-sequence="Seq-04" transform="translate(447.07 40.29)"><title>LongRecon · Seq-04 · 242.5 m elevation span · 90.6% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
-<g class="complexity-sequence" data-sequence="Seq-05" transform="translate(222.80 45.12)"><title>LongRecon · Seq-05 · 102.0 m elevation span · 88.1% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
-<g class="complexity-sequence" data-sequence="Seq-06" transform="translate(116.87 69.14)"><title>LongRecon · Seq-06 · 35.6 m elevation span · 75.7% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
-<g class="complexity-sequence" data-sequence="Seq-07" transform="translate(259.71 48.09)"><title>LongRecon · Seq-07 · 125.1 m elevation span · 86.5% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
-<g class="complexity-sequence" data-sequence="Seq-08" transform="translate(164.82 60.56)"><title>LongRecon · Seq-08 · 65.7 m elevation span · 80.1% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
+<g class="complexity-sequence" data-sequence="00" transform="translate(64.89 215.84)"><title>KITTI · 00 · 3.7 m elevation span · 0.1% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
+<g class="complexity-sequence" data-sequence="01" transform="translate(105.25 216.00)"><title>KITTI · 01 · 34.0 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
+<g class="complexity-sequence" data-sequence="02" transform="translate(144.87 216.00)"><title>KITTI · 02 · 63.8 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
+<g class="complexity-sequence" data-sequence="03" transform="translate(68.30 216.00)"><title>KITTI · 03 · 6.2 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
+<g class="complexity-sequence" data-sequence="04" transform="translate(70.78 216.00)"><title>KITTI · 04 · 8.1 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
+<g class="complexity-sequence" data-sequence="05" transform="translate(69.55 216.00)"><title>KITTI · 05 · 7.2 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
+<g class="complexity-sequence" data-sequence="06" transform="translate(70.25 216.00)"><title>KITTI · 06 · 7.7 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
+<g class="complexity-sequence" data-sequence="07" transform="translate(63.48 216.00)"><title>KITTI · 07 · 2.6 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
+<g class="complexity-sequence" data-sequence="08" transform="translate(82.89 214.85)"><title>KITTI · 08 · 17.2 m elevation span · 0.6% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
+<g class="complexity-sequence" data-sequence="09" transform="translate(110.04 216.00)"><title>KITTI · 09 · 37.6 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
+<g class="complexity-sequence" data-sequence="10" transform="translate(86.30 216.00)"><title>KITTI · 10 · 19.8 m elevation span · 0.0% at &gt;20°</title><circle class="complexity-point cg-kitti" cx="0" cy="0" r="3.8"/></g>
+<g class="complexity-sequence" data-sequence="campus_train0" transform="translate(78.12 216.00)"><title>VBR vehicle · campus_train0 · 13.6 m elevation span · 0.0% at &gt;20°</title><rect class="complexity-point cg-vbr-vehicle" x="-4" y="-4" width="8" height="8" rx=".5"/></g>
+<g class="complexity-sequence" data-sequence="campus_train1" transform="translate(67.08 216.00)"><title>VBR vehicle · campus_train1 · 5.3 m elevation span · 0.0% at &gt;20°</title><rect class="complexity-point cg-vbr-vehicle" x="-4" y="-4" width="8" height="8" rx=".5"/></g>
+<g class="complexity-sequence" data-sequence="ciampino_train1" transform="translate(94.16 215.48)"><title>VBR vehicle · ciampino_train1 · 25.7 m elevation span · 0.3% at &gt;20°</title><rect class="complexity-point cg-vbr-vehicle" x="-4" y="-4" width="8" height="8" rx=".5"/></g>
+<g class="complexity-sequence" data-sequence="colosseo_train0" transform="translate(66.82 208.89)"><title>VBR handheld · colosseo_train0 · 5.1 m elevation span · 3.7% at &gt;20°</title><path class="complexity-point cg-vbr-handheld" d="M0 -4.8 4.6 3.8H-4.6Z"/></g>
+<g class="complexity-sequence" data-sequence="diag_train0" transform="translate(83.10 196.01)"><title>VBR handheld · diag_train0 · 17.4 m elevation span · 10.3% at &gt;20°</title><path class="complexity-point cg-vbr-handheld" d="M0 -4.8 4.6 3.8H-4.6Z"/></g>
+<g class="complexity-sequence" data-sequence="pincio_train0" transform="translate(81.89 206.07)"><title>VBR handheld · pincio_train0 · 16.5 m elevation span · 5.1% at &gt;20°</title><path class="complexity-point cg-vbr-handheld" d="M0 -4.8 4.6 3.8H-4.6Z"/></g>
+<g class="complexity-sequence" data-sequence="spagna_train0" transform="translate(104.95 183.25)"><title>VBR handheld · spagna_train0 · 33.8 m elevation span · 16.9% at &gt;20°</title><path class="complexity-point cg-vbr-handheld" d="M0 -4.8 4.6 3.8H-4.6Z"/></g>
+<g class="complexity-sequence" data-sequence="bodleian-library-02" transform="translate(62.86 198.82)"><title>Oxford Spires · bodleian-library-02 · 2.1 m elevation span · 8.9% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="complexity-sequence" data-sequence="christ-church-02" transform="translate(60.95 213.67)"><title>Oxford Spires · christ-church-02 · 0.7 m elevation span · 1.2% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="complexity-sequence" data-sequence="christ-church-03" transform="translate(61.15 201.83)"><title>Oxford Spires · christ-church-03 · 0.9 m elevation span · 7.3% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="complexity-sequence" data-sequence="christ-church-05" transform="translate(68.48 198.45)"><title>Oxford Spires · christ-church-05 · 6.4 m elevation span · 9.0% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="complexity-sequence" data-sequence="keble-college-02" transform="translate(66.33 204.30)"><title>Oxford Spires · keble-college-02 · 4.8 m elevation span · 6.0% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="complexity-sequence" data-sequence="keble-college-03" transform="translate(66.20 178.78)"><title>Oxford Spires · keble-college-03 · 4.7 m elevation span · 19.2% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="complexity-sequence" data-sequence="keble-college-04" transform="translate(60.42 216.00)"><title>Oxford Spires · keble-college-04 · 0.3 m elevation span · 0.0% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="complexity-sequence" data-sequence="keble-college-05" transform="translate(67.63 184.14)"><title>Oxford Spires · keble-college-05 · 5.7 m elevation span · 16.4% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="complexity-sequence" data-sequence="observatory-quarter-01" transform="translate(61.44 213.07)"><title>Oxford Spires · observatory-quarter-01 · 1.1 m elevation span · 1.5% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="complexity-sequence" data-sequence="observatory-quarter-02" transform="translate(61.35 211.01)"><title>Oxford Spires · observatory-quarter-02 · 1.0 m elevation span · 2.6% at &gt;20°</title><path class="complexity-point cg-oxford" d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="complexity-sequence" data-sequence="Seq-01" transform="translate(114.52 68.45)"><title>LongRecon · Seq-01 Park · 41.0 m elevation span · 76.1% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
+<g class="complexity-sequence" data-sequence="Seq-02" transform="translate(112.93 55.37)"><title>LongRecon · Seq-02 Paris · 39.8 m elevation span · 82.8% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
+<g class="complexity-sequence" data-sequence="Seq-03" transform="translate(105.64 71.77)"><title>LongRecon · Seq-03 Rome · 34.3 m elevation span · 74.3% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
+<g class="complexity-sequence" data-sequence="Seq-04" transform="translate(382.56 40.29)"><title>LongRecon · Seq-04 Castle · 242.5 m elevation span · 90.6% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
+<g class="complexity-sequence" data-sequence="Seq-05" transform="translate(195.67 45.12)"><title>LongRecon · Seq-05 Hillside · 102.0 m elevation span · 88.1% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
+<g class="complexity-sequence" data-sequence="Seq-06" transform="translate(107.39 69.14)"><title>LongRecon · Seq-06 Venice · 35.6 m elevation span · 75.7% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
+<g class="complexity-sequence" data-sequence="Seq-07" transform="translate(226.43 48.09)"><title>LongRecon · Seq-07 Tower · 125.1 m elevation span · 86.5% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
+<g class="complexity-sequence" data-sequence="Seq-08" transform="translate(147.35 60.56)"><title>LongRecon · Seq-08 Toskov · 65.7 m elevation span · 80.1% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
+<g class="complexity-sequence" data-sequence="Seq-09" transform="translate(107.42 65.69)"><title>LongRecon · Seq-09 Warzone · 35.7 m elevation span · 77.5% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
+<g class="complexity-sequence" data-sequence="Seq-10" transform="translate(400.25 85.87)"><title>LongRecon · Seq-10 Forest · 255.8 m elevation span · 67.1% at &gt;20°</title><circle class="complexity-point cg-longrecon" cx="0" cy="0" r="4.5"/></g>
 </svg>
               <div class="complexity-tooltip" id="complexity-scatter-tooltip" role="tooltip" hidden></div>
             </div>
@@ -420,7 +463,7 @@
 <li class="cg-vbr-vehicle"><span aria-hidden="true"></span>VBR vehicle (3)</li>
 <li class="cg-vbr-handheld"><span aria-hidden="true"></span>VBR handheld (4)</li>
 <li class="cg-oxford"><span aria-hidden="true"></span>Oxford Spires (10)</li>
-<li class="cg-longrecon"><span aria-hidden="true"></span>LongRecon (8)</li>
+<li class="cg-longrecon"><span aria-hidden="true"></span>LongRecon (10)</li>
         </ul>
         <p class="footnote">We sample each camera path every metre. We estimate local travel direction by connecting positions 2 m before and after each sample and exclude chords shorter than 1 m. Elevation span is the difference between the highest and lowest sampled camera positions. For KITTI, the up axis is the opposite of the median camera-down direction in each sequence.</p>
       </section>
@@ -435,11 +478,11 @@
       <div class="evaluation-cost-grid">
         <article class="evaluation-cost-card">
           <h3>Nearest-neighbor metrics (Acc. Comp. CD)</h3>
-          <p>Retaining every point from 40,000 frames (approximately the LongRecon average) at 518 × 294 (VGGT resolution) yields about 6.1 billion points per cloud. The Float XYZ coordinates alone exceed 128 GB of RAM. Most bidirectional implementations build one k-d tree for each cloud.</p>
+          <p>Retaining every point from 44,426 frames (the rounded LongRecon average) at 518 × 294 (VGGT resolution) yields about 6.8 billion points per cloud. The Float XYZ coordinates of both clouds alone exceed 128 GB of RAM. Most bidirectional implementations build one k-d tree for each cloud.</p>
           <dl class="evaluation-cost-stats">
-            <div><dt>Pointcloud in Memory</dt><dd><span class="count-value">~146</span> <span class="evaluation-cost-unit">GB</span></dd></div>
+            <div><dt>Pointcloud in Memory</dt><dd><span class="count-value">~162</span> <span class="evaluation-cost-unit">GB</span></dd></div>
             <div><dt>k-d tree construction</dt><dd><span class="evaluation-cost-status">Required</span></dd></div>
-            <div><dt>Nearest-neighbor queries</dt><dd><span class="count-value">~12.2</span> <span class="evaluation-cost-unit">billion</span></dd></div>
+            <div><dt>Nearest-neighbor queries</dt><dd><span class="count-value">~13.5</span> <span class="evaluation-cost-unit">billion</span></dd></div>
           </dl>
         </article>
         <article class="evaluation-cost-card evaluation-cost-dmpe">
@@ -1474,6 +1517,57 @@
         130.55
       ]
     }
+  },
+  {
+    "id": "09",
+    "name": "Warzone",
+    "frames": 52534,
+    "length": 8.285,
+    "duration": "29:11",
+    "trajectoryBytes": 157784,
+    "yaw": 2.82956,
+    "pitch": 0.88,
+    "trajectory": {
+      "center": [
+        64.969,
+        86.685,
+        17.739
+      ],
+      "halfExtents": [
+        217.641,
+        82.643,
+        67.176
+      ]
+    },
+    "points": 1098917,
+    "cloudBytes": 16483936,
+    "radius": 1300.611
+  },
+  {
+    "id": "10",
+    "name": "Forest",
+    "frames": 55402,
+    "length": 28.587,
+    "duration": "30:47",
+    "trajectoryBytes": 166394,
+    "yaw": 0.56187,
+    "pitch": 0.88,
+    "trajectory": {
+      "center": [
+        249.773,
+        -23.816,
+        -129.611
+      ],
+      "halfExtents": [
+        1872.431,
+        476.851,
+        447.465
+      ]
+    },
+    "cloudFile": "global_pcd_20000x_downsampled.ply",
+    "points": 2209777,
+    "cloudBytes": 33146836,
+    "radius": 3326.711
   }
 ]
   </script>
