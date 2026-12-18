@@ -50,6 +50,24 @@ const sequenceStrip = $("sequence-strip");
 const sequenceSelection = $("sequence-selection");
 const sequenceButtons = [...sequenceStrip.querySelectorAll("button[data-sequence]")];
 const dataRoot = new URL("../40000x_down_pcd/", scriptUrl);
+
+function viewerSelectionTarget(node) {
+  const element = node && node.nodeType === 1 ? node : node?.parentElement;
+  return element?.closest?.(".viewer-tools, .viewer-label") || null;
+}
+
+function clearViewerTextSelection() {
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed) return;
+  if (!viewerSelectionTarget(selection.anchorNode) && !viewerSelectionTarget(selection.focusNode)) return;
+  selection.removeAllRanges();
+}
+
+document.addEventListener("selectionchange", clearViewerTextSelection);
+viewport.addEventListener("pointerenter", clearViewerTextSelection);
+viewport.addEventListener("pointerdown", clearViewerTextSelection, true);
+viewport.addEventListener("focusin", clearViewerTextSelection);
+clearViewerTextSelection();
 let gl;
 try { gl = canvas.getContext("webgl2", {alpha: false, antialias: false}); }
 catch (error) { console.warn("WebGL unavailable.", error); }
