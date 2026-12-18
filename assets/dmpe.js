@@ -180,7 +180,7 @@
     byId("dmpe-camera-along-value").value = signedMetres(cameraOffset.along);
     byId("dmpe-camera-side-value").value = signedMetres(cameraOffset.side);
     const result = pair.passed ? "Pass" : "Fail";
-    byId("dmpe-selected").textContent = `${point.name} · 3D error ${m(pair.error)} · δ₁ limit ${m(pair.limit)} · ${result}`;
+    byId("dmpe-selected").textContent = `${point.name} · 3D error ↓ ${m(pair.error)} · δ₁ limit ${m(pair.limit)} · ${result}`;
     byId("dmpe-selected").dataset.result = pair.passed ? "pass" : "fail";
     byId("dmpe-diagram-desc").textContent =
       `${point.name}, reference at ${point.range} metres. The green circle marks the reference point and the red square marks the aligned prediction. ` +

@@ -219,6 +219,15 @@ h1, h2, h3 { font-family: var(--display); }
 .viewer-tools :is(button, select) { padding: .45rem .57rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font: inherit; font-size: .76rem; white-space: nowrap; }
 .viewer-tools :is(button, select):hover:enabled { border-color: var(--accent); background-color: #fffdf1ed; }
 .viewer-tools select:disabled { opacity: .55; }
+.viewer-tools select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 1.7rem;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2012%208'%3E%3Cpath%20d='M1%201.5%206%206.5%2011%201.5'%20fill='none'%20stroke='%2358584b'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"), var(--control-sheen);
+  background-repeat: no-repeat, no-repeat;
+  background-position: right .65rem center, 0 0;
+  background-size: .62rem auto, 100% 100%;
+}
 .point-size-controls { display: flex; flex: none; align-items: center; gap: .4rem; padding: .3rem .55rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .76rem; white-space: nowrap; }
 .point-size-icon { flex: none; display: block; border-radius: 50%; background: currentColor; }
 .point-size-icon-small { width: 4px; height: 4px; }

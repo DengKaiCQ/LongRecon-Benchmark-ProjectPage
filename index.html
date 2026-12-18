@@ -6,9 +6,9 @@
   <meta name="description" content="LongRecon is a benchmark for evaluating camera trajectories and scene geometry over continuous, kilometer-scale aerial recordings.">
   <title>LongRecon Benchmark</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./assets/site.css?v=3181ca034b">
+  <link rel="stylesheet" href="./assets/site.css?v=ce4cb679e7">
   <script defer src="./assets/viewer.js?v=8897ef0167"></script>
-  <script defer src="./assets/dmpe.js?v=0d25925794"></script>
+  <script defer src="./assets/dmpe.js?v=4957ded93c"></script>
   <script defer src="./assets/dmpe-reduction.js?v=d814d0ad49"></script>
   <script defer src="./assets/trajectory-complexity.js"></script>
   <script defer src="./assets/sequence-count.js?v=bec85300cb"></script>
@@ -536,7 +536,7 @@
         <figure class="evaluation-figure">
           <div class="evaluation-examples-grid">
             <figure class="evaluation-example">
-              <p class="evaluation-example-pose">1 camera · ATE RMSE 0 m · ARE 0°</p>
+              <p class="evaluation-example-pose">1 camera · ATE RMSE ↓ 0 m · ARE ↓ 0°</p>
               <div class="evaluation-example-views">
                 <div class="evaluation-example-view">
                   <p class="evaluation-example-label">Ground truth</p>
@@ -834,9 +834,9 @@
                   </svg>
                   <p>Nearest points are 2 cm and 6 cm away.</p>
                   <dl class="evaluation-example-scores">
-                    <div><dt>Mean Acc.</dt><dd>0.0399 m</dd></div>
-                    <div><dt>Mean Comp.</dt><dd>0.0410 m</dd></div>
-                    <div><dt>Mean CD</dt><dd>0.0404 m</dd></div>
+                    <div><dt>Mean Acc. ↓</dt><dd>0.0399 m</dd></div>
+                    <div><dt>Mean Comp. ↓</dt><dd>0.0410 m</dd></div>
+                    <div><dt>Mean CD ↓</dt><dd>0.0404 m</dd></div>
                   </dl>
                 </div>
                 <div class="evaluation-example-method evaluation-example-dmpe">
@@ -854,15 +854,15 @@
                   </svg>
                   <p>Both same-pixel errors are about 10 m.</p>
                   <dl class="evaluation-example-scores">
-                    <div><dt>RMSE</dt><dd>10.246 m</dd></div>
-                    <div><dt>δ₁</dt><dd>0%</dd></div>
+                    <div><dt>RMSE ↓</dt><dd>10.246 m</dd></div>
+                    <div><dt>δ₁ ↑</dt><dd>0%</dd></div>
                   </dl>
                 </div>
               </div>
               <figcaption>(a) Depth swap with a fixed camera</figcaption>
             </figure>
             <figure class="evaluation-example">
-              <p class="evaluation-example-pose">1 camera · ATE RMSE 0.05 m · ARE 180°</p>
+              <p class="evaluation-example-pose">1 camera · ATE RMSE ↓ 0.05 m · ARE ↓ 180°</p>
               <div class="evaluation-example-views">
                 <div class="evaluation-example-view">
                   <p class="evaluation-example-label">Ground truth</p>
@@ -969,9 +969,9 @@
                   </svg>
                   <p>The nearest point is 5 cm across the wall gap.</p>
                   <dl class="evaluation-example-scores">
-                    <div><dt>Mean Acc.</dt><dd>0.050 m</dd></div>
-                    <div><dt>Mean Comp.</dt><dd>0.050 m</dd></div>
-                    <div><dt>Mean CD</dt><dd>0.050 m</dd></div>
+                    <div><dt>Mean Acc. ↓</dt><dd>0.050 m</dd></div>
+                    <div><dt>Mean Comp. ↓</dt><dd>0.050 m</dd></div>
+                    <div><dt>Mean CD ↓</dt><dd>0.050 m</dd></div>
                   </dl>
                 </div>
                 <div class="evaluation-example-method evaluation-example-dmpe">
@@ -987,15 +987,15 @@
                   </svg>
                   <p>The same-pixel error shown is about 12 m.</p>
                   <dl class="evaluation-example-scores">
-                    <div><dt>RMSE</dt><dd>11.090 m</dd></div>
-                    <div><dt>δ₁</dt><dd>0.67%</dd></div>
+                    <div><dt>RMSE ↓</dt><dd>11.090 m</dd></div>
+                    <div><dt>δ₁ ↑</dt><dd>0.67%</dd></div>
                   </dl>
                 </div>
               </div>
               <figcaption>(b) Camera roll on a planar wall</figcaption>
             </figure>
             <figure class="evaluation-example">
-              <p class="evaluation-example-pose">6 cameras · ATE RMSE 0 m · ARE 0°</p>
+              <p class="evaluation-example-pose">6 cameras · ATE RMSE ↓ 0 m · ARE ↓ 0°</p>
               <div class="evaluation-example-views">
                 <div class="evaluation-example-view">
                   <p class="evaluation-example-label">Ground truth</p>
@@ -1131,17 +1131,17 @@
                   <p class="evaluation-example-label">Nearest-neighbor matching</p>
                   <p class="evaluation-example-method-copy">Each predicted point coincides with a reference point from the opposite camera. The nearest-neighbor distance is 0 m.</p>
                   <dl class="evaluation-example-scores">
-                    <div><dt>Mean Acc.</dt><dd>0 m</dd></div>
-                    <div><dt>Mean Comp.</dt><dd>0 m</dd></div>
-                    <div><dt>Mean CD</dt><dd>0 m</dd></div>
+                    <div><dt>Mean Acc. ↓</dt><dd>0 m</dd></div>
+                    <div><dt>Mean Comp. ↓</dt><dd>0 m</dd></div>
+                    <div><dt>Mean CD ↓</dt><dd>0 m</dd></div>
                   </dl>
                 </div>
                 <div class="evaluation-example-method evaluation-example-dmpe">
                   <p class="evaluation-example-label">Dense Matched-Point Error</p>
                   <p class="evaluation-example-method-copy">For the same camera and pixel, the reference and predicted points lie on opposite faces, 10 m apart.</p>
                   <dl class="evaluation-example-scores">
-                    <div><dt>RMSE</dt><dd>10 m</dd></div>
-                    <div><dt>δ₁</dt><dd>0%</dd></div>
+                    <div><dt>RMSE ↓</dt><dd>10 m</dd></div>
+                    <div><dt>δ₁ ↑</dt><dd>0%</dd></div>
                   </dl>
                 </div>
               </div>
@@ -1240,16 +1240,16 @@
               <input id="dmpe-camera-side" type="range" min="-10" max="10" step="0.05" value="0">
             </fieldset>
           </div>
-          <p class="dmpe-selected" id="dmpe-selected" data-result="pass">Pixel A · 3D error 5.39 m · δ₁ limit 10.00 m · Pass</p>
+          <p class="dmpe-selected" id="dmpe-selected" data-result="pass">Pixel A · 3D error ↓ 5.39 m · δ₁ limit 10.00 m · Pass</p>
         </div>
 
         <div class="dmpe-score-panel">
           <div class="dmpe-scores" aria-live="polite">
-            <div><span>DMPE RMSE</span><strong id="dmpe-rmse">6.38 m</strong><small>Root mean squared 3D error</small></div>
-            <div><span>DMPE δ₁</span><strong id="dmpe-delta">100.0%</strong><small id="dmpe-count">3 of 3 matched pixels pass</small></div>
+            <div><span>DMPE RMSE ↓</span><strong id="dmpe-rmse">6.38 m</strong><small>Root mean squared 3D error</small></div>
+            <div><span>DMPE δ₁ ↑</span><strong id="dmpe-delta">100.0%</strong><small id="dmpe-count">3 of 3 matched pixels pass</small></div>
           </div>
           <table class="dmpe-pairs">
-            <thead><tr><th scope="col">Pixel</th><th scope="col">Error</th><th scope="col">Error²</th><th scope="col">δ₁ limit</th><th scope="col">δ₁</th></tr></thead>
+            <thead><tr><th scope="col">Pixel</th><th scope="col">Error ↓</th><th scope="col">Error² ↓</th><th scope="col">δ₁ limit</th><th scope="col">δ₁ ↑</th></tr></thead>
             <tbody>
               <tr data-pair="0" class="is-selected"><th scope="row">Pixel A</th><td>5.39 m</td><td>29.00 m²</td><td>10.00 m</td><td data-result="pass">Pass</td></tr>
               <tr data-pair="1"><th scope="row">Pixel B</th><td>6.32 m</td><td>40.00 m²</td><td>15.00 m</td><td data-result="pass">Pass</td></tr>
@@ -1342,8 +1342,8 @@
         </div>
         <div class="dmpe-score-panel">
           <div class="dmpe-scores reduction-scores" aria-live="polite">
-            <div><span>DMPE δ₁ test</span><strong id="reduction-dmpe-score" data-result="fail">1.288</strong><small id="reduction-dmpe-pass" data-result="fail">Fail · 1.25 or above</small></div>
-            <div><span>Depth δ₁ test</span><strong id="reduction-depth-score" data-result="pass">1.204</strong><small id="reduction-depth-pass" data-result="pass">Pass · below 1.25</small></div>
+            <div><span>DMPE δ₁ test ↓</span><strong id="reduction-dmpe-score" data-result="fail">1.288</strong><small id="reduction-dmpe-pass" data-result="fail">Fail · 1.25 or above</small></div>
+            <div><span>Depth δ₁ test ↓</span><strong id="reduction-depth-score" data-result="pass">1.204</strong><small id="reduction-depth-pass" data-result="pass">Pass · below 1.25</small></div>
           </div>
           <p id="reduction-state" class="reduction-state">The rays differ. The 3D error includes a sideways component.</p>
           <p class="reduction-depths" id="reduction-depths">Reference depth: 45.90 m · prediction depth: 38.12 m</p>
