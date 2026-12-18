@@ -31,7 +31,6 @@
     const {width, height} = svg.viewBox.baseVal;
     const x = svgRect.left - box.left + point.x * svgRect.width / width;
     const y = svgRect.top - box.top + point.y * svgRect.height / height;
-    tooltip.hidden = false;
     const padding = 8;
     const gap = 10;
     const tipWidth = tooltip.offsetWidth;
@@ -41,6 +40,7 @@
     const top = Math.max(padding, Math.min(box.height - tipHeight - padding, y - tipHeight / 2));
     tooltip.style.left = `${left}px`;
     tooltip.style.top = `${top}px`;
+    tooltip.classList.add("is-visible");
   }
 
   const curves = Array.from(cdf.querySelectorAll(".complexity-curve"), (curve) => {
@@ -55,7 +55,6 @@
   crosshair.setAttribute("class", "complexity-crosshair");
   crosshair.setAttribute("y1", plot.top);
   crosshair.setAttribute("y2", plot.bottom);
-  crosshair.setAttribute("visibility", "hidden");
   crosshair.setAttribute("aria-hidden", "true");
   cdf.append(crosshair);
 
@@ -65,7 +64,6 @@
   band.setAttribute("y", plot.top);
   band.setAttribute("width", 0);
   band.setAttribute("height", plot.bottom - plot.top);
-  band.setAttribute("visibility", "hidden");
   band.setAttribute("aria-hidden", "true");
   cdf.insertBefore(band, cdf.querySelector(".complexity-gridline"));
 
@@ -81,6 +79,120 @@
   }
   cdfTip.append(heading, cdfValues);
   let activeAngle = -1;
+  let cdfX = plot.left;
+  let cdfTargetX = plot.left;
+  let cdfFrame = 0;
+  let cdfEntryTimer = 0;
+  let cdfFadeTimer = 0;
+  let cdfState = "hidden";
+
+  function setCdfX(value) {
+    cdfX = Math.max(plot.left, Math.min(plot.right, value));
+    band.setAttribute("width", Math.max(0, cdfX - plot.left));
+    crosshair.setAttribute("x1", cdfX);
+    crosshair.setAttribute("x2", cdfX);
+  }
+
+  function animateCdfX(duration, target, done) {
+    if (cdfFrame) cancelAnimationFrame(cdfFrame);
+    const fromX = cdfX;
+    const goal = typeof target === "function" ? target : () => target;
+    let started = 0;
+    const step = (now) => {
+      if (!started) started = now;
+      const progress = Math.min(1, (now - started) / duration);
+      const eased = 1 - (1 - progress) ** 3;
+      setCdfX(fromX + (goal() - fromX) * eased);
+      if (progress < 1) {
+        cdfFrame = requestAnimationFrame(step);
+      } else {
+        cdfFrame = 0;
+        done?.();
+      }
+    };
+    cdfFrame = requestAnimationFrame(step);
+  }
+
+  function showCdfGeometry(x) {
+    cdfTargetX = x;
+    if (reducedMotion.matches) {
+      clearTimeout(cdfEntryTimer);
+      clearTimeout(cdfFadeTimer);
+      cdfEntryTimer = 0;
+      cdfFadeTimer = 0;
+      if (cdfFrame) cancelAnimationFrame(cdfFrame);
+      cdfFrame = 0;
+      setCdfX(x);
+      band.classList.add("is-visible");
+      crosshair.classList.add("is-visible");
+      cdfState = "visible";
+      return;
+    }
+    if (cdfState === "visible") {
+      setCdfX(x);
+      return;
+    }
+    if (cdfState === "hidden" || cdfState === "fading") {
+      clearTimeout(cdfEntryTimer);
+      clearTimeout(cdfFadeTimer);
+      cdfEntryTimer = 0;
+      cdfFadeTimer = 0;
+      if (cdfFrame) cancelAnimationFrame(cdfFrame);
+      cdfFrame = 0;
+      setCdfX(plot.left);
+      band.classList.add("is-visible");
+      crosshair.classList.add("is-visible");
+      cdfState = "entering";
+      cdfEntryTimer = setTimeout(() => {
+        cdfEntryTimer = 0;
+        animateCdfX(220, () => cdfTargetX, () => { cdfState = "visible"; });
+      }, 140);
+      return;
+    }
+    if (cdfState === "leaving") {
+      clearTimeout(cdfFadeTimer);
+      cdfFadeTimer = 0;
+      band.classList.add("is-visible");
+      crosshair.classList.add("is-visible");
+      cdfState = "entering";
+      animateCdfX(200, () => cdfTargetX, () => { cdfState = "visible"; });
+    }
+  }
+
+  function hideCdfGeometry() {
+    clearTimeout(cdfEntryTimer);
+    cdfEntryTimer = 0;
+    if (reducedMotion.matches) {
+      clearTimeout(cdfFadeTimer);
+      cdfFadeTimer = 0;
+      if (cdfFrame) cancelAnimationFrame(cdfFrame);
+      cdfFrame = 0;
+      setCdfX(plot.left);
+      band.classList.remove("is-visible");
+      crosshair.classList.remove("is-visible");
+      cdfState = "hidden";
+      return;
+    }
+    if (cdfState === "hidden" || cdfState === "fading" || cdfState === "leaving") return;
+    const finish = () => {
+      band.classList.remove("is-visible");
+      crosshair.classList.remove("is-visible");
+      cdfState = "fading";
+      clearTimeout(cdfFadeTimer);
+      cdfFadeTimer = setTimeout(() => {
+        cdfFadeTimer = 0;
+        cdfState = "hidden";
+      }, 180);
+    };
+    if (cdfState === "entering" && cdfX <= plot.left) {
+      if (cdfFrame) cancelAnimationFrame(cdfFrame);
+      cdfFrame = 0;
+      finish();
+      return;
+    }
+    cdfState = "leaving";
+    animateCdfX(200, plot.left, finish);
+  }
 
   function showCDF(angle, y) {
     const degrees = Math.max(0, Math.min(plot.maxAngle, Math.round(angle)));
@@ -94,19 +206,14 @@
         const share = 100 * (plot.bottom - curve.points[index][1]) / (plot.bottom - plot.top);
         curve.value.textContent = `${Math.min(100, Math.max(0, share)).toFixed(1)}%`;
       }
-      crosshair.setAttribute("x1", x);
-      crosshair.setAttribute("x2", x);
     }
-    band.setAttribute("width", x - plot.left);
-    band.setAttribute("visibility", "visible");
-    crosshair.setAttribute("visibility", "visible");
+    showCdfGeometry(x);
     placeTooltip(cdf, cdfTip, {x, y});
   }
 
   function hideCDF() {
-    cdfTip.hidden = true;
-    band.setAttribute("visibility", "hidden");
-    crosshair.setAttribute("visibility", "hidden");
+    cdfTip.classList.remove("is-visible");
+    hideCdfGeometry();
   }
 
   function inspectCDF(event) {
@@ -148,7 +255,7 @@
   function hideSample() {
     samples[activeSample]?.marker.classList.remove("is-inspected");
     activeSample = -1;
-    scatterTip.hidden = true;
+    scatterTip.classList.remove("is-visible");
   }
 
   function inspectScatter(event) {

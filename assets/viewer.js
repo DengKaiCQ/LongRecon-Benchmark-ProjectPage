@@ -66,6 +66,7 @@ let autoRotateTimer = 0;
 let autoRotateIdle = true;
 let autoRotateVisible = false;
 let autoRotateAmount = 0;
+let viewAnimationFrame = 0;
 const momentumFriction = 4;
 const maxMomentumYaw = 3;
 const maxMomentumPitch = 1.5;
@@ -516,14 +517,77 @@ function updateViewer() {
   drawNext();
 }
 
-function restoreView() {
-  if (!activeScene) return;
+function getDefaultView() {
   const {center, halfExtents} = activeScene.trajectory;
   const [halfWidth, halfHeight, halfDepth] = halfExtents;
   const aspect = Math.max(.2, stage.clientWidth / Math.max(1, stage.clientHeight));
   const distance = halfDepth + Math.max(halfWidth / aspect, halfHeight) / (Math.tan(Math.PI / 8) * .88);
-  view = {target: [...center], distance, yaw: activeScene.yaw, pitch: activeScene.pitch};
+  return {target: [...center], distance, yaw: activeScene.yaw, pitch: activeScene.pitch};
+}
+
+function cancelViewAnimation() {
+  if (!viewAnimationFrame) return;
+  cancelAnimationFrame(viewAnimationFrame);
+  viewAnimationFrame = 0;
+  resumeAutoRotateLater();
+}
+
+function restoreView() {
+  if (!activeScene) return;
+  cancelViewAnimation();
+  view = getDefaultView();
   drawNext();
+}
+
+function animateResetView() {
+  if (!activeScene || !view) return;
+  const target = getDefaultView();
+  cancelViewAnimation();
+  pauseAutoRotate();
+  autoRotateAmount = 0;
+  momentumYaw = 0;
+  momentumPitch = 0;
+  dragYawVelocity = 0;
+  dragPitchVelocity = 0;
+  if (reducedMotion.matches) {
+    view = target;
+    drawNext();
+    resumeAutoRotateNow();
+    return;
+  }
+  const from = {
+    target: [...view.target],
+    distance: view.distance,
+    yaw: view.yaw,
+    pitch: view.pitch,
+  };
+  const yawDelta = Math.atan2(Math.sin(target.yaw - view.yaw), Math.cos(target.yaw - view.yaw));
+  const to = {
+    target: target.target,
+    distance: target.distance,
+    yaw: view.yaw + yawDelta,
+    pitch: target.pitch,
+  };
+  let started = 0;
+  const step = (now) => {
+    if (!started) started = now;
+    const progress = Math.min(1, (now - started) / 560);
+    const eased = progress < .5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+    view = {
+      target: from.target.map((value, index) => value + (to.target[index] - value) * eased),
+      distance: from.distance + (to.distance - from.distance) * eased,
+      yaw: from.yaw + (to.yaw - from.yaw) * eased,
+      pitch: from.pitch + (to.pitch - from.pitch) * eased,
+    };
+    drawNext();
+    if (progress < 1) {
+      viewAnimationFrame = requestAnimationFrame(step);
+    } else {
+      viewAnimationFrame = 0;
+      resumeAutoRotateNow();
+    }
+  };
+  viewAnimationFrame = requestAnimationFrame(step);
 }
 
 function cancelLayer(layer) {
@@ -643,12 +707,14 @@ function updateLayers(retryFailures = false) {
 }
 
 function orbit(dx, dy) {
+  cancelViewAnimation();
   view.yaw -= dx * .006;
   view.pitch = Math.max(-1.49, Math.min(1.49, view.pitch + dy * .006));
   drawNext();
 }
 
 function pan(dx, dy) {
+  cancelViewAnimation();
   const factor = 2 * view.distance * Math.tan(Math.PI / 8) / Math.max(1, stage.clientHeight);
   const x = Math.cos(view.yaw), y = Math.sin(view.yaw);
   const sine = Math.sin(view.pitch), cosine = Math.cos(view.pitch);
@@ -659,6 +725,7 @@ function pan(dx, dy) {
 }
 
 function zoom(factor) {
+  cancelViewAnimation();
   const range = activeScene.radius;
   view.distance = Math.max(range * .008, Math.min(range * 15, view.distance * factor));
   drawNext();
@@ -678,6 +745,13 @@ function resumeAutoRotateLater() {
     autoRotateTimer = 0;
     autoRotateIdle = true;
   }, 2000);
+}
+
+function resumeAutoRotateNow() {
+  clearTimeout(autoRotateTimer);
+  autoRotateTimer = 0;
+  autoRotateIdle = true;
+  if (autoRotateVisible) startAutoRotate();
 }
 
 function trackOrbitVelocity(dx, dy, time) {
@@ -757,6 +831,7 @@ function resetSceneRotation() {
 
 viewport.addEventListener("pointerdown", (event) => {
   if (!hasVisibleGeometry() || !(event.target instanceof HTMLCanvasElement) || event.button === 2 || pointers.size >= 2) return;
+  cancelViewAnimation();
   event.target.setPointerCapture(event.pointerId);
   pointers.set(event.pointerId, [event.clientX, event.clientY]);
   momentumYaw = 0;
@@ -861,7 +936,7 @@ pointSizeSlider.addEventListener("input", () => {
   updatePointSizeSlider();
   drawNext();
 });
-reset.addEventListener("click", restoreView);
+reset.addEventListener("click", animateResetView);
 retry.addEventListener("click", () => updateLayers(true));
 if (document.fullscreenEnabled && viewport.requestFullscreen) {
   fullscreen.hidden = false;
