@@ -30,8 +30,9 @@
         <a href="#sequences"><span class="chapter-symbol" aria-hidden="true">01</span><span class="chapter-label">Sequences</span></a>
         <a href="#benchmark"><span class="chapter-symbol" aria-hidden="true">02</span><span class="chapter-label">Benchmark</span></a>
         <a href="#capture"><span class="chapter-symbol" aria-hidden="true">03</span><span class="chapter-label">Capture</span></a>
-        <a href="#dmpe" data-chapter-start="evaluation-cost"><span class="chapter-symbol" aria-hidden="true">04</span><span class="chapter-label">DMPE</span></a>
-        <a href="#citation"><span class="chapter-symbol" aria-hidden="true">05</span><span class="chapter-label">Citation</span></a>
+        <a href="#evaluation-cost"><span class="chapter-symbol" aria-hidden="true">04</span><span class="chapter-label">Evaluation</span></a>
+        <a href="#dmpe"><span class="chapter-symbol" aria-hidden="true">05</span><span class="chapter-label">DMPE</span></a>
+        <a href="#citation"><span class="chapter-symbol" aria-hidden="true">06</span><span class="chapter-label">Citation</span></a>
       </div>
       <div class="chapter-group">
         <a href="https://github.com/DengKaiCQ/LongRecon" target="_blank" rel="noopener" draggable="false"><span class="chapter-symbol" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-github"></use></svg></span><span class="chapter-label">GitHub ↗</span></a>
@@ -495,7 +496,7 @@
             <h4>Limits of Acc., Comp., and CD on LongRecon</h4>
             <div class="evaluation-history-details">
               <p>LongRecon organizes its reference data per frame to match the outputs of dense feed-forward models such as <a href="https://arxiv.org/html/2503.11651#S4.SS2" target="_blank" rel="noopener noreferrer">VGGT</a>. These models recover camera parameters and per-view geometry from unposed images. Each RGB frame comes with synchronized metric depth, camera intrinsics, and a reference pose.</p>
-              <p>When points are pooled across views, a nearest-neighbor match can come from another frame or pixel and hide an incorrect prediction. After alignment, DMPE measures the 3D error at the <strong>same frame and pixel</strong>. Known point pairs can be scored in batches without fusing point clouds or searching for nearest neighbors.</p>
+              <p>When points are pooled across views, a nearest-neighbor match can come from another frame or pixel and hide an incorrect prediction. After alignment, DMPE measures the 3D error at the <strong>same frame and pixel</strong>, capturing displacement both along and across the viewing ray. Known point pairs can be scored in batches without fusing point clouds or searching for nearest neighbors.</p>
             </div>
             <dl class="evaluation-cost-stats">
               <div><dt>Task input</dt><dd>Unposed images</dd></div>
