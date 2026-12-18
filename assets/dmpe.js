@@ -197,8 +197,14 @@
       const item = scores[index];
       const verdict = item.passed ? "Pass" : "Fail";
       const pixel = points[index];
+      const previousResult = pixelResults[index].dataset.result;
       pixelResults[index].textContent = verdict;
       pixelResults[index].dataset.result = item.passed ? "pass" : "fail";
+      if (previousResult !== pixelResults[index].dataset.result) {
+        pixelResults[index].classList.remove("is-changing");
+        void pixelResults[index].offsetWidth;
+        pixelResults[index].classList.add("is-changing");
+      }
       controls[index].setAttribute("aria-label", `${pixel.name}, ${pixel.range} metres, ${verdict}`);
       row.classList.toggle("is-selected", index === selected);
       const [, error, squaredError, limit, decision] = row.cells;
