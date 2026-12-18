@@ -194,7 +194,7 @@
             </tbody>
           </table></div>
       </div>
-      <p class="footnote">KITTI Odometry (11), VBR (7), Oxford Spires (10), and LongRecon (10). The first three are common benchmarks for long-sequence reconstruction. We use <a href="https://www.cvlibs.net/datasets/kitti/eval_odometry.php" target="_blank" rel="noopener noreferrer">KITTI 00–10</a> (public GT poses), the VBR setting from <a href="https://arxiv.org/abs/2603.03269" target="_blank" rel="noopener noreferrer">LoGeR</a> (Table 6), and the Oxford Spires sequences from <a href="https://arxiv.org/abs/2611.41137" target="_blank" rel="noopener noreferrer">VGGT-Long++</a> (Table S1) with RGB-aligned poses. Nominal rates are 10 FPS for KITTI, 20/30 for VBR (vehicle/handheld), 20 for Oxford Spires, and 30 for LongRecon.</p>
+      <p class="footnote">KITTI Odometry (11), VBR (7), Oxford Spires (10), and LongRecon (10). The first three are common benchmarks for long-sequence reconstruction. We use <a href="https://www.cvlibs.net/datasets/kitti/eval_odometry.php" target="_blank" rel="noopener noreferrer">KITTI 00–10</a> (public GT poses), the VBR setting from <a href="https://arxiv.org/abs/2603.03269" target="_blank" rel="noopener noreferrer">LoGeR</a> (Table 6), and the Oxford Spires sequences from <a href="https://arxiv.org/abs/2611.41137" target="_blank" rel="noopener noreferrer">VGGT-Long++</a> (Table S1) with RGB-aligned poses. Nominal rates are 10 FPS for KITTI, 20 FPS / 30 FPS for VBR (vehicle/handheld), 20 FPS for Oxford Spires, and 30 FPS for LongRecon.</p>
 
       <div class="section-head sequence-details-block">
         <h3 id="sequence-details-heading" class="sequence-details-title">Sequence Details</h3>
@@ -483,7 +483,7 @@
             <h4>Classical multi-view stereo</h4>
             <div class="evaluation-history-details">
               <p>In the original <a href="https://vision.middlebury.edu/mview/seitz_mview_cvpr06.pdf" target="_blank" rel="noopener noreferrer">Middlebury (2006)</a> and <a href="https://roboimagedata.compute.dtu.dk/?page_id=36" target="_blank" rel="noopener noreferrer">DTU (2014/2016)</a> MVS benchmarks, methods were given images with <strong>known camera intrinsics and poses</strong> and evaluated on how well they reconstructed the scene geometry. Middlebury used an independently scanned 3D surface registered to the images. DTU captured per-view structured-light scans and kept surface-based scoring.</p>
-              <p>Without predefined point pairs, nearest distances measure accuracy (<strong>Acc.</strong>) from prediction to reference and completeness (<strong>Comp.</strong>) in reverse. VGGT calls the average of the two directional means Chamfer distance (<strong>CD</strong>).</p>
+              <p>The reconstruction and reference were sampled independently, so the evaluation had no predefined frame-and-pixel correspondences. It therefore used nearest-neighbor distances from reconstruction to reference for accuracy (<strong>Acc.</strong>) and in reverse for completeness (<strong>Comp.</strong>). VGGT calls the average of the two directional means Chamfer distance (<strong>CD</strong>).</p>
             </div>
             <dl class="evaluation-cost-stats">
               <div><dt>Task input</dt><dd>Calibrated views</dd></div>
@@ -495,7 +495,7 @@
             <h4>Limits of Acc., Comp., and CD on LongRecon</h4>
             <div class="evaluation-history-details">
               <p>LongRecon organizes its reference data per frame to match the outputs of dense feed-forward models such as <a href="https://arxiv.org/html/2503.11651#S4.SS2" target="_blank" rel="noopener noreferrer">VGGT</a>. These models recover camera parameters and per-view geometry from unposed images. Each RGB frame comes with synchronized metric depth, camera intrinsics, and a reference pose.</p>
-              <p>After alignment, DMPE measures the 3D error at the <strong>same frame and pixel</strong>. Known point pairs can be scored in batches without fusing point clouds or searching for nearest neighbors.</p>
+              <p>When points are pooled across views, a nearest-neighbor match can come from another frame or pixel and hide an incorrect prediction. After alignment, DMPE measures the 3D error at the <strong>same frame and pixel</strong>. Known point pairs can be scored in batches without fusing point clouds or searching for nearest neighbors.</p>
             </div>
             <dl class="evaluation-cost-stats">
               <div><dt>Task input</dt><dd>Unposed images</dd></div>
