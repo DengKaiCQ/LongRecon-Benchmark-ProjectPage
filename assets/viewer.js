@@ -85,6 +85,24 @@ let pointSizeExtensionFrame = 0;
 let pointSizeResetFrame = 0;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const easeInOutCubic = (progress) => progress < .5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+function cubicBezier(x1, y1, x2, y2) {
+  const sample = (t, a, b) => {
+    const u = 1 - t;
+    return 3 * u * u * t * a + 3 * u * t * t * b + t * t * t;
+  };
+  const xAt = (t) => sample(t, x1, x2);
+  const yAt = (t) => sample(t, y1, y2);
+  return (x) => {
+    let low = 0, high = 1;
+    for (let i = 0; i < 18; i++) {
+      const mid = (low + high) / 2;
+      if (xAt(mid) < x) low = mid;
+      else high = mid;
+    }
+    return yAt((low + high) / 2);
+  };
+}
+const easePointSizeBar = cubicBezier(.2, .7, .25, 1);
 const autoRotateSpeed = 0.05;
 const autoRotateRampUp = 2.2;
 const autoRotateRampDown = .35;
@@ -549,7 +567,6 @@ function updatePointSizeSlider() {
   const progress = max === min ? 0 : (pointSize - min) / (max - min) * 100;
   pointSizeSlider.style.setProperty("--point-size-progress", `${Math.max(0, Math.min(100, progress))}%`);
   pointSizeSlider.style.setProperty("--point-size-track", pointSizeTrackGradient(pointSize, min, max));
-  pointSizeControls?.classList.toggle("is-extended", max > normalPointSizeMax + .001);
 }
 
 function cancelPointSizeExtensionAnimation() {
@@ -557,32 +574,60 @@ function cancelPointSizeExtensionAnimation() {
   pointSizeExtensionFrame = 0;
 }
 
+function animatePointSizeRange(targetMax, done) {
+  cancelPointSizeExtensionAnimation();
+  const fromMax = Number(pointSizeSlider.max);
+  const start = performance.now();
+  const duration = 300;
+  const step = (now) => {
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = easePointSizeBar(progress);
+    const max = fromMax + (targetMax - fromMax) * eased;
+    pointSizeSlider.max = String(max);
+    pointSizeSlider.value = String(Math.min(pointSize, max));
+    updatePointSizeSlider();
+    drawNext();
+    if (progress < 1) {
+      pointSizeExtensionFrame = requestAnimationFrame(step);
+    } else {
+      pointSizeExtensionFrame = 0;
+      pointSizeSlider.max = String(targetMax);
+      pointSizeSlider.value = String(Math.min(pointSize, targetMax));
+      updatePointSizeSlider();
+      done?.();
+      drawNext();
+    }
+  };
+  pointSizeExtensionFrame = requestAnimationFrame(step);
+}
+
 function expandPointSizeExtension() {
   cancelPointSizeExtensionAnimation();
   pointSizeExtensionState = "extended";
-  pointSizeSlider.max = String(extendedPointSizeMax);
-  pointSizeSlider.value = String(Math.min(pointSize, extendedPointSizeMax));
-  updatePointSizeSlider();
-  drawNext();
+  pointSizeControls?.classList.add("is-extended");
+  animatePointSizeRange(extendedPointSizeMax);
 }
 
-function finishPointSizeExtensionCollapse() {
-  pointSizeExtensionState = "normal";
-  pointSizeSlider.max = String(normalPointSizeMax);
-  pointSize = Math.min(pointSize, normalPointSizeMax);
-  pointSizeSlider.value = String(pointSize);
-  updatePointSizeSlider();
-  drawNext();
+function collapsePointSizeRange() {
+  pointSizeControls?.classList.remove("is-extended");
+  animatePointSizeRange(normalPointSizeMax, () => {
+    pointSizeExtensionState = "normal";
+    pointSize = Math.min(pointSize, normalPointSizeMax);
+    pointSizeSlider.value = String(pointSize);
+    pointSizeSlider.max = String(normalPointSizeMax);
+    updatePointSizeSlider();
+    drawNext();
+  });
 }
 
 function collapsePointSizeExtension() {
   if (pointSizeExtensionState !== "extended") return;
-  if (pointSize <= normalPointSizeMax + .0001) {
-    finishPointSizeExtensionCollapse();
-    return;
-  }
   pointSizeExtensionState = "collapsing";
   cancelPointSizeExtensionAnimation();
+  if (pointSize <= normalPointSizeMax + .0001) {
+    collapsePointSizeRange();
+    return;
+  }
   const from = pointSize;
   const target = normalPointSizeMax;
   const start = performance.now();
@@ -598,7 +643,11 @@ function collapsePointSizeExtension() {
       pointSizeExtensionFrame = requestAnimationFrame(step);
     } else {
       pointSizeExtensionFrame = 0;
-      finishPointSizeExtensionCollapse();
+      pointSize = target;
+      pointSizeSlider.value = String(pointSize);
+      updatePointSizeSlider();
+      drawNext();
+      collapsePointSizeRange();
     }
   };
   pointSizeExtensionFrame = requestAnimationFrame(step);
