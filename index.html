@@ -6,14 +6,15 @@
   <meta name="description" content="LongRecon is a benchmark for evaluating camera trajectories and scene geometry over continuous, kilometer-scale aerial recordings.">
   <title>LongRecon Benchmark</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./assets/site.css?v=8c3a211921">
-  <script defer src="./assets/viewer.js?v=281d980729"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=2b4ce074e8">
+  <script defer src="./assets/viewer.js?v=e503226fce"></script>
+  <script defer src="./assets/layer-picker.js?v=feca742e84"></script>
   <script defer src="./assets/dmpe.js?v=710c05d7a9"></script>
   <script defer src="./assets/dmpe-reduction.js?v=d814d0ad49"></script>
   <script defer src="./assets/trajectory-complexity.js?v=48ddc9935f"></script>
   <script defer src="./assets/sequence-count.js?v=bec85300cb"></script>
   <script defer src="./assets/scroll-motion.js"></script>
-  <script defer src="./assets/chapter-nav.js?v=ad2344e184"></script>
+  <script defer src="./assets/chapter-nav.js?v=7b2010ae51"></script>
   <script defer src="./assets/dataset-downloads.js"></script>
 </head>
 <body>
@@ -93,22 +94,41 @@
             </div>
             <p id="viewer-status" class="viewer-status" role="status" hidden></p>
             <button id="retry" class="button button-primary retry" type="button" hidden>Retry loading</button>
-            <div class="viewer-label" id="scene-number">SEQ 04</div>
+            <div class="viewer-label viewer-glass" id="scene-number">SEQ 04</div>
           </div>
           <div class="viewer-tools" aria-label="3D viewer controls">
-            <select id="layer-mode" aria-label="Visible 3D layers" disabled>
-              <option value="cloud" selected>Point cloud</option>
-              <option value="both">Point cloud + trajectory</option>
-              <option value="trajectory">Trajectory only</option>
-            </select>
-            <label class="point-size-controls" for="point-size">
+            <div class="layer-picker viewer-glass" id="layer-picker">
+              <button class="layer-picker-button" id="layer-picker-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="layer-picker-menu" aria-label="Visible 3D layers: Point cloud" disabled>
+                <span class="layer-picker-label" id="layer-picker-label">Point cloud</span>
+                <span class="layer-picker-chevron" aria-hidden="true"></span>
+              </button>
+              <div class="layer-picker-menu-wrap">
+                <ul class="layer-picker-menu" id="layer-picker-menu" role="listbox" aria-label="Visible 3D layers" aria-hidden="true">
+                  <li class="layer-picker-option" id="layer-option-cloud" role="option" data-value="cloud" aria-selected="true">Point cloud</li>
+                  <li class="layer-picker-option" id="layer-option-both" role="option" data-value="both" aria-selected="false">Point cloud + trajectory</li>
+                  <li class="layer-picker-option" id="layer-option-trajectory" role="option" data-value="trajectory" aria-selected="false">Trajectory only</li>
+                </ul>
+              </div>
+              <select id="layer-mode" class="layer-picker-native" aria-hidden="true" tabindex="-1" disabled hidden>
+                <option value="cloud" selected>Point cloud</option>
+                <option value="both">Point cloud + trajectory</option>
+                <option value="trajectory">Trajectory only</option>
+              </select>
+            </div>
+            <label class="point-size-controls viewer-glass" for="point-size">
               <span class="point-size-label">Point size</span>
               <span class="point-size-icon point-size-icon-small" aria-hidden="true"></span>
-              <input id="point-size" class="point-size-slider" type="range" min="0.8" max="4" step="0.05" value="1.35" disabled>
+              <input id="point-size" class="point-size-slider" type="range" min="0.8" max="8" step="0.05" value="1.35" disabled>
               <span class="point-size-icon point-size-icon-large" aria-hidden="true"></span>
             </label>
-            <button id="reset-view" type="button" disabled>Reset view</button>
-            <button id="fullscreen" type="button" hidden>Fullscreen</button>
+            <label class="zoom-controls viewer-glass" for="zoom">
+              <span class="zoom-label">Zoom</span>
+              <span class="zoom-icon" aria-hidden="true">−</span>
+              <input id="zoom" class="zoom-slider" type="range" min="0" max="75" step="0.5" value="50" disabled>
+              <span class="zoom-icon" aria-hidden="true">+</span>
+            </label>
+            <button id="reset-view" class="viewer-glass" type="button" disabled>Reset view</button>
+            <button id="fullscreen" class="viewer-glass" type="button" hidden>Fullscreen</button>
           </div>
         </div>
         <div class="viewer-details">

@@ -9,6 +9,25 @@
   const highlight = menu.querySelector(".chapter-highlight");
   let activeLink;
   let hoveredLink;
+  let glassFrame = 0;
+  let glassX = 0;
+  let glassY = 0;
+
+  function updateGlass() {
+    glassFrame = 0;
+    const rect = menu.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, (glassX - rect.left) / Math.max(1, rect.width) * 100));
+    const y = Math.max(0, Math.min(100, (glassY - rect.top) / Math.max(1, rect.height) * 100));
+    menu.style.setProperty("--glass-x", `${x}%`);
+    menu.style.setProperty("--glass-y", `${y}%`);
+    if (highlight) {
+      const highlightRect = highlight.getBoundingClientRect();
+      const hx = Math.max(0, Math.min(100, (glassX - highlightRect.left) / Math.max(1, highlightRect.width) * 100));
+      const hy = Math.max(0, Math.min(100, (glassY - highlightRect.top) / Math.max(1, highlightRect.height) * 100));
+      highlight.style.setProperty("--glass-x", `${hx}%`);
+      highlight.style.setProperty("--glass-y", `${hy}%`);
+    }
+  }
 
   const menuIsOpen = () => toggle.getAttribute("aria-expanded") === "true";
   function closeMenu() {
@@ -35,6 +54,18 @@
   menu.addEventListener("pointerleave", () => {
     hoveredLink = undefined;
     updateHighlight();
+    if (glassFrame) cancelAnimationFrame(glassFrame);
+    glassFrame = 0;
+    menu.style.removeProperty("--glass-x");
+    menu.style.removeProperty("--glass-y");
+    highlight?.style.removeProperty("--glass-x");
+    highlight?.style.removeProperty("--glass-y");
+  });
+  menu.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
+    glassX = event.clientX;
+    glassY = event.clientY;
+    if (!glassFrame) glassFrame = requestAnimationFrame(updateGlass);
   });
   menu.addEventListener("click", (event) => {
     if (event.target.closest("a[href]") && menuIsOpen()) {

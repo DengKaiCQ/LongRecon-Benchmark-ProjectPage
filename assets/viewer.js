@@ -44,6 +44,7 @@ const retry = $("retry");
 const reset = $("reset-view");
 const fullscreen = $("fullscreen");
 const pointSizeSlider = $("point-size");
+const zoomSlider = $("zoom");
 const sceneSummary = $("scene-summary");
 const sequenceStrip = $("sequence-strip");
 const sequenceSelection = $("sequence-selection");
@@ -55,7 +56,8 @@ catch (error) { console.warn("WebGL unavailable.", error); }
 const formatInteger = new Intl.NumberFormat("en-US");
 const toMegabytes = (bytes) => (Math.max(0, bytes) / 1e6).toFixed(1);
 const stop = new DOMException("The active sequence changed.", "AbortError");
-let pointSize = Number(pointSizeSlider.value) || 1.35;
+const defaultPointSize = Number(pointSizeSlider.defaultValue) || 1.35;
+let pointSize = defaultPointSize;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const autoRotateSpeed = 0.05;
 const autoRotateRampUp = 2.2;
@@ -508,11 +510,50 @@ function updatePointSizeControls() {
   updatePointSizeSlider();
 }
 
+function zoomRange() {
+  const radius = Math.max(1e-6, activeScene?.radius || 1);
+  return [radius * .008, radius * 10];
+}
+
+function zoomToDistance(value) {
+  const [minimum, maximum] = zoomRange();
+  const sliderMin = Number(zoomSlider.min);
+  const sliderMax = Number(zoomSlider.max);
+  const t = (Math.max(sliderMin, Math.min(sliderMax, Number(value))) - sliderMin) /
+    Math.max(1e-6, sliderMax - sliderMin);
+  return maximum * Math.pow(minimum / maximum, t);
+}
+
+function distanceToZoom(distance) {
+  const [minimum, maximum] = zoomRange();
+  const clamped = Math.max(minimum, Math.min(maximum, distance));
+  const t = Math.log(clamped / maximum) / Math.log(minimum / maximum);
+  const sliderMin = Number(zoomSlider.min);
+  const sliderMax = Number(zoomSlider.max);
+  return Math.max(sliderMin, Math.min(sliderMax, sliderMin + t * (sliderMax - sliderMin)));
+}
+
+function updateZoomSlider() {
+  if (!activeScene || !view) return;
+  const value = distanceToZoom(view.distance);
+  const sliderMin = Number(zoomSlider.min);
+  const sliderMax = Number(zoomSlider.max);
+  const progress = sliderMax === sliderMin ? 0 : (value - sliderMin) / (sliderMax - sliderMin) * 100;
+  zoomSlider.value = String(value);
+  zoomSlider.style.setProperty("--zoom-progress", `${Math.max(0, Math.min(100, progress))}%`);
+}
+
+function updateZoomControls() {
+  zoomSlider.disabled = !activeScene || !view || !hasVisibleGeometry();
+  updateZoomSlider();
+}
+
 function updateViewer() {
   viewport.classList.toggle("has-points", layerMode.value !== "trajectory" && Boolean(layers.cloud.geometry));
   viewport.classList.toggle("has-trajectory", layerMode.value !== "cloud" && Boolean(layers.trajectory.geometry));
   reset.disabled = !hasVisibleGeometry();
   updatePointSizeControls();
+  updateZoomControls();
   updateLoadStatus();
   drawNext();
 }
@@ -535,12 +576,16 @@ function cancelViewAnimation() {
 function restoreView() {
   if (!activeScene) return;
   cancelViewAnimation();
+  cancelSliderAnimations();
   view = getDefaultView();
+  updateZoomSlider();
   drawNext();
 }
 
 function animateResetView() {
   if (!activeScene || !view) return;
+  cancelSliderAnimations();
+  const fromPointSize = pointSize;
   const target = getDefaultView();
   cancelViewAnimation();
   pauseAutoRotate();
@@ -551,6 +596,10 @@ function animateResetView() {
   dragPitchVelocity = 0;
   if (reducedMotion.matches) {
     view = target;
+    pointSize = defaultPointSize;
+    pointSizeSlider.value = String(defaultPointSize);
+    updatePointSizeSlider();
+    updateZoomSlider();
     drawNext();
     resumeAutoRotateNow();
     return;
@@ -579,6 +628,10 @@ function animateResetView() {
       yaw: from.yaw + (to.yaw - from.yaw) * eased,
       pitch: from.pitch + (to.pitch - from.pitch) * eased,
     };
+    pointSize = fromPointSize + (defaultPointSize - fromPointSize) * eased;
+    pointSizeSlider.value = String(pointSize);
+    updatePointSizeSlider();
+    updateZoomSlider();
     drawNext();
     if (progress < 1) {
       viewAnimationFrame = requestAnimationFrame(step);
@@ -715,7 +768,9 @@ function orbit(dx, dy) {
 
 function pan(dx, dy) {
   cancelViewAnimation();
-  const factor = 2 * view.distance * Math.tan(Math.PI / 8) / Math.max(1, stage.clientHeight);
+  // Keep panning usable at deep zoom, where the camera sits well inside the cloud.
+  const panDistance = Math.max(view.distance, activeScene.radius * .15);
+  const factor = 2 * panDistance * Math.tan(Math.PI / 8) / Math.max(1, stage.clientHeight);
   const x = Math.cos(view.yaw), y = Math.sin(view.yaw);
   const sine = Math.sin(view.pitch), cosine = Math.cos(view.pitch);
   const right = [-y, x, 0];
@@ -726,9 +781,116 @@ function pan(dx, dy) {
 
 function zoom(factor) {
   cancelViewAnimation();
-  const range = activeScene.radius;
-  view.distance = Math.max(range * .008, Math.min(range * 15, view.distance * factor));
+  const [minimum, maximum] = zoomRange();
+  view.distance = Math.max(minimum, Math.min(maximum, view.distance * factor));
+  updateZoomSlider();
   drawNext();
+}
+
+function applyPointSizeValue(value) {
+  pointSize = value;
+  pointSizeSlider.value = String(value);
+  updatePointSizeSlider();
+  drawNext();
+}
+
+function applyZoomValue(value) {
+  if (!activeScene || !view) return;
+  view.distance = zoomToDistance(value);
+  updateZoomSlider();
+  drawNext();
+}
+
+const sliderAnimationCancels = new Set();
+
+function cancelSliderAnimations() {
+  for (const cancel of sliderAnimationCancels) cancel();
+}
+
+function bindSliderClickEasing(slider, applyValue) {
+  let pointerId = null;
+  let downValue = 0;
+  let downX = 0;
+  let downY = 0;
+  let dragging = false;
+  let frame = 0;
+
+  function cancel() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  }
+  sliderAnimationCancels.add(cancel);
+
+  function animate(from, to) {
+    cancel();
+    const start = performance.now();
+    const duration = 260;
+    const step = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - (1 - progress) ** 3;
+      const value = from + (to - from) * eased;
+      slider.value = String(value);
+      applyValue(value);
+      if (progress < 1) {
+        frame = requestAnimationFrame(step);
+      } else {
+        frame = 0;
+        slider.value = String(to);
+        applyValue(to);
+      }
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  function onPointerMove(event) {
+    if (pointerId === null || event.pointerId !== pointerId) return;
+    if (!dragging && Math.hypot(event.clientX - downX, event.clientY - downY) > 4) {
+      dragging = true;
+      cancel();
+      applyValue(Number(slider.value));
+    }
+  }
+
+  function onPointerEnd(event) {
+    if (pointerId === null || event.pointerId !== pointerId) return;
+    if (dragging) applyValue(Number(slider.value));
+    dragging = false;
+    pointerId = null;
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("pointerup", onPointerEnd);
+    window.removeEventListener("pointercancel", onPointerEnd);
+  }
+
+  slider.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (pointerId !== null) return;
+    cancel();
+    pointerId = event.pointerId;
+    downValue = Number(slider.value);
+    downX = event.clientX;
+    downY = event.clientY;
+    dragging = false;
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerEnd);
+    window.addEventListener("pointercancel", onPointerEnd);
+  });
+
+  slider.addEventListener("input", () => {
+    const target = Number(slider.value);
+    cancelViewAnimation();
+    if (pointerId !== null && !dragging) {
+      cancel();
+      if (target === downValue) {
+        slider.value = String(downValue);
+        return;
+      }
+      slider.value = String(downValue);
+      animate(downValue, target);
+      return;
+    }
+    cancel();
+    applyValue(target);
+  });
 }
 
 const pointers = new Map();
@@ -931,11 +1093,8 @@ layerMode.addEventListener("change", () => {
   viewport.classList.add("layer-transition");
   updateLayers();
 });
-pointSizeSlider.addEventListener("input", () => {
-  pointSize = Number(pointSizeSlider.value);
-  updatePointSizeSlider();
-  drawNext();
-});
+bindSliderClickEasing(pointSizeSlider, applyPointSizeValue);
+bindSliderClickEasing(zoomSlider, applyZoomValue);
 reset.addEventListener("click", animateResetView);
 retry.addEventListener("click", () => updateLayers(true));
 if (document.fullscreenEnabled && viewport.requestFullscreen) {
@@ -960,6 +1119,7 @@ canvas.addEventListener("webglcontextlost", (event) => {
   reset.disabled = true;
   layerMode.disabled = true;
   updatePointSizeControls();
+  updateZoomControls();
 });
 canvas.addEventListener("webglcontextrestored", () => {
   try {
