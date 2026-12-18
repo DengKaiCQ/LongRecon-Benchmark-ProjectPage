@@ -82,7 +82,9 @@ const extendedPointSizeMax = normalPointSizeMax * 1.75;
 const pointSizeExtensionZoom = 65;
 let pointSizeExtensionState = "normal";
 let pointSizeExtensionFrame = 0;
+let pointSizeResetFrame = 0;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const easeInOutCubic = (progress) => progress < .5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
 const autoRotateSpeed = 0.05;
 const autoRotateRampUp = 2.2;
 const autoRotateRampDown = .35;
@@ -603,7 +605,7 @@ function collapsePointSizeExtension() {
 }
 
 function syncPointSizeExtension() {
-  if (!activeScene || !view) return;
+  if (!activeScene || !view || pointSizeResetFrame) return;
   const min = Number(zoomSlider.min);
   const max = Number(zoomSlider.max);
   const progress = max === min ? 0 : (Number(zoomSlider.value) - min) / (max - min) * 100;
@@ -653,7 +655,7 @@ function updateZoomSlider() {
   const progress = sliderMax === sliderMin ? 0 : (value - sliderMin) / (sliderMax - sliderMin) * 100;
   zoomSlider.value = String(value);
   zoomSlider.style.setProperty("--zoom-progress", `${Math.max(0, Math.min(100, progress))}%`);
-  if (!viewAnimationFrame) syncPointSizeExtension();
+  if (!viewAnimationFrame && !pointSizeResetFrame) syncPointSizeExtension();
 }
 
 function updateZoomControls() {
@@ -699,6 +701,7 @@ function animateResetView() {
   if (!activeScene || !view) return;
   cancelSliderAnimations();
   cancelPointSizeExtensionAnimation();
+  cancelPointSizeResetAnimation();
   if (pointSizeExtensionState === "collapsing") pointSizeExtensionState = "extended";
   const fromPointSize = pointSize;
   const target = getDefaultView();
@@ -736,7 +739,7 @@ function animateResetView() {
   const step = (now) => {
     if (!started) started = now;
     const progress = Math.min(1, (now - started) / 560);
-    const eased = progress < .5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+    const eased = easeInOutCubic(progress);
     view = {
       target: from.target.map((value, index) => value + (to.target[index] - value) * eased),
       distance: from.distance + (to.distance - from.distance) * eased,
@@ -803,13 +806,12 @@ function updateSequenceSelection() {
 function selectScene(scene) {
   const sceneChanged = Boolean(activeScene && scene !== activeScene);
   const animateSwitch = sceneChanged && !reducedMotion.matches;
+  const fromPointSize = pointSize;
   if (sceneChanged) {
     resetSceneRotation();
     cancelPointSizeExtensionAnimation();
+    cancelPointSizeResetAnimation();
     if (pointSizeExtensionState === "collapsing") pointSizeExtensionState = "extended";
-    pointSize = defaultPointSize;
-    pointSizeSlider.value = String(defaultPointSize);
-    updatePointSizeSlider();
   }
   activeScene = scene;
   $("scene-number").textContent = `SEQ ${scene.id}`;
@@ -826,11 +828,19 @@ function selectScene(scene) {
       {opacity: 1, transform: "translateY(0)"},
     ], {duration: 620, easing: "cubic-bezier(.3, .65, .3, 1)"});
   }
-  if (!renderer) return;
+  if (!renderer) {
+    if (sceneChanged) {
+      pointSize = defaultPointSize;
+      pointSizeSlider.value = String(defaultPointSize);
+      updatePointSizeSlider();
+    }
+    return;
+  }
 
   clearLayers();
   zoomOnReveal = animateSwitch;
   layerMode.disabled = false;
+  if (sceneChanged) animatePointSizeReset(fromPointSize);
   restoreView();
   updateLayers();
 }
@@ -910,7 +920,46 @@ function zoom(factor) {
   drawNext();
 }
 
+function cancelPointSizeResetAnimation() {
+  if (pointSizeResetFrame) cancelAnimationFrame(pointSizeResetFrame);
+  pointSizeResetFrame = 0;
+}
+
+function animatePointSizeReset(from, to = defaultPointSize) {
+  cancelPointSizeResetAnimation();
+  const finish = () => {
+    pointSize = to;
+    pointSizeSlider.value = String(to);
+    updatePointSizeSlider();
+    drawNext();
+  };
+  if (from === to || reducedMotion.matches) {
+    finish();
+    syncPointSizeExtension();
+    return;
+  }
+  const start = performance.now();
+  const duration = 560;
+  const step = (now) => {
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = easeInOutCubic(progress);
+    pointSize = from + (to - from) * eased;
+    pointSizeSlider.value = String(Math.min(pointSize, Number(pointSizeSlider.max)));
+    updatePointSizeSlider();
+    drawNext();
+    if (progress < 1) {
+      pointSizeResetFrame = requestAnimationFrame(step);
+    } else {
+      pointSizeResetFrame = 0;
+      finish();
+      syncPointSizeExtension();
+    }
+  };
+  pointSizeResetFrame = requestAnimationFrame(step);
+}
+
 function applyPointSizeValue(value) {
+  cancelPointSizeResetAnimation();
   pointSize = value;
   pointSizeSlider.value = String(value);
   updatePointSizeSlider();
