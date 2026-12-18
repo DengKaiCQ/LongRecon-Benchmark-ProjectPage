@@ -6,7 +6,7 @@
   <meta name="description" content="LongRecon is a benchmark for evaluating camera trajectories and scene geometry over continuous, kilometer-scale aerial recordings.">
   <title>LongRecon Benchmark</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./assets/site.css?v=95adce0f6d">
+  <link rel="stylesheet" href="./assets/site.css?v=364e8275f8">
   <script defer src="./assets/viewer.js?v=8897ef0167"></script>
   <script defer src="./assets/dmpe.js?v=0d25925794"></script>
   <script defer src="./assets/dmpe-reduction.js?v=d814d0ad49"></script>
@@ -473,8 +473,39 @@
     <section class="section shell" id="evaluation-cost" aria-labelledby="evaluation-cost-heading">
       <div class="section-head">
         <h2 id="evaluation-cost-heading">Dense evaluation at long-sequence scale</h2>
-        <p>Accuracy (Acc.) measures distances from predicted points to their nearest reference points. Completeness (Comp.) reverses the direction, and Chamfer distance (CD) combines both scores.</p>
       </div>
+      <section class="evaluation-history" aria-labelledby="evaluation-history-heading">
+        <div class="section-head">
+          <h3 id="evaluation-history-heading">Why LongRecon evaluates matched points</h3>
+        </div>
+        <div class="evaluation-cost-grid">
+          <article class="evaluation-cost-card evaluation-history-card">
+            <h4>Classical multi-view stereo</h4>
+            <div class="evaluation-history-details">
+              <p>In the original <a href="https://vision.middlebury.edu/mview/seitz_mview_cvpr06.pdf" target="_blank" rel="noopener noreferrer">Middlebury (2006)</a> and <a href="https://roboimagedata.compute.dtu.dk/?page_id=36" target="_blank" rel="noopener noreferrer">DTU (2014/2016)</a> MVS benchmarks, methods were given images with <strong>known camera intrinsics and poses</strong> and evaluated on how well they reconstructed the scene geometry. Middlebury used an independently scanned 3D surface registered to the images. DTU captured per-view structured-light scans and kept surface-based scoring.</p>
+              <p>Without predefined point pairs, nearest distances measure accuracy (<strong>Acc.</strong>) from prediction to reference and completeness (<strong>Comp.</strong>) in reverse. VGGT calls the average of the two directional means Chamfer distance (<strong>CD</strong>).</p>
+            </div>
+            <dl class="evaluation-cost-stats">
+              <div><dt>Task input</dt><dd>Calibrated views</dd></div>
+              <div><dt>Reference data</dt><dd>Surface scans</dd></div>
+              <div><dt>Point matching</dt><dd>Nearest neighbors</dd></div>
+            </dl>
+          </article>
+          <article class="evaluation-cost-card evaluation-cost-dmpe evaluation-history-card">
+            <h4>Limits of Acc., Comp., and CD on LongRecon</h4>
+            <div class="evaluation-history-details">
+              <p>LongRecon organizes its reference data per frame to match the outputs of dense feed-forward models such as <a href="https://arxiv.org/html/2503.11651#S4.SS2" target="_blank" rel="noopener noreferrer">VGGT</a>. These models recover camera parameters and per-view geometry from unposed images. Each RGB frame comes with synchronized metric depth, camera intrinsics, and a reference pose.</p>
+              <p>After alignment, DMPE measures the 3D error at the <strong>same frame and pixel</strong>. Known point pairs can be scored in batches without fusing point clouds or searching for nearest neighbors.</p>
+            </div>
+            <dl class="evaluation-cost-stats">
+              <div><dt>Task input</dt><dd>Unposed images</dd></div>
+              <div><dt>Reference data</dt><dd>Per-pixel depth</dd></div>
+              <div><dt>Point matching</dt><dd>Frame + pixel</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+      <p class="evaluation-cost-intro">At LongRecon’s scale, the choice of matching affects both memory and runtime.</p>
       <div class="evaluation-cost-grid">
         <article class="evaluation-cost-card">
           <h3>Nearest-neighbor metrics (Acc. Comp. CD)</h3>
