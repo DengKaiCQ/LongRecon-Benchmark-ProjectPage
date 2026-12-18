@@ -76,6 +76,12 @@ const toMegabytes = (bytes) => (Math.max(0, bytes) / 1e6).toFixed(1);
 const stop = new DOMException("The active sequence changed.", "AbortError");
 const defaultPointSize = Number(pointSizeSlider.defaultValue) || 1.35;
 let pointSize = defaultPointSize;
+const pointSizeControls = pointSizeSlider.closest(".point-size-controls");
+const normalPointSizeMax = Number(pointSizeSlider.max) || 8;
+const extendedPointSizeMax = normalPointSizeMax * 1.75;
+const pointSizeExtensionZoom = 65;
+let pointSizeExtensionState = "normal";
+let pointSizeExtensionFrame = 0;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const autoRotateSpeed = 0.05;
 const autoRotateRampUp = 2.2;
@@ -514,11 +520,99 @@ function updateLoadStatus() {
   retry.hidden = Boolean(loading) || failed.length === 0;
 }
 
+function pointSizeTrackGradient(value, min, max) {
+  const span = Math.max(1e-6, max - min);
+  const progress = Math.max(0, Math.min(1, (value - min) / span));
+  const extended = max > normalPointSizeMax + .001;
+  if (!extended) {
+    return `linear-gradient(to right, var(--accent) 0%, var(--accent) ${progress * 100}%, var(--line) ${progress * 100}%, var(--line) 100%)`;
+  }
+  const normalFraction = Math.max(0, Math.min(1, (normalPointSizeMax - min) / span));
+  const featherEnd = Math.min(1, normalFraction + .08);
+  const base = `linear-gradient(to right, var(--line) 0%, var(--line) ${normalFraction * 100}%, var(--point-size-extra-track) ${featherEnd * 100}%, var(--point-size-extra-track) 100%)`;
+  let fill;
+  if (progress <= normalFraction) {
+    fill = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${progress * 100}%, transparent ${progress * 100}%)`;
+  } else if (progress < featherEnd) {
+    fill = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${normalFraction * 100}%, var(--amber) ${progress * 100}%, transparent ${progress * 100}%)`;
+  } else {
+    fill = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${normalFraction * 100}%, var(--amber) ${featherEnd * 100}%, var(--amber) ${progress * 100}%, transparent ${progress * 100}%)`;
+  }
+  return `${fill}, ${base}`;
+}
+
 function updatePointSizeSlider() {
   const min = Number(pointSizeSlider.min);
   const max = Number(pointSizeSlider.max);
   const progress = max === min ? 0 : (pointSize - min) / (max - min) * 100;
   pointSizeSlider.style.setProperty("--point-size-progress", `${Math.max(0, Math.min(100, progress))}%`);
+  pointSizeSlider.style.setProperty("--point-size-track", pointSizeTrackGradient(pointSize, min, max));
+  pointSizeControls?.classList.toggle("is-extended", max > normalPointSizeMax + .001);
+}
+
+function cancelPointSizeExtensionAnimation() {
+  if (pointSizeExtensionFrame) cancelAnimationFrame(pointSizeExtensionFrame);
+  pointSizeExtensionFrame = 0;
+}
+
+function expandPointSizeExtension() {
+  cancelPointSizeExtensionAnimation();
+  pointSizeExtensionState = "extended";
+  pointSizeSlider.max = String(extendedPointSizeMax);
+  pointSizeSlider.value = String(Math.min(pointSize, extendedPointSizeMax));
+  updatePointSizeSlider();
+  drawNext();
+}
+
+function finishPointSizeExtensionCollapse() {
+  pointSizeExtensionState = "normal";
+  pointSizeSlider.max = String(normalPointSizeMax);
+  pointSize = Math.min(pointSize, normalPointSizeMax);
+  pointSizeSlider.value = String(pointSize);
+  updatePointSizeSlider();
+  drawNext();
+}
+
+function collapsePointSizeExtension() {
+  if (pointSizeExtensionState !== "extended") return;
+  if (pointSize <= normalPointSizeMax + .0001) {
+    finishPointSizeExtensionCollapse();
+    return;
+  }
+  pointSizeExtensionState = "collapsing";
+  cancelPointSizeExtensionAnimation();
+  const from = pointSize;
+  const target = normalPointSizeMax;
+  const start = performance.now();
+  const duration = 300;
+  const step = (now) => {
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = 1 - (1 - progress) ** 3;
+    pointSize = from + (target - from) * eased;
+    pointSizeSlider.value = String(pointSize);
+    updatePointSizeSlider();
+    drawNext();
+    if (progress < 1) {
+      pointSizeExtensionFrame = requestAnimationFrame(step);
+    } else {
+      pointSizeExtensionFrame = 0;
+      finishPointSizeExtensionCollapse();
+    }
+  };
+  pointSizeExtensionFrame = requestAnimationFrame(step);
+}
+
+function syncPointSizeExtension() {
+  if (!activeScene || !view) return;
+  const min = Number(zoomSlider.min);
+  const max = Number(zoomSlider.max);
+  const progress = max === min ? 0 : (Number(zoomSlider.value) - min) / (max - min) * 100;
+  const shouldExtend = progress >= pointSizeExtensionZoom;
+  if (shouldExtend) {
+    if (pointSizeExtensionState !== "extended") expandPointSizeExtension();
+  } else if (pointSizeExtensionState === "extended") {
+    collapsePointSizeExtension();
+  }
 }
 
 function updatePointSizeControls() {
@@ -559,6 +653,7 @@ function updateZoomSlider() {
   const progress = sliderMax === sliderMin ? 0 : (value - sliderMin) / (sliderMax - sliderMin) * 100;
   zoomSlider.value = String(value);
   zoomSlider.style.setProperty("--zoom-progress", `${Math.max(0, Math.min(100, progress))}%`);
+  if (!viewAnimationFrame) syncPointSizeExtension();
 }
 
 function updateZoomControls() {
@@ -603,6 +698,8 @@ function restoreView() {
 function animateResetView() {
   if (!activeScene || !view) return;
   cancelSliderAnimations();
+  cancelPointSizeExtensionAnimation();
+  if (pointSizeExtensionState === "collapsing") pointSizeExtensionState = "extended";
   const fromPointSize = pointSize;
   const target = getDefaultView();
   cancelViewAnimation();
@@ -656,6 +753,7 @@ function animateResetView() {
     } else {
       viewAnimationFrame = 0;
       resumeAutoRotateNow();
+      syncPointSizeExtension();
     }
   };
   viewAnimationFrame = requestAnimationFrame(step);
@@ -705,7 +803,14 @@ function updateSequenceSelection() {
 function selectScene(scene) {
   const sceneChanged = Boolean(activeScene && scene !== activeScene);
   const animateSwitch = sceneChanged && !reducedMotion.matches;
-  if (sceneChanged) resetSceneRotation();
+  if (sceneChanged) {
+    resetSceneRotation();
+    cancelPointSizeExtensionAnimation();
+    if (pointSizeExtensionState === "collapsing") pointSizeExtensionState = "extended";
+    pointSize = defaultPointSize;
+    pointSizeSlider.value = String(defaultPointSize);
+    updatePointSizeSlider();
+  }
   activeScene = scene;
   $("scene-number").textContent = `SEQ ${scene.id}`;
   $("scene-name").textContent = scene.name;
