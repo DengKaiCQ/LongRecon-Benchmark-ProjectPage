@@ -225,9 +225,6 @@ h1, h2, h3 { font-family: var(--display); }
 .video-showcase { width: min(960px, 100%); margin: 0 auto; border: 1px solid var(--line); border-radius: 12px; background: var(--warm-panel); overflow: hidden; }
 .video-frame { position: relative; aspect-ratio: 16 / 9; background: #14150f; }
 .video-frame iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
-.video-showcase figcaption { padding: .7rem 1rem .8rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .84rem; line-height: 1.5; }
-.video-showcase figcaption a { color: var(--accent); text-decoration: none; }
-.video-showcase figcaption a:hover { text-decoration: underline; }
 .explorer { border: 1px solid var(--line); border-radius: 12px; background: var(--warm-panel); overflow: hidden; }
 .viewport { position: relative; aspect-ratio: 2.05; min-height: 300px; max-height: 630px; background: var(--viewer-bg); isolation: isolate; overflow: hidden; }
 .viewport:fullscreen { height: 100%; max-height: none; aspect-ratio: auto; }
