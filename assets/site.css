@@ -176,7 +176,6 @@ h1, h2, h3 { font-family: var(--display); }
   transition: background-color .2s ease, color .2s ease;
 }
 .button-primary .button-arrow { background: #fffef52c; color: inherit; }
-.button-arrow > span { transition: translate .24s cubic-bezier(.2, .7, .25, 1); }
 @media (hover: hover) {
   .button:hover:not(:disabled) { background-color: var(--button-hover-fill); border-color: var(--button-hover-stroke); box-shadow: var(--button-hover-shadow); }
   .button-secondary:hover .button-arrow { background-color: var(--accent); color: #fffef5; }
@@ -185,8 +184,6 @@ h1, h2, h3 { font-family: var(--display); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :is(a[href], button:enabled, select:enabled, .dmpe-pixel-select label:has(> input:enabled)):hover:not(:active),
   .sequence-strip:has(> button[aria-pressed="true"]:enabled:hover:not(:active)) > .sequence-selection { translate: 0 var(--control-lift); }
-  .button-secondary:hover .button-arrow > span { translate: 2px -1px; }
-  .button-primary:hover .button-arrow > span { translate: 0 2px; }
 }
 .button:active:not(:disabled) { box-shadow: inset 0 1px 3px #2b2b222e; }
 @media (prefers-reduced-motion: no-preference) {
