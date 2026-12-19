@@ -48,6 +48,7 @@ button:disabled { cursor: default; opacity: .5; }
 
 .wordmark { font-family: var(--display); letter-spacing: -.02em; font-size: 1.13rem; font-weight: 700; }
 .footer a:hover { color: var(--accent); }
+.footer-disabled { opacity: .5; }
 .chapter-sidebar { position: fixed; z-index: 4; inset-inline-start: clamp(.75rem, 1.6vw, 1.5rem); bottom: calc(.75rem + env(safe-area-inset-bottom)); }
 .chapter-sidebar .chapter-toggle { display: none; }
 .chapter-sidebar.is-enhanced .chapter-toggle { display: inline-flex; }
@@ -82,6 +83,7 @@ button:disabled { cursor: default; opacity: .5; }
 .chapter-nav a { position: relative; z-index: 1; display: grid; grid-template-columns: 2.3rem minmax(0, 1fr); align-items: center; min-height: 2.75rem; border-radius: 8px; white-space: nowrap; }
 .chapter-nav a:focus-visible { outline-offset: -2px; }
 .chapter-nav a:is(:hover, :focus-visible) { background: rgba(237, 240, 220, .38); color: #394c23; }
+.chapter-nav a[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 .chapter-nav a[aria-current="location"] { background: rgba(230, 236, 214, .42); color: #394c23; font-weight: 650; }
 .chapter-highlight {
   position: absolute; inset: 0 .4rem auto; z-index: 0; pointer-events: none;
