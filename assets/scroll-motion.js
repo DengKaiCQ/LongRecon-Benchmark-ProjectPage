@@ -6,7 +6,7 @@
 
     const targets = document.querySelectorAll(`
       main .section-head > :is(h2, h3, p),
-      .explorer, .comparison-table, .sequence-table-wrap,
+      .explorer, .video-showcase, .comparison-table, .sequence-table-wrap,
       .illustration-grid > .illustration, .complexity-card,
       .evaluation-cost-card, .dmpe-demo, .citation-placeholder
     `);
